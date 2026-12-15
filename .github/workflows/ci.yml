@@ -14,5 +14,6 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm run demo:site
+      - run: npm run test:player
       - name: demo script builds without any connector
         run: node bin/wrapped.mjs demo && node bin/wrapped.mjs theme --preset=synthwave && node bin/wrapped.mjs prepare

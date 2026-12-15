@@ -1,12 +1,14 @@
 import { Player, type PlayerRef } from '@remotion/player';
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { Html5Video } from 'remotion';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Wrapped } from './Wrapped';
 import type { Script } from './types';
 import { Share } from './Share';
 import './story.css';
 
-const script: Script = JSON.parse(document.getElementById('story')!.textContent!);
+type Story = Script & { clips?: { portrait: string; landscape: string } };
+const script: Story = JSON.parse(document.getElementById('story')!.textContent!);
 const { scenes, fps, durationInFrames } = script;
 const card = scenes.at(-1)?.blocks.find(b => b.t === 'card');
 const landscape = matchMedia('(orientation: landscape)');
@@ -36,9 +38,10 @@ function Control({ icon, label, action, disabled }: {
 }
 
 // Construct only the audio in a worker so the scene can appear immediately.
-function useTrack() {
+function useTrack(enabled: boolean) {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     const file = new Blob([document.getElementById('synth')!.textContent!], { type: 'text/javascript' });
     const source = URL.createObjectURL(file);
     let track = '';
@@ -62,8 +65,15 @@ function useTrack() {
       URL.revokeObjectURL(source);
       if (track) URL.revokeObjectURL(track);
     };
-  }, []);
+  }, [enabled]);
   return url;
+}
+
+// Only the public demo has rendered clips. Personal stories run their own composition offline.
+function Playback({ clip, music, onFailure }: { clip: string; music: string; onFailure: () => void }) {
+  if (!clip) return <Wrapped {...script} music={music} />;
+  return <Html5Video src={clip} playsInline pauseWhenBuffering onError={onFailure}
+    style={{ width: '100%', height: '100%', objectFit: 'contain' }} />;
 }
 
 function Experience() {
@@ -73,8 +83,14 @@ function Experience() {
   const [muted, setMuted] = useState(false);
   const [frame, setFrame] = useState(0);
   const [poster, setPoster] = useState<number | null>(0);
-  const audio = useTrack();
-  const inputProps = useMemo(() => ({ ...script, music: audio ?? '' }), [audio]);
+  const [failed, setFailed] = useState(false);
+  const source = script.clips?.[wide ? 'landscape' : 'portrait'];
+  const clip = source && !failed ? new URL(source, document.baseURI).href : '';
+  const track = useTrack(!clip);
+  const preparing = !clip && track === null;
+  const silent = !clip && track === '';
+  const onFailure = useCallback(() => setFailed(true), []);
+  const inputProps = useMemo(() => ({ clip, music: track ?? '', onFailure }), [clip, track, onFailure]);
   const current = scenes.findIndex(s => frame < s.from + s.frames);
   const touch = useRef<Pick<Touch, 'clientX' | 'clientY'> | null>(null);
   const finished = frame >= durationInFrames - 1;
@@ -90,7 +106,7 @@ function Experience() {
     ref.current?.seekTo(scene.from + (active ? 0 : scene.frames - 8));
   }
   function toggle(event?: MouseEvent) {
-    if (audio === null) return;
+    if (preparing) return;
     const player = ref.current!;
     if (poster !== null || finished) player.seekTo(poster ?? 0);
     setPoster(null);
@@ -132,7 +148,7 @@ function Experience() {
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [current, audio, poster, finished]);
+  }, [current, preparing, poster, finished]);
 
   return <>
     <div className="screen" onTouchStart={e => { touch.current = e.touches[0]; }}
@@ -143,13 +159,13 @@ function Experience() {
         const dx = origin.clientX - e.changedTouches[0].clientX;
         if (Math.abs(dx) > Math.max(55, Math.abs(origin.clientY - e.changedTouches[0].clientY))) jump(current + Math.sign(dx));
       }}>
-      <Player ref={ref} component={Wrapped} inputProps={inputProps}
+      <Player ref={ref} component={Playback} inputProps={inputProps}
         compositionWidth={wide ? 1920 : 1080} compositionHeight={wide ? 1080 : 1920}
         durationInFrames={durationInFrames} fps={fps} initialFrame={scenes[0].frames - 8}
         controls={false} clickToPlay={false} doubleClickToFullscreen={false} spaceKeyToPlayOrPause={false}
         style={{ width: '100%', height: '100%' }} moveToBeginningWhenEnded={false}
         errorFallback={() => <p>O navegador não conseguiu exibir as cenas. Abra o roteiro em texto abaixo.</p>} />
-      <button className="surface" aria-label={playLabel + ' a retrospectiva'} onClick={toggle} disabled={audio === null}/>
+      <button className="surface" aria-label={playLabel + ' a retrospectiva'} onClick={toggle} disabled={preparing}/>
     </div>
     <nav aria-label="Reprodução">
       {current === scenes.length - 1 && card && <Share card={card} pause={() => ref.current?.pause()} />}
@@ -157,19 +173,19 @@ function Experience() {
         onChange={e => { setPoster(null); ref.current?.seekTo(Number(e.target.value)); }} />
       <div className="bar">
         <Control icon="prev" label="Cena anterior" action={() => jump(current - 1)} disabled={current === 0}/>
-        <Control icon={playing ? 'pause' : finished ? 'replay' : 'play'} label={playLabel} action={toggle} disabled={audio === null} />
+        <Control icon={playing ? 'pause' : finished ? 'replay' : 'play'} label={playLabel} action={toggle} disabled={preparing} />
         <Control icon="next" label="Próxima cena" action={() => jump(current + 1)} disabled={current === scenes.length - 1}/>
         <select value={current} aria-label="Escolha a cena" onChange={e => jump(Number(e.target.value))}>
           {scenes.map((scene, i) => <option value={i} key={scene.from}>{String(i+1).padStart(2, '0')} · {scene.kicker}</option>)}
         </select>
         <time>{clock(position)} / {clock(durationInFrames)}</time>
-        <Control icon={muted ? 'silent' : 'sound'} label={muted ? 'Ativar som' : 'Silenciar'} disabled={!audio}
+        <Control icon={muted ? 'silent' : 'sound'} label={muted ? 'Ativar som' : 'Silenciar'} disabled={preparing || silent}
           action={() => muted ? ref.current?.unmute() : ref.current?.mute()} />
         {document.fullscreenEnabled && <Control icon="expand" label="Tela cheia" action={() => document.fullscreenElement
           ? document.exitFullscreen() : document.getElementById('player')!.requestFullscreen()} />}
       </div>
-      {audio === null && <output>Preparando a trilha…</output>}
-      {audio === '' && <output>Trilha indisponível. Você pode assistir sem som.</output>}
+      {preparing && <output>Preparando a trilha…</output>}
+      {silent && <output>Trilha indisponível. Você pode assistir sem som.</output>}
     </nav>
   </>;
 }

@@ -54,9 +54,11 @@ node bin/wrapped.mjs export --out=.wrapped/demo
 
 Os arquivos são `wrapped.mp4`, `wrapped-horizontal.mp4` e `index.html`. Use `video --format=vertical` ou `video --format=horizontal` para um vídeo. Gere o HTML novamente depois de editar o tema ou as frases.
 
-Abra `index.html` em um navegador moderno. O player ajusta o formato à orientação da tela. O arquivo inclui as fontes e sintetiza a música localmente. As ilustrações usam WebGL 2. Se o recurso estiver desativado, a reprodução continua sem elas. O roteiro em texto fica abaixo dos controles.
+Abra `index.html` em um navegador moderno. O player ajusta o formato à orientação da tela. O arquivo inclui as fontes e sintetiza a música localmente. Com WebGL 2, o player desenha as ilustrações em 3D. Sem esse recurso, ele usa versões animadas em SVG com os dados do perfil e o mesmo ritmo. O roteiro em texto fica abaixo dos controles.
 
-O comando `npm run demo:site` gera `site/demo.html` a partir de `examples/demo.json`. O GitHub Pages executa essa etapa antes de publicar. A geração do demo público usa apenas dados fictícios.
+O [demo do site](https://gabriel-dantas98.github.io/career-wrapped/demo.html) usa dois MP4 completos a 30 fps com os dados fictícios de `examples/demo.json`. O player carrega a orientação da tela e preserva a posição ao girar. Se o vídeo não carregar, o navegador anima o roteiro localmente. Os arquivos pessoais continuam independentes do site.
+
+Para atualizar o demo público, rode `npm run demo:render` com FFmpeg instalado após alterações no roteiro, na trilha ou na composição. O comando regenera os vídeos em 720×1280 e 1280×720, o manifesto e o HTML. Versione os dois MP4 e `site/demo-media.json`. O GitHub Pages roda `npm run demo:site` para verificar o manifesto e montar o HTML. Use `npm run test:player` com Chrome ou defina `CHROME_BIN` com o caminho do Chromium para conferir a animação sem WebGL.
 
 ### Perfis pessoais
 
