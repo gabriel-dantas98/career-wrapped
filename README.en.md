@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="./assets/banner.svg" alt="career wrapped: your dev year as a 3D video" width="820" />
+  <img src="./assets/banner.svg" alt="Career Wrapped" width="820" />
 </p>
 
-<h1 align="center">career wrapped</h1>
+<h1 align="center">Career Wrapped</h1>
 
 <p align="center">
-  <strong>Spotify Wrapped for your developer career.</strong><br/>
-  A vertical 3D video with its own soundtrack and geeky jokes, built from your year on GitHub, Claude Code, Codex, Cursor, Luma and LinkedIn.
+  <strong>Look at what you built.</strong><br/>
+  Your developer year in two videos and an interactive HTML story, based on the sources you choose.
 </p>
 
 <p align="center">
@@ -20,14 +20,10 @@
 
 ## What you get
 
-- **A 1080×1920 video, about 80 s long**, with 14 scenes: contributions, PRs, tokens, prompts, events and an archetype. Each scene has a 3D illustration (three.js), and the soundtrack is synthesized on the spot to match the scenes.
-- **HTML stories** with the same numbers.
-- **Your colors.** The agent asks for your favorite colors and keeps the text readable (7:1 contrast).
-- **References of the year.** You pick the tone of the jokes:
-  - `geek`: what was big that year (for 2026, from GTA VI to Artemis II), always sourced;
-  - `free`: the agent writes the jokes;
-  - `classic`: timeless analogies.
-- **Self-review.** The agent renders one frame per scene, checks each against a [rubric](skills/career-wrapped/references/rubric.md), fixes problems and renders again.
+- **Video** in portrait (1080×1920) and landscape (1920×1080), with a synchronized soundtrack. The 14-scene demo lasts 112 seconds, or 84 with `--pace=fast`.
+- **Offline HTML** with the same script. Use the buttons, arrow keys, scene selector or a swipe.
+- **Story selection** uses available data, with 12 perspectives including reviews, events and posts. `insights` compares unique peaks in the same year with at least three shared active months. Coincidences do not establish cause. Results can repeat. Change the variation with `theme --variant=encore`.
+- **References** include comics (`comic`), music (`music`), film and TV (`cinema`), science and computing (`nerd`), history and culture (`culture`), annual references (`geek`), classic analogies (`classic`) or your own lines (`free`).
 
 ## Requirements
 
@@ -37,30 +33,51 @@
 
 ## Try it
 
-Each link only pre-fills the prompt. You confirm before anything runs.
+Paste this into your coding agent. [Choose an agent](https://gabriel-dantas98.github.io/career-wrapped/#comecar).
 
-| Harness | How |
+> I want to generate my year in review using Career Wrapped https://github.com/gabriel-dantas98/career-wrapped
+
+### Try the demo in a separate folder
+
+```bash
+git clone https://github.com/gabriel-dantas98/career-wrapped
+cd career-wrapped
+npm ci
+node bin/wrapped.mjs demo --out=.wrapped/demo
+node bin/wrapped.mjs theme --out=.wrapped/demo --preset=synthwave --refs=music
+node bin/wrapped.mjs html --out=.wrapped/demo
+node bin/wrapped.mjs review --out=.wrapped/demo --format=both
+node bin/wrapped.mjs export --out=.wrapped/demo
+```
+
+The outputs are `wrapped.mp4`, `wrapped-horizontal.mp4` and `index.html`. Use `video --format=vertical` or `video --format=horizontal` for one video. Refresh HTML after editing your theme or copy.
+
+### Personal profiles
+
+Use a fresh destination for every collection. Repeat the same profile, year and output root throughout. Replace the sample name and login below. The active GitHub CLI account must match.
+
+```bash
+node bin/wrapped.mjs collect --profile=ana --year=2025 --sources=github --github-user=ana
+node bin/wrapped.mjs insights --profile=ana --year=2025
+node bin/wrapped.mjs theme --profile=ana --year=2025 --refs=cinema
+node bin/wrapped.mjs export --profile=ana --year=2025
+```
+
+Files go to `.wrapped/profiles/ana/2025/`. A profile separates files but does not authenticate ownership. Confirm all inputs belong to that person. Without a profile, collection uses local accounts by default. For a named profile, pass `--sources` and explicit inputs for each connector. Use local files for sensitive exports.
+
+| `--sources` | CLI |
 |---|---|
-| **Cursor** | [Open in Cursor](https://cursor.com/link/prompt?text=Clone%20https%3A%2F%2Fgithub.com%2Fgabriel-dantas98%2Fcareer-wrapped%20into%20~%2F.career-wrapped%20(if%20missing)%2C%20run%20npm%20install%20there%20and%20follow%20skills%2Fcareer-wrapped%2FSKILL.md%20to%20make%20my%202026%20Career%20Wrapped.) |
-| **Claude Code** (terminal) | button on the [landing page](https://gabriel-dantas98.github.io/career-wrapped/#try) (GitHub won't link `claude-cli://`) |
-| **Codex** (app) | button on the [landing page](https://gabriel-dantas98.github.io/career-wrapped/#try) (`codex://new?prompt=…`) |
-| **Anything else** | clone, open the folder in your agent and ask *"make my career wrapped"*. `AGENTS.md` points to the skill. |
+| github | `--github-user` |
+| claude | `--claude-dir` |
+| codex | `--codex-dir` |
+| cursor | `--cursor-db` |
+| luma | `--luma-ics` / `--talks` |
+| linkedin | `--linkedin-export` |
+| activity | `--activity-file` |
 
-To install just the skill into your agent's skill folders:
+### Optional connectors
 
-```bash
-npx skills add gabriel-dantas98/career-wrapped
-```
-
-To try it with no connectors, using fake numbers. The demo produces the video and the review; HTML stories need `collect`.
-
-```bash
-git clone https://github.com/gabriel-dantas98/career-wrapped && cd career-wrapped && npm ci
-```
-
-```bash
-node bin/wrapped.mjs demo && node bin/wrapped.mjs theme --preset=synthwave && node bin/wrapped.mjs video
-```
+The [consent guide](skills/career-wrapped/references/consent.md) covers MCP, browser and desktop access. Each account, time range, metric and access method needs explicit permission. The CLI only imports a confirmed local summary through `--sources=activity`. It cannot verify consent or ownership. No personal activity is needed for the demo.
 
 ## Connectors
 
@@ -114,8 +131,9 @@ flowchart LR
     gh[GitHub] & cc[Claude Code] & cx[Codex] & cu[Cursor] & lu[Luma] & li[LinkedIn]
   end
   collectors --> data[".wrapped/data/*.json"] --> build["core/build<br/>metrics + analogies"] --> w[".wrapped/wrapped.json"]
-  w --> theme["core/theme<br/>your colors, contrast"] & copy["core/copy<br/>refs/2026.json"]
-  theme & copy --> prep["video/prepare<br/>script + soundtrack"] --> render["Remotion + three.js"] --> mp4["wrapped.mp4"]
+  w --> theme["core/theme<br/>your colors, contrast"] & copy["core/copy<br/>refs/themes.json + refs/year.json"]
+  theme & copy --> prep["video/prepare<br/>script + soundtrack"] --> render["Remotion + three.js"] --> mp4["wrapped.mp4 + wrapped-horizontal.mp4"]
+  prep --> html["core/stories → index.html"]
   render --> review["video/review<br/>1 frame per scene"] -->|agent reviews and fixes| prep
 ```
 
@@ -124,7 +142,7 @@ flowchart LR
 - The CLI has no backend. It reads your machine and the APIs you connect (GitHub, Luma iCal, your talks page) and writes to `.wrapped/`, which is git-ignored.
 - The agent runs on your harness provider (Anthropic, OpenAI, Cursor). Whatever it reads or shows in chat, review frames included, goes through that provider under its policy.
 - The agent never asks for passwords, tokens or your Luma link in chat.
-- The video shows repo names and your most repeated prompt. Check it before you post.
+- Videos and HTML may show repo names and your most repeated prompt. Check it before you post.
 
 ## Development
 

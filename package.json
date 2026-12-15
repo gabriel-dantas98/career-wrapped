@@ -1,7 +1,7 @@
 {
   "name": "career-wrapped",
   "version": "0.1.0",
-  "description": "Spotify Wrapped for your dev career: a 3D vertical video with its own soundtrack, made by your coding agent from GitHub, Claude Code, Codex, Cursor, Luma and LinkedIn.",
+  "description": "Turn your developer year into portrait and landscape videos and an interactive offline HTML story using your own activity data.",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -12,6 +12,8 @@
   "keywords": [
     "wrapped",
     "year-in-review",
+    "html-stories",
+    "data-visualization",
     "claude-code",
     "codex",
     "cursor",

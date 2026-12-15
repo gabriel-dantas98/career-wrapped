@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: assemble site
-        run: mkdir -p _site && cp -R site/index.html site/frames site/hero.mp4 site/hero-poster.jpg _site/ && cp -R assets _site/assets
+        run: mkdir -p _site && cp -R site/index.html site/demo.html site/horizontal.mp4 site/frames site/hero.mp4 site/hero-poster.jpg _site/ && cp -R assets _site/assets
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }

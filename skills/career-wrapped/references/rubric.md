@@ -1,10 +1,10 @@
 # Rubrica da autoavaliação
 
-Abra cada `.wrapped/review/NN-<cena>.png`. Um quadro passa quando a resposta é **sim** para todos os itens. Para cada falha, anote a cena, o item e a correção.
+Abra cada PNG em `review/` e `review-horizontal/` na pasta da execução. Confira também as mesmas cenas no HTML e a origem dos dados por perfil. Um quadro passa quando a resposta é **sim** para todos os itens. Para cada falha, anote a cena, o item e a correção.
 
 ## Leitura
 1. Todo o texto cabe no quadro, sem corte na borda.
-2. O título tem no máximo 4 linhas e o número grande cabe numa linha.
+2. As comparações têm respaldo nos dados e não sugerem causalidade. O título tem no máximo 4 linhas e o número grande cabe numa linha.
 3. Nenhum texto fica em cima de objeto 3D, de chip ou de outro texto.
 4. Dá pra entender a cena em 3 segundos, olhando no celular.
 

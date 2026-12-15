@@ -7,7 +7,7 @@ import { config, writeSource, missing, readJsonl, hourHistogram, monthHistogram,
 
 const cfg = config();
 const root = cfg.args['codex-dir'] ?? join(HOME, '.codex');
-const stateFile = existsSync(root) && readdirSync(root).filter((f) => /^state_\d+\.sqlite$/.test(f)).sort().pop();
+const stateFile = existsSync(root) && readdirSync(root).filter((f) => /^state_\d+\.sqlite$/.test(f)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).pop();
 if (!stateFile) { missing(cfg, 'codex', `nenhum state_*.sqlite em ${root}`, 'Use o Codex nesta máquina ou passe --codex-dir.'); process.exit(0); }
 
 const db = new DatabaseSync(join(root, stateFile), { readOnly: true });
@@ -26,18 +26,22 @@ for (const r of rows) {
   if (r.cwd) projects.add(r.cwd);
 }
 
-const prompts = [];
+const prompts = [], promptHours = hourHistogram(), promptMonths = monthHistogram();
 readJsonl(join(root, 'history.jsonl'), (row) => {
-  if (typeof row.text === 'string' && inRange(new Date(row.ts * 1000), cfg)) prompts.push(row.text);
+  const ts = new Date(row.ts * 1000);
+  if (typeof row.text !== 'string' || !inRange(ts, cfg)) return;
+  prompts.push(row.text);
+  promptHours[ts.getHours()]++;
+  promptMonths[ts.getMonth()]++;
 });
 
 writeSource(cfg, 'codex', {
-  status: rows.length ? 'ok' : 'empty',
-  reason: rows.length ? undefined : 'nenhuma thread no ano',
+  status: rows.length || prompts.length ? 'ok' : 'empty',
+  reason: rows.length || prompts.length ? undefined : 'nenhuma thread no ano',
   threads: rows.length,
   tokens: { total: tokens, biggestThread: biggest },
   projects: projects.size,
   models: topEntries(models, 5),
   hours, months,
-  prompts: { total: prompts.length, top: topPrompt(prompts) },
+  prompts: { total: prompts.length, hours: promptHours, months: promptMonths, top: topPrompt(prompts) },
 });

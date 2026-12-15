@@ -7,8 +7,8 @@ import { config, writeSource, missing, monthHistogram, HOME } from '../core/lib.
 
 const cfg = config();
 const how = 'No Luma, copie o link de assinatura do calendário (iCal) dos seus eventos e salve em LUMA_ICS_URL, ou rode com --luma-ics=<arquivo ou URL>.';
-const file = (cfg.args['luma-ics'] ?? process.env.LUMA_ICS_URL)?.replace(/^~/, HOME);
-const talksSrc = cfg.args.talks ?? process.env.TALKS_URL;
+const file = (cfg.args['luma-ics'] ?? (cfg.profile ? undefined : process.env.LUMA_ICS_URL))?.replace(/^~/, HOME);
+const talksSrc = cfg.args.talks ?? (cfg.profile ? undefined : process.env.TALKS_URL);
 if (!file && !talksSrc) { missing(cfg, 'luma', 'Luma não conectado', how); process.exit(0); }
 let raw = '';
 if (!file) {

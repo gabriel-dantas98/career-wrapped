@@ -38,8 +38,6 @@ function city(cx, cy, size, values, colors) {
   return out.join('');
 }
 
-const MONTHS = [40, 60, 80, 100, 220, 120, 90, 70, 110, 100, 130, 80];
-
 function mark(x, y, s) {
   // Rounded story card with progress bars and a tiny city: the logo.
   return `<g transform="translate(${x} ${y}) scale(${s})">
@@ -51,66 +49,30 @@ function mark(x, y, s) {
 
 const defs = `<defs>
   <linearGradient id="gMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.pink}"/><stop offset=".55" stop-color="${C.violet}"/><stop offset="1" stop-color="${C.blue}"/></linearGradient>
-  <radialGradient id="gBg" cx=".72" cy=".35" r=".9"><stop offset="0" stop-color="#2A1260"/><stop offset=".55" stop-color="${C.ink2}"/><stop offset="1" stop-color="${C.ink}"/></radialGradient>
-  <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.violet}" stop-opacity="0"/><stop offset="1" stop-color="${C.cyan}" stop-opacity=".35"/></linearGradient>
-  <linearGradient id="gCardA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.blue}"/><stop offset="1" stop-color="#1B2BB8"/></linearGradient>
-  <linearGradient id="gCardB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12082A"/><stop offset="1" stop-color="#0A0618"/></linearGradient>
-  <linearGradient id="gCardC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.pink}"/><stop offset="1" stop-color="#C21566"/></linearGradient>
-  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#000" flood-opacity=".55"/></filter>
 </defs>`;
 
-function floor(w, h, y0) {
-  // Perspective grid that fades into the horizon: the same floor the video uses.
-  const lines = [];
-  for (let i = -14; i <= 14; i++) lines.push(`<line x1="${w / 2 + i * 26}" y1="${y0}" x2="${w / 2 + i * 150}" y2="${h}" stroke="${C.cyan}" stroke-opacity=".22"/>`);
-  for (let k = 0; k < 7; k++) { const y = y0 + (h - y0) * (k / 6) ** 1.8; lines.push(`<line x1="0" y1="${f(y)}" x2="${w}" y2="${f(y)}" stroke="${C.cyan}" stroke-opacity="${f(0.08 + k * 0.03)}"/>`); }
-  return `<rect x="0" y="${y0}" width="${w}" height="${h - y0}" fill="url(#gFloor)"/>${lines.join('')}`;
-}
-
-function bars(x, y, w, n, active) {
-  const gap = 5, bw = (w - gap * (n - 1)) / n;
-  return Array.from({ length: n }, (_, i) => `<rect x="${f(x + i * (bw + gap))}" y="${y}" width="${f(bw)}" height="4" rx="2" fill="#fff" opacity="${i < active ? 1 : 0.3}"/>`).join('');
-}
-
-function card(x, y, rot, fill, inner) {
-  return `<g transform="translate(${x} ${y}) rotate(${rot})" filter="url(#shadow)">
-    <rect x="-110" y="-195" width="220" height="390" rx="26" fill="${fill}"/>
-    <rect x="-110" y="-195" width="220" height="390" rx="26" fill="none" stroke="#fff" stroke-opacity=".12"/>
-    ${inner}
-  </g>`;
-}
-
-function hero(w, h, { title = true } = {}) {
-  const cards = [
-    card(w - 500, h / 2 + 20, -10, 'url(#gCardA)', `${bars(-88, -175, 176, 6, 1)}
-      <text x="-88" y="-140" ${FONT} font-size="11" letter-spacing="2.5" font-weight="700" fill="${C.mint}">CAREER WRAPPED</text>
-      <text x="-92" y="60" ${FONT} font-size="78" font-weight="700" fill="${C.mint}" letter-spacing="-3">2026</text>
-      <text x="-88" y="100" ${FONT} font-size="15" font-weight="700" fill="#fff">Mais plot twist que</text>
-      <text x="-88" y="120" ${FONT} font-size="15" font-weight="700" fill="#fff">o final de Stranger Things.</text>`),
-    card(w - 300, h / 2 - 10, 3, 'url(#gCardB)', `${bars(-88, -175, 176, 6, 3)}
-      <text x="-88" y="-140" ${FONT} font-size="11" letter-spacing="2.5" font-weight="700" fill="${C.cyan}">CONTRIBUIÇÕES</text>
-      <text x="-90" y="-80" ${FONT} font-size="56" font-weight="700" fill="${C.cyan}" letter-spacing="-2">1.200</text>
-      ${city(0, 20, 15, MONTHS, [C.pink, C.mint, C.violet, C.cyan])}
-      <text x="-88" y="150" ${FONT} font-size="14" font-weight="700" fill="#fff">Maio foi seu pico.</text>`),
-    card(w - 110, h / 2 + 40, 12, 'url(#gCardC)', `${bars(-88, -175, 176, 6, 5)}
-      <text x="-88" y="-140" ${FONT} font-size="11" letter-spacing="2.5" font-weight="700" fill="#2A0016">TOKENS</text>
-      ${[0, 1, 2, 3, 4, 5].map((i) => box(10, 70 - i * 24, 34, 22, i === 5 ? '#fff' : '#FFD1E6')).join('')}
-      <text x="-88" y="150" ${FONT} font-size="30" font-weight="700" fill="#2A0016" letter-spacing="-1">687 m</text>
-      <text x="-88" y="172" ${FONT} font-size="12" font-weight="600" fill="#2A0016">de papel A4 empilhado</text>`),
-  ];
-  const text = title ? `${mark(80, 150, 0.78)}
-    <text x="80" y="300" ${FONT} font-size="76" font-weight="700" fill="${C.paper}" letter-spacing="-3">career</text>
-    <text x="80" y="372" ${FONT} font-size="76" font-weight="700" fill="url(#gMark)" letter-spacing="-3">wrapped</text>
-    <text x="82" y="420" ${FONT} font-size="22" font-weight="500" fill="${C.paper}" opacity=".82">Seu ano de dev em um vídeo 3D, com trilha</text>
-    <text x="82" y="450" ${FONT} font-size="22" font-weight="500" fill="${C.paper}" opacity=".82">própria e piadas com as referências geek de 2026.</text>
-    <text x="82" y="520" ${FONT} font-size="15" font-weight="700" letter-spacing="1.5" fill="${C.cyan}">CLAUDE CODE · CODEX · CURSOR · GITHUB · LUMA · LINKEDIN</text>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${defs}
-  <rect width="${w}" height="${h}" fill="url(#gBg)"/>
-  ${floor(w, h, h * 0.68)}
-  <circle cx="${w - 260}" cy="${h * 0.3}" r="210" fill="${C.violet}" opacity=".18"/>
-  ${cards.join('\n')}
-  ${text}
-</svg>\n`;
+function hero(w, h) {
+  const grid = Array.from({ length: 75 }, (_, i) =>
+    `<rect x="${868 + i % 15 * 17}" y="${460 + Math.floor(i / 15) * 17}" width="14" height="14" rx="3" fill="#4516B9" opacity="${[.2,.45,.8,.55,1][(i * 7 + Math.floor(i / 7)) % 5]}"/>`
+  ).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 1280 640">${defs}
+  <rect width="1280" height="640" fill="#0c0c0e"/>
+  ${mark(76, 76, .56)}
+  <g ${FONT} font-weight="900" fill="#fafafa">
+    <text x="160" y="125" font-size="47" letter-spacing="-2">career wrapped</text>
+    <g font-size="106" letter-spacing="-5">
+      <text x="70" y="290">Olha o que</text>
+      <text x="70" y="397">você</text>
+      <text x="70" y="504" fill="#d5ed67">construiu.</text>
+    </g>
+    <rect x="834" y="35" width="320" height="570" rx="55" fill="#f664a6" stroke="#39383d" stroke-width="10"/>
+    <rect x="946" y="56" width="96" height="23" rx="12" fill="#131217"/>
+    ${box(988,180,48,51,C.cyan)}
+    <g transform="translate(907 238) rotate(-15)"><rect x="-35" y="-35" width="70" height="70" rx="17" fill="#6620d6"/><path d="M-19 -13L-5 0L-19 13M2 13H20" stroke="white" stroke-width="6" fill="none"/></g>
+    <g transform="translate(1080 226) rotate(10)" stroke="#ff7320" stroke-width="16"><path d="M0 -40V40M-34 -20L34 20M-34 20L34 -20"/></g>
+    <text x="994" y="389" font-size="108" text-anchor="middle" letter-spacing="-6" fill="#4319bc">2026</text>
+    ${grid}
+  </g></svg>\n`;
 }
 
 const logo = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 120 120">${defs}${mark(0, 0, 1)}</svg>\n`;

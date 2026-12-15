@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="./assets/banner.svg" alt="career wrapped: seu ano de dev em um vídeo 3D" width="820" />
+  <img src="./assets/banner.svg" alt="Career Wrapped" width="820" />
 </p>
 
-<h1 align="center">career wrapped</h1>
+<h1 align="center">Career Wrapped</h1>
 
 <p align="center">
-  <strong>O Spotify Wrapped da sua carreira de dev.</strong><br/>
-  Um vídeo vertical em 3D, com trilha própria e piadas geek, montado a partir do que você fez no ano no GitHub, Claude Code, Codex, Cursor, Luma e LinkedIn.
+  <strong>Olha o que você construiu.</strong><br/>
+  Seu ano como dev em dois vídeos e uma retrospectiva interativa em HTML, com as fontes que você escolher.
 </p>
 
 <p align="center">
@@ -20,14 +20,10 @@
 
 ## O que sai
 
-- **Vídeo 1080×1920 de cerca de 80 s** em 14 cenas: contribuições, PRs, tokens, prompts, eventos, arquétipo. Cada uma tem uma ilustração 3D (three.js) e a trilha é sintetizada na hora, no ritmo das cenas.
-- **Stories HTML** com os mesmos números, para abrir no navegador.
-- **Suas cores.** O agente pergunta suas cores favoritas e garante contraste legível (texto 7:1).
-- **Referências do ano.** Você escolhe o tom das piadas:
-  - `geek`: o que bombou no ano (em 2026, de GTA VI à Artemis II), sempre com fonte;
-  - `free`: o agente escreve as piadas;
-  - `classic`: analogias atemporais.
-- **Autoavaliação.** O agente renderiza um quadro por cena, olha cada um contra uma [rubrica](skills/career-wrapped/references/rubric.md), corrige e renderiza de novo.
+- **Vídeo vertical** (1080×1920) e **horizontal** (1920×1080) com trilha sincronizada. O demo de 14 cenas dura 112 segundos, ou 84 com `--pace=fast`.
+- **HTML offline** com o mesmo roteiro. Use os botões, as setas, o seletor de cenas ou deslize o dedo.
+- **12 tipos de relato** incluem revisões, agenda e publicações. A seleção depende das métricas disponíveis. `insights` cruza picos únicos do mesmo ano com pelo menos três meses ativos em comum. Coincidência não prova causa. Pode haver repetição. Troque a versão com `theme --variant=bis`.
+- **Referências** de quadrinhos (`comic`), música (`music`), cinema e séries (`cinema`), ciência e tecnologia (`nerd`), história e cultura (`culture`), destaques do ano (`geek`), analogias clássicas (`classic`) ou texto próprio (`free`).
 
 ## Pré-requisitos
 
@@ -37,30 +33,51 @@
 
 ## Experimente
 
-Abra no seu agente favorito. O link só preenche o prompt e você confirma antes de enviar:
+Cole este texto no seu agente de código ou [escolha onde abrir](https://gabriel-dantas98.github.io/career-wrapped/#comecar).
 
-| Harness | Como abrir |
+> Quero gerar a minha retrospectiva usando o Career Wrapped https://github.com/gabriel-dantas98/career-wrapped
+
+### Testar o demo em uma pasta separada
+
+```bash
+git clone https://github.com/gabriel-dantas98/career-wrapped
+cd career-wrapped
+npm ci
+node bin/wrapped.mjs demo --out=.wrapped/demo
+node bin/wrapped.mjs theme --out=.wrapped/demo --preset=synthwave --refs=music
+node bin/wrapped.mjs html --out=.wrapped/demo
+node bin/wrapped.mjs review --out=.wrapped/demo --format=both
+node bin/wrapped.mjs export --out=.wrapped/demo
+```
+
+Os arquivos são `wrapped.mp4`, `wrapped-horizontal.mp4` e `index.html`. Use `video --format=vertical` ou `video --format=horizontal` para um vídeo. Gere o HTML novamente depois de editar o tema ou as frases.
+
+### Perfis pessoais
+
+Use um destino novo por coleta. Repita perfil, ano e pasta base em todos os comandos. Substitua o apelido e o login do exemplo. A conta ativa do GitHub CLI precisa corresponder ao login.
+
+```bash
+node bin/wrapped.mjs collect --profile=ana --year=2025 --sources=github --github-user=ana
+node bin/wrapped.mjs insights --profile=ana --year=2025
+node bin/wrapped.mjs theme --profile=ana --year=2025 --refs=cinema
+node bin/wrapped.mjs export --profile=ana --year=2025
+```
+
+Os arquivos ficam em `.wrapped/profiles/ana/2025/`. O perfil separa pastas, mas não autentica a titularidade. Confira se todos os arquivos são da pessoa. Sem perfil, a coleta usa por padrão as contas locais. Com perfil, informe `--sources` e os parâmetros das fontes escolhidas. Prefira arquivos locais para exportações sensíveis.
+
+| `--sources` | CLI |
 |---|---|
-| **Cursor** | [Abrir no Cursor](https://cursor.com/link/prompt?text=Clone%20https%3A%2F%2Fgithub.com%2Fgabriel-dantas98%2Fcareer-wrapped%20em%20~%2F.career-wrapped%20(se%20ainda%20n%C3%A3o%20existir)%2C%20rode%20npm%20install%20l%C3%A1%20e%20siga%20skills%2Fcareer-wrapped%2FSKILL.md%20para%20fazer%20meu%20Career%20Wrapped%20de%202026.) |
-| **Claude Code** (terminal) | botão na [landing](https://gabriel-dantas98.github.io/career-wrapped/#try) (o GitHub não deixa clicar em `claude-cli://`) |
-| **Codex** (app) | botão na [landing](https://gabriel-dantas98.github.io/career-wrapped/#try) (`codex://new?prompt=…`) |
-| **Qualquer outro** | clone o repo, abra a pasta no agente e peça *"faz meu career wrapped"*. O `AGENTS.md` aponta para a skill. |
+| github | `--github-user` |
+| claude | `--claude-dir` |
+| codex | `--codex-dir` |
+| cursor | `--cursor-db` |
+| luma | `--luma-ics` / `--talks` |
+| linkedin | `--linkedin-export` |
+| activity | `--activity-file` |
 
-Para só instalar a skill nos diretórios do seu agente:
+### Fontes adicionais com permissão
 
-```bash
-npx skills add gabriel-dantas98/career-wrapped
-```
-
-Para testar sem conectar nada, use números fictícios. O demo gera o vídeo e a revisão; os stories HTML só saem com `collect`.
-
-```bash
-git clone https://github.com/gabriel-dantas98/career-wrapped && cd career-wrapped && npm ci
-```
-
-```bash
-node bin/wrapped.mjs demo && node bin/wrapped.mjs theme --preset=synthwave && node bin/wrapped.mjs video
-```
+O [guia de consentimento](skills/career-wrapped/references/consent.md) cobre MCP, navegador e controle do computador. Cada conta, período, métrica e canal precisa de autorização explícita. A CLI só importa o resumo local confirmado com `--sources=activity`. Ela não verifica a permissão nem a titularidade. O demo dispensa acesso a dados pessoais.
 
 ## Conectores
 
@@ -114,8 +131,9 @@ flowchart LR
     gh[GitHub] & cc[Claude Code] & cx[Codex] & cu[Cursor] & lu[Luma] & li[LinkedIn]
   end
   collectors --> data[".wrapped/data/*.json"] --> build["core/build<br/>métricas + analogias"] --> w[".wrapped/wrapped.json"]
-  w --> theme["core/theme<br/>suas cores, contraste"] & copy["core/copy<br/>refs/2026.json"]
-  theme & copy --> prep["video/prepare<br/>roteiro + trilha"] --> render["Remotion + three.js"] --> mp4["wrapped.mp4"]
+  w --> theme["core/theme<br/>suas cores, contraste"] & copy["core/copy<br/>refs/themes.json + refs/year.json"]
+  theme & copy --> prep["video/prepare<br/>roteiro + trilha"] --> render["Remotion + three.js"] --> mp4["wrapped.mp4 + wrapped-horizontal.mp4"]
+  prep --> html["core/stories → index.html"]
   render --> review["video/review<br/>1 quadro por cena"] -->|agente avalia e corrige| prep
 ```
 
@@ -124,7 +142,7 @@ flowchart LR
 | `bin/` | `wrapped.mjs` (CLI) e `verify-harness.mjs` |
 | `collectors/` | um arquivo por fonte |
 | `core/` | métricas, analogias, tema e contraste, frases |
-| `refs/` | referências geek por ano, com fonte |
+| `refs/` | referências temáticas e anuais, com fontes |
 | `video/` | roteiro, trilha, render, autoavaliação, cenas 3D (`src/`) |
 | `skills/` | `career-wrapped` e `verifying-career-wrapped` |
 | `site/` | landing page (GitHub Pages) e gerador do logo |
@@ -134,7 +152,7 @@ flowchart LR
 - A CLI não tem servidor próprio. Ela lê os dados da sua máquina e das APIs que você conectou (GitHub, iCal do Luma, sua página de palestras) e grava tudo em `.wrapped/`, que está no `.gitignore`.
 - O agente roda no provedor do seu harness (Anthropic, OpenAI, Cursor). O que ele lê e mostra no chat, inclusive os quadros da revisão, passa por lá, sob a política de cada provedor.
 - O agente nunca pede senha, token nem o link do Luma no chat.
-- O vídeo mostra nomes de repositório e o seu prompt mais repetido. Confira antes de postar.
+- Os vídeos e o HTML podem mostrar nomes de repositório e o seu prompt mais repetido. Confira antes de postar.
 
 ## Desenvolvimento
 

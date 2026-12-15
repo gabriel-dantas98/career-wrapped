@@ -444,7 +444,7 @@ const FADE = 'linear-gradient(to bottom, transparent 0, #000 9%, #000 86%, trans
 
 /** Full-bleed 3D block. Width is the whole frame; height comes from the script. */
 export function Art({ b, scene }: { b: ArtBlock; scene: Scene }) {
-  const { width } = useVideoConfig();
+  const width = 1080; // Each art column uses the same camera framing in both orientations.
   const Comp = ARTS[b.kind];
   const { p } = useEnter(b.at);
   return (
