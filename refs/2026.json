@@ -1,0 +1,97 @@
+{
+  "year": 2026,
+  "curatedAt": "2026-12-14",
+  "note": "Referências geek com mais relevância em 2026. Só fatos verificáveis, com fonte. Os títulos aparecem como texto nas frases; as ilustrações do vídeo são originais e não reproduzem personagens nem artes desses títulos.",
+  "refs": [
+    {
+      "id": "gta6",
+      "title": "GTA VI",
+      "kind": "game",
+      "month": 11,
+      "facts": ["Lançado em novembro de 2026, 13 anos depois do GTA V", "Jogo do Ano no The Game Awards 2026, com 8 prêmios", "US$ 3,79 bilhões no primeiro dia, o maior lançamento de entretenimento registrado"],
+      "anchors": { "waitYears": 13, "day1BillionUsd": 3.79, "tgaAwards": 8 },
+      "sources": ["https://www.videogameschronicle.com/news/the-game-awards-2026-complete-list-of-winners/", "https://www.gamedeveloper.com/business/grand-theft-auto-vi-is-officially-the-biggest-video-game-launch-ever"]
+    },
+    {
+      "id": "spiderman",
+      "title": "Homem-Aranha: Um Novo Dia",
+      "kind": "film",
+      "month": 7,
+      "facts": ["Maior bilheteria de 2026, perto de US$ 2,5 bilhões no mundo"],
+      "anchors": { "grossBillionUsd": 2.48 },
+      "sources": ["https://www.the-numbers.com/box-office-records/worldwide/all-movies/cumulative/released-in-2026"]
+    },
+    {
+      "id": "odyssey",
+      "title": "A Odisseia",
+      "kind": "film",
+      "month": 7,
+      "facts": ["O épico do Nolan foi um dos filmes do ano", "O poema de Homero tem cerca de 12 mil versos; Ulisses leva 10 anos para voltar para casa"],
+      "anchors": { "verses": 12000, "voyageYears": 10 },
+      "sources": ["https://www.ibtimes.co.uk/universal-pictures-2026-box-office-record-1811982"]
+    },
+    {
+      "id": "doomsday",
+      "title": "Vingadores: Doomsday",
+      "kind": "film",
+      "month": 12,
+      "facts": ["Estreia em 18 de dezembro de 2026, no mesmo dia de Duna: Parte Três (o 'Dunesday')"],
+      "anchors": { "day": 18 },
+      "sources": ["https://www.thewrap.com/creative-content/movies/avengers-and-dune-3-are-already-setting-the-foundation-for-a-historic-box-office-dunesday/"]
+    },
+    {
+      "id": "strangerthings",
+      "title": "Stranger Things",
+      "kind": "series",
+      "month": 1,
+      "facts": ["O final da série liderou o streaming no primeiro semestre de 2026 (Nielsen)"],
+      "anchors": {},
+      "sources": ["https://www.nielsen.com/news-center/2026/stranger-things-bluey-the-pitt-top-nielsens-streaming-charts-through-first-half-of-2026/"]
+    },
+    {
+      "id": "artemis2",
+      "title": "Artemis II",
+      "kind": "space",
+      "month": null,
+      "facts": ["Primeira volta tripulada à Lua em mais de 50 anos", "O foguete SLS tem cerca de 98 m de altura"],
+      "anchors": { "slsHeightM": 98 },
+      "sources": ["https://dailytarheel.com/493434/year-in-review/from-the-fifa-world-cup-to-record-breaking-films-here-are-the-biggest-pop-culture-moments-of-2026/"]
+    },
+    {
+      "id": "frieren",
+      "title": "Frieren",
+      "kind": "anime",
+      "month": 1,
+      "facts": ["A segunda temporada encabeçou as listas de melhores animes de 2026", "A Frieren é uma elfa com mais de mil anos"],
+      "anchors": { "ageYears": 1000 },
+      "sources": ["https://nerdsnack.com/best-anime-of-2026-every-great-show-this-year-ranked/"]
+    },
+    {
+      "id": "mario",
+      "title": "Super Mario Galaxy: O Filme",
+      "kind": "film",
+      "month": 4,
+      "facts": ["Passou de US$ 1 bilhão de bilheteria"],
+      "anchors": {},
+      "sources": ["https://www.khaleejtimes.com/entertainment/2026-billion-dollar-movies-hollywood"]
+    },
+    {
+      "id": "grogu",
+      "title": "O Mandaloriano e Grogu",
+      "kind": "film",
+      "month": 5,
+      "facts": ["Estreou no feriado de Memorial Day, em maio de 2026"],
+      "anchors": {},
+      "sources": ["https://fortune.com/2026/05/25/star-wars-mandalorian-grogu-box-office-disney-franchise/"]
+    },
+    {
+      "id": "toystory5",
+      "title": "Toy Story 5",
+      "kind": "film",
+      "month": 6,
+      "facts": ["Passou de US$ 1 bilhão e foi o maior filme do ano até julho"],
+      "anchors": {},
+      "sources": ["https://www.cartoonbrew.com/box-office-report/toy-story-5-billion-dollar-box-office-264930.html"]
+    }
+  ]
+}

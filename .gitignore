@@ -1,0 +1,5 @@
+node_modules/
+.wrapped/
+.vitest/
+*.log
+.DS_Store

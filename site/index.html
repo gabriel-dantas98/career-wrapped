@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>career wrapped: seu ano de dev em um vídeo 3D</title>
+  <meta name="description" content="Seu agente de código junta o seu ano no GitHub, Claude Code, Codex, Cursor, Luma e LinkedIn e monta um vídeo vertical em 3D, com trilha própria, suas cores e piadas com o que bombou no ano." />
+  <meta property="og:title" content="career wrapped" />
+  <meta property="og:description" content="Seu ano de dev em um vídeo 3D, feito pelo seu agente." />
+  <meta property="og:image" content="https://gabriel-dantas98.github.io/career-wrapped/assets/social.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0c0c0e" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Unbounded:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* One neutral base, one accent. The colorful palettes belong to the videos, not to the page. */
+    :root {
+      --bg: #0c0c0e; --bg2: #131316; --line: #24242a; --line2: #33333b;
+      --text: #ececef; --mute: #9a9aa4; --dim: #7a7a84;
+      --accent: #cfe866; --accent-ink: #1a1f05;
+      --display: 'Unbounded', 'Arial Black', sans-serif;
+      --sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+      --mono: 'Geist Mono', ui-monospace, 'SF Mono', monospace;
+      --pad: clamp(20px, 5vw, 64px);
+      --ease: cubic-bezier(.16, 1, .3, 1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+    body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .045;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    a { color: inherit; }
+    code, kbd { font-family: var(--mono); font-size: .9em; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 var(--pad); }
+    .label { font: 500 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+    svg.i { width: 1em; height: 1em; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    .btn { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border-radius: 12px; border: 0; font: 600 15px var(--sans); text-decoration: none; cursor: pointer;
+      transition: transform .35s var(--ease), background .2s; }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { background: #dcf27e; }
+    .link { display: inline-flex; align-items: center; gap: 6px; color: var(--mute); text-decoration: none; font-weight: 500; }
+    .link:hover { color: var(--text); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+    /* Nav */
+    nav { position: sticky; top: 0; z-index: 20; background: rgba(12,12,14,.78); backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: border-color .3s; }
+    nav.scrolled { border-bottom-color: var(--line); }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; letter-spacing: -.01em; }
+    .brand img { width: 28px; height: 28px; }
+    nav .right { display: flex; align-items: center; gap: 28px; }
+    nav .right a.link { font-size: 14px; }
+    nav .btn { height: 38px; padding: 0 16px; font-size: 14px; border-radius: 10px; }
+
+    /* Hero: product first. The phone is the stage, the copy is short. */
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding: clamp(40px, 7vw, 96px) var(--pad) clamp(56px, 8vw, 120px); }
+    h1 { font: 900 clamp(40px, 5.6vw, 76px)/.98 var(--display); letter-spacing: -.045em; margin: 22px 0; text-wrap: balance; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lede { font-size: clamp(17px, 1.5vw, 19px); color: var(--mute); max-width: 46ch; margin: 0 0 32px; }
+    .lede b { color: var(--text); font-weight: 500; }
+    .hero .actions { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .oneliner { margin-top: 40px; display: flex; align-items: center; gap: 12px; max-width: 520px; padding: 10px 10px 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); }
+    .oneliner code { flex: 1; min-width: 0; color: var(--text); white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .oneliner code span { color: var(--dim); }
+    .icon-btn { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line2); background: transparent; color: var(--mute); cursor: pointer; font-size: 16px; transition: color .2s, border-color .2s; }
+    .icon-btn:hover { color: var(--text); border-color: var(--mute); }
+
+    .stage { position: relative; justify-self: end; width: min(400px, 100%); }
+    .phone { position: relative; aspect-ratio: 9/16; border-radius: 44px; padding: 9px; background: #1b1b20;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px #2c2c33, 0 40px 80px -30px rgba(0,0,0,.8); }
+    .screen { position: relative; height: 100%; border-radius: 36px; overflow: hidden; background: #111; }
+    .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s var(--ease); }
+    .screen img.on { opacity: 1; }
+    .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .stage .caption { display: flex; justify-content: space-between; margin-top: 16px; }
+    .stage .caption b { color: var(--text); font-weight: 500; }
+
+    /* Marquee of sources and references */
+    .marquee { border-block: 1px solid var(--line); overflow: hidden; padding: 18px 0; }
+    .marquee .track { display: flex; width: max-content; animation: slide 48s linear infinite; }
+    .marquee span { font: 500 15px var(--mono); color: var(--mute); white-space: nowrap; display: inline-flex; align-items: center; gap: 48px; padding-right: 48px; }
+    .marquee span::after { content: ''; width: 6px; height: 6px; border-radius: 2px; background: var(--line2); }
+    .marquee span.lead { color: var(--accent); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    .marquee span.lead::after { display: none; }
+    @keyframes slide { to { transform: translateX(-50%); } }
+
+    section { padding: clamp(72px, 10vw, 140px) 0; }
+    h2 { font: 700 clamp(30px, 3.6vw, 48px)/1.05 var(--sans); letter-spacing: -.035em; margin: 16px 0 18px; text-wrap: balance; }
+    .sub { color: var(--mute); max-width: 56ch; margin: 0; font-size: 17px; }
+
+    /* Chapter 1: scroll drives the scenes. */
+    .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); margin-top: 64px; }
+    .story .sticky { position: sticky; top: 96px; height: fit-content; display: grid; justify-items: center; }
+    .story .phone { width: min(360px, 100%); }
+    .meter { display: flex; gap: 4px; width: min(360px, 100%); margin-top: 18px; }
+    .meter i { flex: 1; height: 3px; border-radius: 2px; background: var(--line2); transition: background .3s; }
+    .meter i.on { background: var(--accent); }
+    .scenes { list-style: none; margin: 0; padding: 0; }
+    .scenes li { min-height: 44vh; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid var(--line); padding: 32px 0; opacity: .45; transition: opacity .4s var(--ease); }
+    .scenes li.on { opacity: 1; }
+    .scenes .n { font: 500 13px var(--mono); color: var(--dim); }
+    .scenes li.on .n { color: var(--accent); }
+    .scenes h3 { font: 600 clamp(24px, 2.4vw, 32px)/1.15 var(--sans); letter-spacing: -.025em; margin: 10px 0; }
+    .scenes p { margin: 0; color: var(--mute); max-width: 44ch; font-size: 17px; }
+    .scenes .thumb { display: none; }
+
+    /* Chapter 2: the agent at work. */
+    .agent { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+    .agent ol { list-style: none; padding: 0; margin: 36px 0 0; border-top: 1px solid var(--line); }
+    .agent ol li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--mute); }
+    .agent ol li b { color: var(--text); font-weight: 500; }
+    .agent ol li .n { font: 500 13px var(--mono); color: var(--dim); padding-top: 3px; }
+    .term { border-radius: 16px; background: #0f0f12; border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); overflow: hidden; }
+    .term .bar { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+    .term .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line2); }
+    .term .bar span { margin-left: 8px; font: 12px var(--mono); color: var(--dim); }
+    .term pre { margin: 0; padding: 20px 22px 26px; min-height: 500px; font: 13.5px/1.75 var(--mono); color: var(--mute); white-space: pre-wrap; word-break: break-word; }
+    .term .u { color: var(--text); }
+    .term .p { color: #b9c8f5; }
+    .term .ok { color: var(--accent); }
+    .term .q { color: #e9b37b; }
+    .term .dim { color: var(--dim); }
+    .caret { display: inline-block; width: 8px; height: 1.1em; background: var(--accent); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Chapter 3: one decision, then the harness. */
+    .start { border: 1px solid var(--line); border-radius: 24px; background: var(--bg2); padding: clamp(24px, 4vw, 56px); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 72px); }
+    .tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); flex-wrap: wrap; margin: 28px 0 0; }
+    .tabs button { height: 38px; padding: 0 16px; border-radius: 9px; border: 0; background: transparent; color: var(--mute); font: 500 14px var(--sans); cursor: pointer; transition: background .2s, color .2s; }
+    .tabs button[aria-selected="true"] { background: var(--line); color: var(--text); }
+    .panel h3 { font: 600 22px/1.2 var(--sans); letter-spacing: -.02em; margin: 0 0 8px; }
+    .panel p { color: var(--mute); margin: 0 0 22px; }
+    .panel .row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .panel .ghost { background: none; border: 0; cursor: pointer; font: inherit; padding: 0; }
+    .prompt { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 18px; }
+    .prompt pre { margin: 10px 0 0; font: 13px/1.65 var(--mono); color: var(--mute); white-space: pre-wrap; }
+    .note { margin-top: 18px; font-size: 14px; color: var(--dim); }
+
+    /* Chapter 4: under the hood. Dense, lines instead of cards. */
+    .hood { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: clamp(28px, 5vw, 80px); }
+    .hood + .hood, .deep, .deep + .hood { margin-top: 88px; }
+    .deep { border-block: 1px solid var(--line); }
+    .deep summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 24px 0; font: 600 20px var(--sans); letter-spacing: -.02em; }
+    .deep summary::-webkit-details-marker { display: none; }
+    .deep summary::after { content: '+'; font: 400 28px var(--mono); color: var(--accent); margin-left: 16px; }
+    .deep[open] summary::after { content: '−'; }
+    .deep summary .label { margin-left: auto; }
+    .deep[open] { padding-bottom: 48px; }
+    .deep .hood:first-of-type { margin-top: 24px; }
+    .hood h2 { margin-top: 12px; }
+    .scroll-x { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 620px; }
+    th { text-align: left; font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--dim); padding: 0 16px 12px 0; border-bottom: 1px solid var(--line2); }
+    td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); color: var(--mute); vertical-align: top; }
+    td:first-child { color: var(--text); font-weight: 500; white-space: nowrap; }
+    td code { color: var(--text); }
+    .dot { display: inline-flex; align-items: center; gap: 8px; }
+    .dot::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: breathe 2.6s ease-in-out infinite; }
+    .dot.warn::before { background: #e9b37b; animation: none; }
+    .dot.off::before { background: var(--dim); animation: none; }
+    @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(207,232,102,.45); } 60% { box-shadow: 0 0 0 5px rgba(207,232,102,0); } }
+    .flow { font: 13.5px/2 var(--mono); color: var(--mute); margin: 0; padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: #0f0f12; overflow-x: auto; white-space: pre; }
+    .flow b { color: var(--text); font-weight: 500; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin: 0; }
+    .facts div { padding: 18px 0; border-top: 1px solid var(--line); }
+    .facts dt { color: var(--text); font-weight: 500; margin-bottom: 4px; }
+    .facts dd { margin: 0; color: var(--mute); font-size: 15px; }
+
+    .closing { padding-bottom: 72px; }
+    .closing h2 { font: 900 clamp(34px, 5vw, 64px)/1 var(--display); letter-spacing: -.045em; max-width: 16ch; }
+    footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--dim); font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (max-width: 900px) {
+      nav .right { gap: 16px; }
+      nav .right a.link { display: none; }
+      .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; }
+      .stage { justify-self: center; width: min(300px, 78vw); }
+      .story, .agent, .start, .hood { grid-template-columns: minmax(0, 1fr); }
+      .story { margin-top: 32px; }
+      .story .sticky { display: none; }
+      .scenes li { min-height: 0; opacity: 1; padding: 28px 0; display: grid; grid-template-columns: 104px 1fr; gap: 0 18px; align-content: start; }
+      .scenes li > :not(.thumb) { grid-column: 2; }
+      .scenes .thumb { display: block; grid-row: 1 / span 3; width: 104px; aspect-ratio: 9/16; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+      .scenes h3 { font-size: 21px; margin: 6px 0; }
+      .scenes p { font-size: 15px; }
+      .scenes:not(.all) li:nth-child(n+6) { display: none; }
+      .more { display: inline-flex !important; margin-top: 20px; }
+      .term pre { min-height: 0; font-size: 12.5px; }
+      .facts { grid-template-columns: 1fr; }
+      .hood + .hood { margin-top: 56px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  </svg>
+
+  <nav id="nav">
+    <div class="wrap">
+      <a class="brand" href="#"><img src="assets/logo.svg" alt="" />career wrapped</a>
+      <div class="right">
+        <a class="link" href="#cenas">Cenas</a>
+        <a class="link" href="#agente">Como funciona</a>
+        <a class="link" href="#capo">Por dentro</a>
+        <a class="link" href="https://github.com/gabriel-dantas98/career-wrapped">GitHub <svg class="i"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-primary" href="#comecar">Começar</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" style="max-width:1280px;margin:0 auto">
+    <div>
+      <span class="label">Retrospectiva 2026 · open source</span>
+      <h1>Seu ano de dev, <em>em 3D</em>.</h1>
+      <p class="lede">O <b>seu agente de código</b> lê o que você fez no ano e monta um vídeo vertical com trilha própria, as suas cores e piadas com o que bombou em 2026. Antes de entregar, ele mesmo revisa cada cena.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#comecar"><svg class="i"><use href="#i-play"/></svg>Começar no meu agente</a>
+        <a class="link" href="https://github.com/gabriel-dantas98/career-wrapped">Código no GitHub <svg class="i"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="oneliner">
+        <code><span>$ </span>npx skills add gabriel-dantas98/career-wrapped</code>
+        <button class="icon-btn" data-copy="skills" aria-label="Copiar comando"><svg class="i"><use href="#i-copy"/></svg></button>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="phone"><div class="screen"><video id="hero-video" muted loop playsinline preload="metadata" poster="hero-poster.jpg" aria-label="Trecho do vídeo de demonstração, sem som"><source src="hero.mp4" type="video/mp4"></video></div></div>
+      <div class="caption label"><span>Dados fictícios</span><span id="hero-name"><b>Abertura</b></span></div>
+    </div>
+  </header>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="track" id="marquee"></div>
+  </div>
+
+  <section id="cenas">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="label">01 · O vídeo</span>
+        <h2>Cada número vira um lugar.</h2>
+        <p class="sub">São 14 cenas em 84 segundos, em 1080×1920, no ritmo de uma trilha sintetizada na hora. Cada número ganha um objeto 3D. Este exemplo usa o preset <code>synthwave</code>; o seu usa as cores que você escolher.</p>
+      </div>
+      <div class="story">
+        <div class="sticky" aria-hidden="true">
+          <div class="phone"><div class="screen" id="story-screen"></div></div>
+          <div class="meter" id="meter"></div>
+        </div>
+        <div><ol class="scenes" id="scenes"></ol><button class="btn more" id="more" style="display:none;background:var(--line);color:var(--text)">Ver as 14 cenas</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="agente" style="padding-top:0">
+    <div class="wrap agent">
+      <div class="reveal">
+        <span class="label">02 · O agente</span>
+        <h2>Você conversa. A CLI faz o pesado.</h2>
+        <p class="sub">Números, contraste, roteiro, trilha e render são Node puro, iguais em qualquer harness. O agente fica com o que pede julgamento: perguntar, revisar e corrigir.</p>
+        <ol>
+          <li><span class="n">01</span><span><b>Diagnóstico.</b> Vê quais fontes a sua máquina já tem.</span></li>
+          <li><span class="n">02</span><span><b>Perguntas.</b> Suas cores favoritas e o tom das piadas.</span></li>
+          <li><span class="n">03</span><span><b>Coleta e tema.</b> Um coletor por fonte, com contraste garantido.</span></li>
+          <li><span class="n">04</span><span><b>Autoavaliação.</b> Renderiza um quadro por cena, olha cada um contra a rubrica e corrige.</span></li>
+          <li><span class="n">05</span><span><b>Vídeo.</b> Remotion e three.js geram o MP4.</span></li>
+        </ol>
+      </div>
+      <div class="term reveal" role="img" aria-label="Exemplo de sessão: o agente roda o diagnóstico, pergunta cores e tom, revisa os quadros, corrige uma frase e gera o vídeo">
+        <div class="bar"><i></i><i></i><i></i><span>~/career-wrapped · agente</span></div>
+        <pre id="term"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="comecar" style="padding-top:0">
+    <div class="wrap">
+      <div class="start reveal">
+        <div>
+          <span class="label">03 · Começar</span>
+          <h2>Escolha onde rodar.</h2>
+          <p class="sub">O link só preenche o prompt; nada roda antes de você confirmar. Precisa de Node.js 22+ e Git, em macOS ou Linux.</p>
+          <div class="tabs" role="tablist" id="tabs" aria-label="Harness"></div>
+        </div>
+        <div class="panel" role="tabpanel" id="panel" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="capo" style="padding-top:0">
+    <div class="wrap">
+      <div class="hood reveal">
+        <div>
+          <span class="label">04 · Por dentro</span>
+          <h2>Conectores</h2>
+          <p class="sub">Cada fonte é um arquivo em <code>collectors/</code> que grava um JSON. Se uma fonte falta, a cena dela sai do vídeo e o resto segue. <code>node bin/wrapped.mjs doctor</code> mostra o que você já tem.</p>
+        </div>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>Fonte</th><th>Vira cena de</th><th>Como conectar</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>GitHub</td><td>Contribuições por mês, PRs, merges de sexta, repos novos</td><td><code>gh auth login</code></td><td><span class="dot">ativo</span></td></tr>
+              <tr><td>Claude Code</td><td>Tokens, prompts, horário de pico, prompt mais repetido</td><td>lê <code>~/.claude</code></td><td><span class="dot">ativo</span></td></tr>
+              <tr><td>Codex</td><td>Tokens, threads, prompts</td><td>lê <code>~/.codex</code>, só leitura</td><td><span class="dot">ativo</span></td></tr>
+              <tr><td>Cursor</td><td>Linhas escritas por IA</td><td>banco local do Cursor</td><td><span class="dot">ativo</span></td></tr>
+              <tr><td>Luma</td><td>Eventos do ano e palestras</td><td><code>LUMA_ICS_URL</code> no terminal; <code>--talks=&lt;URL&gt;</code></td><td><span class="dot">ativo</span></td></tr>
+              <tr><td>LinkedIn</td><td>Conexões novas, posts, recomendações</td><td>export oficial (.zip, chega em até 24 h)</td><td><span class="dot">ativo</span></td></tr>
+              <tr><td>Gemini CLI, GitLab, Copilot</td><td>O mesmo contrato: um script e um JSON</td><td><code>collectors/&lt;fonte&gt;.mjs</code></td><td><span class="dot off">aceita PR</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <details class="deep reveal">
+        <summary><span>Mais detalhes técnicos</span><span class="label">verificação, pipeline</span></summary>
+      <div class="hood">
+        <div>
+          <h2>Verificado em</h2>
+          <p class="sub">A skill <code>verifying-career-wrapped</code> roda o fluxo sozinha em cada CLI, com dados fictícios, até a autoavaliação. Conectores reais dependem da sua máquina.</p>
+        </div>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>Harness</th><th>Acha a skill por</th><th>Resultado</th></tr></thead>
+            <tbody>
+              <tr><td>Claude Code</td><td><code>.claude/skills/</code></td><td><span class="dot">7/7 · abriu os 14 quadros e corrigiu uma frase</span></td></tr>
+              <tr><td>Cursor</td><td><code>.cursor/skills/</code>, <code>AGENTS.md</code></td><td><span class="dot">7/7</span></td></tr>
+              <tr><td>Codex</td><td><code>.agents/skills/</code>, <code>AGENTS.md</code></td><td><span class="dot warn">4/7 · o sandbox padrão bloqueia o Chrome do render</span></td></tr>
+              <tr><td>Web e nuvem</td><td><code>AGENTS.md</code></td><td><span class="dot off">não verificado · só o demo é garantido</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="hood">
+        <div>
+          <h2>Pipeline</h2>
+          <p class="sub">Tudo determinístico, com semente fixa: o mesmo dado gera sempre o mesmo vídeo.</p>
+        </div>
+        <pre class="flow"><b>collectors/*</b>   →  .wrapped/data/*.json  →  <b>core/build</b>  →  wrapped.json
+                     <b>core/theme</b>   suas cores, contraste de 7:1
+                     <b>core/copy</b>    refs/2026.json, sempre com fonte
+<b>video/prepare</b>  →  roteiro e trilha  →  <b>Remotion + three.js</b>  →  wrapped.mp4
+<b>video/review</b>   →  1 quadro por cena  →  o agente avalia e corrige</pre>
+      </div>
+      </details>
+
+      <div class="hood reveal">
+        <div><h2>Privacidade</h2></div>
+        <dl class="facts">
+          <div><dt>Sem servidor próprio</dt><dd>A CLI grava tudo em <code>.wrapped/</code>, que fica fora do git.</dd></div>
+          <div><dt>O agente roda no provedor</dt><dd>O que ele lê e mostra no chat segue a política da Anthropic, OpenAI ou Cursor.</dd></div>
+          <div><dt>Sem segredo no chat</dt><dd>Ele nunca pede senha, token nem o seu link do Luma.</dd></div>
+          <div><dt>Confira antes de postar</dt><dd>O vídeo mostra nomes de repositório e o prompt que você mais repetiu.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" style="padding-top:0">
+    <div class="wrap reveal">
+      <h2>Dezembro é agora. Seu ano merece mais que um print.</h2>
+      <div style="margin-top:32px; display:flex; gap:24px; align-items:center; flex-wrap:wrap">
+        <a class="btn btn-primary" href="#comecar"><svg class="i"><use href="#i-play"/></svg>Começar no meu agente</a>
+        <a class="link" href="https://github.com/gabriel-dantas98/career-wrapped/blob/main/README.en.md">Read in English <svg class="i"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>career wrapped · MIT · Ilustrações originais. Filmes e jogos aparecem só como referência em texto.</span>
+      <a class="link" href="https://github.com/gabriel-dantas98/career-wrapped">gabriel-dantas98/career-wrapped</a>
+    </div>
+  </footer>
+
+  <script>
+    const REPO = 'gabriel-dantas98/career-wrapped';
+    const PROMPT = `Clone https://github.com/${REPO} em ~/.career-wrapped (se ainda não existir), rode npm ci lá e siga skills/career-wrapped/SKILL.md para fazer meu Career Wrapped de 2026.`;
+    const enc = encodeURIComponent(PROMPT);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Scenes of the demo video, in order. Frames come from `wrapped review` with examples/demo.json.
+    const SCENES = [
+      ['Abertura', 'As ferramentas que você usou no ano viram totens 3D girando.'],
+      ['GitHub', 'PRs abertos, quantos entraram e quantos foram mergeados numa sexta-feira.'],
+      ['Contribuições', 'Uma cidade isométrica com um prédio por mês. O mês de pico é o mais alto.'],
+      ['Top repos', 'Os repositórios que mais receberam os seus PRs.'],
+      ['Fábrica de código', 'Um túnel de linhas de código voando na sua direção, com o que entrou e o que saiu.'],
+      ['Repos novos', 'O que nasceu no ano, quantos ficaram quase vazios e as suas linguagens.'],
+      ['Claude, Codex e Cursor', 'Sua banda: quem foi vocal, quem tocou a base e quem fez participação especial.'],
+      ['Prompts', 'Um anel de 24 horas. A barra mais alta é o seu horário de pico.'],
+      ['O prompt', 'A frase que você mais mandou para um agente, e quantas vezes.'],
+      ['Tokens', 'Todos os tokens do ano, comparados com o que bombou em 2026.'],
+      ['Torre de A4', 'Tudo impresso e empilhado, ao lado de foguetes da Artemis II.'],
+      ['Eventos', 'Um crachá por evento. Os com estrela são aqueles em que você subiu no palco.'],
+      ['Arquétipo', 'Um cristal e o seu título do ano, montado a partir dos seus números.'],
+      ['Resumo', 'O ano numa tela só, para salvar e postar.'],
+    ];
+    const pad = (n) => String(n).padStart(2, '0');
+    const src = (i) => `frames/${pad(i)}.jpg`;
+    const fill = (screen) => SCENES.map((s, i) => { const im = new Image(); im.src = src(i); im.alt = ''; im.decoding = 'async'; screen.appendChild(im); return im; });
+    const show = (imgs, k) => imgs.forEach((im, i) => im.classList.toggle('on', i === k));
+
+    // Hero phone: a muted loop cut from the demo. Reduced motion keeps the poster; off-screen pauses it.
+    const HERO_CUTS = [0, 2, 4, 6, 9, 10, 12], CUT_S = 66 / 30;
+    const heroVideo = document.getElementById('hero-video');
+    const heroName = document.getElementById('hero-name');
+    const label = (k) => { heroName.innerHTML = `<b>${SCENES[k][0]}</b> · ${pad(k + 1)}/14`; };
+    label(0);
+    heroVideo.addEventListener('timeupdate', () => label(HERO_CUTS[Math.min(HERO_CUTS.length - 1, Math.floor(heroVideo.currentTime / CUT_S))]));
+    if (!reduced) {
+      new IntersectionObserver(([e]) => { e.isIntersecting ? heroVideo.play().catch(() => {}) : heroVideo.pause(); }).observe(heroVideo);
+    }
+
+    // Scroll story: each item takes over the sticky phone when it crosses the middle of the screen.
+    const list = document.getElementById('scenes'), meter = document.getElementById('meter');
+    const storyImgs = fill(document.getElementById('story-screen'));
+    SCENES.forEach(([t, d], i) => {
+      list.insertAdjacentHTML('beforeend', `<li data-i="${i}"><img class="thumb" loading="lazy" src="${src(i)}" alt=""><span class="n">${pad(i + 1)} / 14</span><h3>${t}</h3><p>${d}</p></li>`);
+      meter.appendChild(document.createElement('i'));
+    });
+    const setStory = (k) => {
+      show(storyImgs, k);
+      [...list.children].forEach((li, i) => li.classList.toggle('on', i === k));
+      [...meter.children].forEach((m, i) => m.classList.toggle('on', i <= k));
+    };
+    setStory(0);
+    document.getElementById('more').addEventListener('click', (e) => { list.classList.add('all'); e.currentTarget.remove(); });
+    const storyIO = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setStory(Number(e.target.dataset.i))), { rootMargin: '-45% 0px -45% 0px' });
+    [...list.children].forEach((li) => storyIO.observe(li));
+
+    // Marquee: duplicated so the loop is seamless.
+    const reads = ['GitHub', 'Claude Code', 'Codex', 'Cursor', 'Luma', 'LinkedIn'];
+    const jokes = ['GTA VI', 'Artemis II', 'The Odyssey', 'Doomsday', 'Copa 2026', 'Stranger Things'];
+    const group = (title, ws) => `<span class="lead">${title}</span>` + ws.map((w) => `<span>${w}</span>`).join('');
+    const once = group('Lê de', reads) + group('Compara com', jokes);
+    document.getElementById('marquee').innerHTML = once + once;
+
+    // Terminal: a scripted agent session, typed when it scrolls into view.
+    const SESSION = [
+      ['u', '> faz meu career wrapped de 2026'],
+      ['', 'node bin/wrapped.mjs doctor'],
+      ['ok', '  ok GitHub   ok Claude Code   ok Codex   ok Cursor'],
+      ['dim', '  -- LinkedIn: o export ainda não chegou'],
+      ['q', '? Quais são as suas cores favoritas?'],
+      ['u', '  rosa, roxo e ciano'],
+      ['q', '? Piadas com o que bombou em 2026, livres ou clássicas?'],
+      ['u', '  2026'],
+      ['', 'node bin/wrapped.mjs collect && node bin/wrapped.mjs theme --preset=synthwave --refs=geek'],
+      ['ok', '  texto 16.4:1 · destaque 7.1:1'],
+      ['', 'node bin/wrapped.mjs review'],
+      ['ok', '  14 quadros, 0 alertas automáticos'],
+      ['p', '  Abri os 14 quadros. A cena 06 diz que os Vingadores "se juntaram",'],
+      ['p', '  mas Doomsday só estreia dia 18. Ajustando a frase.'],
+      ['', 'node bin/wrapped.mjs copy --set band.h1="..." && node bin/wrapped.mjs review --scene=6'],
+      ['ok', '  1 quadro, 0 alertas'],
+      ['', 'node bin/wrapped.mjs video'],
+      ['ok', '  .wrapped/wrapped.mp4 · 1080×1920 · 84 s'],
+    ];
+    const term = document.getElementById('term');
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const lineHTML = ([c, t]) => (c ? `<span class="${c}">${esc(t)}</span>` : `<span class="dim">$ </span>${esc(t)}`);
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    async function play() {
+      if (reduced) { term.innerHTML = SESSION.map(lineHTML).join('\n'); return; }
+      let out = '';
+      for (const [c, t] of SESSION) {
+        const typed = c === '' || c === 'u';
+        if (typed) for (let k = 2; k < t.length; k += 2) { term.innerHTML = out + lineHTML([c, t.slice(0, k)]) + '<span class="caret"></span>'; await wait(16); }
+        out += lineHTML([c, t]) + '\n';
+        term.innerHTML = out + '<span class="caret"></span>';
+        await wait(typed ? 280 : 460);
+      }
+    }
+    new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { io.disconnect(); play(); } }), { threshold: .3 }).observe(term);
+
+    // Start: one decision (which harness), then one button.
+    const HARNESS = {
+      claude: { name: 'Claude Code', title: 'Abrir no Claude Code', text: 'Abre o terminal com o prompt pronto. Precisa do Claude Code instalado e de ter rodado claude uma vez nesta máquina.', href: `claude-cli://open?q=${enc}` },
+      codex: { name: 'Codex', title: 'Abrir no Codex', text: 'Abre uma conversa nova no app do Codex com o prompt no composer. Para o render, libere o sandbox quando ele pedir.', href: `codex://new?prompt=${enc}` },
+      cursor: { name: 'Cursor', title: 'Abrir no Cursor', text: 'Abre o Agent do Cursor com o prompt preenchido. Funciona a partir do navegador.', href: `https://cursor.com/link/prompt?text=${enc}` },
+      other: { name: 'Outro', title: 'Copiar o prompt', text: 'Gemini CLI, Claude Code na web, Codex cloud: cole o prompt. Na nuvem só o demo é garantido, porque os seus dados moram na sua máquina.', href: null },
+    };
+    const tabs = document.getElementById('tabs'), panel = document.getElementById('panel');
+    function select(key) {
+      [...tabs.children].forEach((b) => b.setAttribute('aria-selected', String(b.dataset.k === key)));
+      const H = HARNESS[key];
+      const main = H.href
+        ? `<a class="btn btn-primary" href="${H.href}">${H.title} <svg class="i"><use href="#i-arrow"/></svg></a><button class="link ghost" data-copy="prompt">ou copiar o prompt</button>`
+        : `<button class="btn btn-primary" data-copy="prompt"><svg class="i"><use href="#i-copy"/></svg>${H.title}</button>`;
+      panel.innerHTML = `<h3>${H.name}</h3><p>${H.text}</p><div class="row">${main}</div>
+        <div class="prompt"><span class="label">Prompt</span><pre>${PROMPT}</pre></div>
+        ${H.href ? '<p class="note">Se o botão não abrir nada, o app não está instalado nesta máquina. Copie o prompt.</p>' : ''}`;
+    }
+    Object.entries(HARNESS).forEach(([k, H]) => tabs.insertAdjacentHTML('beforeend', `<button role="tab" data-k="${k}">${H.name}</button>`));
+    tabs.addEventListener('click', (e) => e.target.dataset.k && select(e.target.dataset.k));
+    select('claude');
+
+    // Copy buttons anywhere on the page, with a fallback when the clipboard is blocked.
+    const COPY = { prompt: PROMPT, skills: `npx skills add ${REPO}` };
+    document.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-copy]');
+      if (!b) return;
+      const text = COPY[b.dataset.copy], before = b.innerHTML;
+      try { await navigator.clipboard.writeText(text); b.innerHTML = b.classList.contains('icon-btn') ? '<svg class="i"><use href="#i-check"/></svg>' : 'Copiado'; }
+      catch { window.prompt('Copie:', text); }
+      setTimeout(() => (b.innerHTML = before), 1600);
+    });
+
+    const nav = document.getElementById('nav');
+    addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('in')), { threshold: .1 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>

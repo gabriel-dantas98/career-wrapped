@@ -1,0 +1,91 @@
+// Shared helpers for the Career Wrapped collectors. Node >= 22, no dependencies.
+import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { homedir } from 'node:os';
+
+export const HOME = homedir();
+
+export function parseArgs(argv = process.argv.slice(2)) {
+  const out = {};
+  for (const a of argv) {
+    const m = a.match(/^--([^=]+)(?:=(.*))?$/);
+    if (m) out[m[1]] = m[2] ?? true;
+  }
+  return out;
+}
+
+export function config() {
+  const args = parseArgs();
+  const year = Number(args.year ?? process.env.WRAPPED_YEAR ?? new Date().getFullYear());
+  const outDir = args.out ?? process.env.WRAPPED_OUT ?? join(process.cwd(), '.wrapped');
+  return {
+    args,
+    year,
+    outDir,
+    dataDir: join(outDir, 'data'),
+    from: new Date(year, 0, 1),
+    to: new Date(year + 1, 0, 1),
+  };
+}
+
+export function inRange(date, cfg) {
+  const t = date instanceof Date ? date.getTime() : Number(date);
+  return Number.isFinite(t) && t >= cfg.from.getTime() && t < cfg.to.getTime();
+}
+
+export function writeSource(cfg, source, payload) {
+  mkdirSync(cfg.dataDir, { recursive: true });
+  const file = join(cfg.dataDir, `${source}.json`);
+  const body = { source, year: cfg.year, collectedAt: new Date().toISOString(), ...payload };
+  writeFileSync(file, JSON.stringify(body, null, 2) + '\n');
+  const status = body.status === 'ok' ? 'ok' : `${body.status}: ${body.reason ?? ''}`;
+  console.log(`[${source}] ${status} -> ${file}`);
+  return body;
+}
+
+export function missing(cfg, source, reason, howTo) {
+  return writeSource(cfg, source, { status: 'missing', reason, howTo });
+}
+
+export function readJsonl(file, onRow) {
+  if (!existsSync(file)) return;
+  const text = readFileSync(file, 'utf8');
+  for (const line of text.split('\n')) {
+    if (!line.trim()) continue;
+    try { onRow(JSON.parse(line)); } catch { /* skip malformed line */ }
+  }
+}
+
+export function walk(dir, predicate, acc = []) {
+  if (!existsSync(dir)) return acc;
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    let st;
+    try { st = statSync(p); } catch { continue; }
+    if (st.isDirectory()) walk(p, predicate, acc);
+    else if (predicate(p)) acc.push(p);
+  }
+  return acc.sort();
+}
+
+export function hourHistogram() { return Array.from({ length: 24 }, () => 0); }
+export function monthHistogram() { return Array.from({ length: 12 }, () => 0); }
+
+export function topEntries(map, n = 5) {
+  return [...map.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))).slice(0, n)
+    .map(([key, count]) => ({ key, count }));
+}
+
+// Most repeated prompt, ignoring slash commands and very short inputs.
+export function topPrompt(prompts) {
+  const counts = new Map();
+  for (const p of prompts) {
+    const norm = String(p).trim().toLowerCase().replace(/\s+/g, ' ');
+    if (norm.length < 8 || norm.length > 80 || norm.startsWith('/')) continue;
+    counts.set(norm, (counts.get(norm) ?? 0) + 1);
+  }
+  const [top] = topEntries(counts, 1);
+  return top && top.count >= 3 ? { text: top.key, count: top.count } : null;
+}
+
+export function ensureDir(p) { mkdirSync(dirname(p), { recursive: true }); }
