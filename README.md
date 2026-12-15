@@ -47,14 +47,24 @@ cd career-wrapped
 npm ci
 node bin/wrapped.mjs demo --out=.wrapped/demo
 node bin/wrapped.mjs theme --out=.wrapped/demo --preset=synthwave --refs=music
-node bin/wrapped.mjs html --out=.wrapped/demo
+node bin/wrapped.mjs html --preview --out=.wrapped/demo
 node bin/wrapped.mjs review --out=.wrapped/demo --format=both
-node bin/wrapped.mjs export --out=.wrapped/demo
+node bin/wrapped.mjs export --standalone --out=.wrapped/demo
 ```
 
-Os arquivos são `wrapped.mp4`, `wrapped-horizontal.mp4` e `index.html`. Use `video --format=vertical` ou `video --format=horizontal` para um vídeo. Gere o HTML novamente depois de editar o tema ou as frases.
+### Qual arquivo abrir?
 
-Abra `index.html` em um navegador moderno. O player ajusta o formato à orientação da tela. O arquivo inclui as fontes e sintetiza a música localmente. Com WebGL 2, o player desenha as ilustrações em 3D. Sem esse recurso, ele usa versões animadas em SVG com os dados do perfil e o mesmo ritmo. O roteiro em texto fica abaixo dos controles.
+| Arquivo | Como usar |
+|---|---|
+| `index.html` | Abra no navegador com `wrapped.mp4` e `wrapped-horizontal.mp4` na mesma pasta. Para mover o player, leve os três arquivos juntos. |
+| `wrapped.html` | Com `--standalone`, este arquivo adicional inclui os dois vídeos e funciona sozinho. Ocupa mais espaço porque incorpora os MP4 em base64. |
+| `preview.html` | Prévia rápida de `collect`, `prepare`, `review` ou `html --preview`. Anima o roteiro localmente em WebGL 2 ou SVG. |
+
+`wrapped html` e `wrapped export` renderizam os vídeos da pessoa e montam o mesmo player do demo. A primeira execução pode demorar vários minutos. O player escolhe o formato pela orientação da tela, mantém a posição ao girar e preserva as animações 3D mesmo sem WebGL. Se o MP4 não abrir, o roteiro animado local assume a reprodução. Há uma transcrição abaixo dos controles.
+
+Para criar o arquivo independente depois da exportação, rode `wrapped html --standalone` com o mesmo perfil, ano, pasta e ritmo. A CLI verifica o roteiro e os dois vídeos antes de reutilizá-los. Para renderizar de novo, use `--force`. Confira o conteúdo antes de compartilhar. O arquivo independente inclui a retrospectiva inteira, inclusive o texto do roteiro.
+
+Use `video --format=vertical` ou `video --format=horizontal` para um vídeo. Se já houver uma exportação completa, o vídeo avulso vai para `video/`. Recortes com `--frames` usam o prefixo `preview` para preservar o player final.
 
 O [demo do site](https://gabriel-dantas98.github.io/career-wrapped/demo.html) usa dois MP4 completos a 30 fps com os dados fictícios de `examples/demo.json`. O player carrega a orientação da tela e preserva a posição ao girar. Se o vídeo não carregar, o navegador anima o roteiro localmente. Os arquivos pessoais continuam independentes do site.
 
@@ -141,7 +151,9 @@ flowchart LR
   collectors --> data[".wrapped/data/*.json"] --> build["core/build<br/>métricas + analogias"] --> w[".wrapped/wrapped.json"]
   w --> theme["core/theme<br/>suas cores, contraste"] & copy["core/copy<br/>refs/themes.json + refs/year.json"]
   theme & copy --> prep["video/prepare<br/>roteiro + trilha"] --> render["Remotion + three.js"] --> mp4["wrapped.mp4 + wrapped-horizontal.mp4"]
-  prep --> html["core/stories → index.html"]
+  prep --> preview["preview.html"]
+  mp4 --> html["index.html"]
+  mp4 -->|--standalone| portable["wrapped.html"]
   render --> review["video/review<br/>1 quadro por cena"] -->|agente avalia e corrige| prep
 ```
 

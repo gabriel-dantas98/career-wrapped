@@ -47,14 +47,24 @@ cd career-wrapped
 npm ci
 node bin/wrapped.mjs demo --out=.wrapped/demo
 node bin/wrapped.mjs theme --out=.wrapped/demo --preset=synthwave --refs=music
-node bin/wrapped.mjs html --out=.wrapped/demo
+node bin/wrapped.mjs html --preview --out=.wrapped/demo
 node bin/wrapped.mjs review --out=.wrapped/demo --format=both
-node bin/wrapped.mjs export --out=.wrapped/demo
+node bin/wrapped.mjs export --standalone --out=.wrapped/demo
 ```
 
-The outputs are `wrapped.mp4`, `wrapped-horizontal.mp4` and `index.html`. Use `video --format=vertical` or `video --format=horizontal` for one video. Refresh HTML after editing your theme or copy.
+### Which file should I open?
 
-Open `index.html` in a modern browser. The player adapts to screen orientation, includes fonts and synthesizes the music locally. With WebGL 2, the player renders 3D illustrations. Without it, animated SVG illustrations follow the same profile data and timing. A transcript follows the controls.
+| File | How to use it |
+|---|---|
+| `index.html` | Open it in a browser alongside `wrapped.mp4` and `wrapped-horizontal.mp4`. Move all three files together. |
+| `wrapped.html` | With `--standalone`, this additional file includes both videos and works on its own. Embedding the MP4s as base64 increases file size. |
+| `preview.html` | A quick preview from `collect`, `prepare`, `review` or `html --preview`. Plays the composition locally with WebGL 2 or SVG. |
+
+`wrapped html` and `wrapped export` render the user's videos and build the same player as the demo. The first run can take several minutes. The player follows screen orientation, keeps the playback position on rotation and preserves the 3D animation even without WebGL. If an MP4 fails to load, the player uses the local animated composition. A transcript follows the controls.
+
+To package a standalone file after export, run `wrapped html --standalone` with the same profile, year, directory and pace. The CLI verifies the timeline and both files before reusing them. Pass `--force` to render again. Review the contents before sharing. The standalone file contains the entire recap, including the transcript.
+
+Use `video --format=vertical` or `video --format=horizontal` for a single video. If a complete export already exists, the individual video goes into `video/`. Clips made with `--frames` use the `preview` prefix to preserve the final player.
 
 The [public demo](https://gabriel-dantas98.github.io/career-wrapped/demo.html) uses two full 30 fps MP4s rendered from the fictional data in `examples/demo.json`. The player loads the current orientation and preserves playback position on rotation. If the video fails, the browser animates the script locally. Personal HTML files remain independent of the site.
 
@@ -141,7 +151,9 @@ flowchart LR
   collectors --> data[".wrapped/data/*.json"] --> build["core/build<br/>metrics + analogies"] --> w[".wrapped/wrapped.json"]
   w --> theme["core/theme<br/>your colors, contrast"] & copy["core/copy<br/>refs/themes.json + refs/year.json"]
   theme & copy --> prep["video/prepare<br/>script + soundtrack"] --> render["Remotion + three.js"] --> mp4["wrapped.mp4 + wrapped-horizontal.mp4"]
-  prep --> html["core/stories → index.html"]
+  prep --> preview["preview.html"]
+  mp4 --> html["index.html"]
+  mp4 -->|--standalone| portable["wrapped.html"]
   render --> review["video/review<br/>1 frame per scene"] -->|agent reviews and fixes| prep
 ```
 

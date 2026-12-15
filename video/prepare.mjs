@@ -10,7 +10,7 @@ import { loadTheme, sceneColors, makeTheme } from '../core/theme.mjs';
 import { lines, compactCount } from '../core/copy.mjs';
 import { character } from '../core/classes.mjs';
 import { narrative } from '../core/narratives.mjs';
-import { stories } from '../core/stories.mjs';
+import { writePreview } from './delivery.mjs';
 import { synth, BPM } from './music.mjs';
 
 export const FPS = 30;
@@ -201,22 +201,22 @@ export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
   return { fps: FPS, barFrames: BAR_FRAMES, year: m.year, totalBars: start, durationInFrames: start * BAR_FRAMES, music: 'music.wav', theme: { name: theme.name, ink: theme.ink }, scenes };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const cfg = config();
+export function prepare(cfg, preview = true) {
   const src = join(cfg.outDir, 'wrapped.json');
   if (!existsSync(src)) { console.error(`Não achei ${src}. Rode "wrapped collect" antes.`); process.exit(1); }
   const m = JSON.parse(readFileSync(src, 'utf8'));
   if (cfg.profile !== m.profile || ((cfg.profile || cfg.args.year) && m.year !== cfg.year))
     throw new Error('O perfil ou ano difere dos dados coletados.');
   const script = buildScript(m, loadTheme(cfg), cfg.args.pace);
-  const html = join(cfg.outDir, 'index.html');
-  writeFileSync(html, stories(script, m.sources));
-  console.log('HTML: ' + html);
-  if (cfg.args['html-only']) process.exit(0);
+  if (preview) writePreview(cfg.outDir, script, m.sources);
+  if (cfg.args['html-only']) return;
   const dir = join(cfg.outDir, 'video');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'props.json'), JSON.stringify(script, null, 2) + '\n');
   const starts = []; let b = 0; for (const s of script.scenes) { starts.push(b); b += s.bars; }
   writeFileSync(join(dir, 'music.wav'), synth(script.durationInFrames / FPS, starts));
   console.log(`roteiro: ${script.scenes.length} cenas, ${script.durationInFrames / FPS}s, tema "${script.theme.name}" → ${dir}`);
+  return { script, sources: m.sources };
 }
+
+if (import.meta.url === `file://${process.argv[1]}`) prepare(config());

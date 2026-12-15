@@ -12,7 +12,7 @@ import { makeTheme } from '../core/theme.mjs';
 
 // Check both representations of the personal data, excluding the static player runtime.
 function storyContent(dir: string) {
-  const html = readFileSync(join(dir, 'index.html'), 'utf8');
+  const html = readFileSync(join(dir, 'preview.html'), 'utf8');
   const transcript = html.split('<details id="transcript">')[1].split('<script type="application/json"')[0];
   const payload = html.split('id="story">')[1].split('</script>')[0];
   expect(payload.includes('<')).toBe(false);
@@ -83,7 +83,7 @@ describe('isolated annual profiles', () => {
     }
     writeFileSync(join(data, 'cursor.json'), JSON.stringify(source));
     build();
-    run('html', '--profile=cursor');
+    run('html', '--profile=cursor', '--preview');
     const html = storyContent(dir('cursor'));
     expect(html).toContain('714');
     expect(html).not.toMatch(/Pico às|<h1>Prompts|undefined|NaN/);
@@ -195,7 +195,7 @@ describe('RPG reveal', () => {
     const { run, out } = sandbox();
     run('demo', '--year=2026');
     run('prepare', '--year=2026', '--pace=fast');
-    const html = readFileSync(join(out, 'index.html'), 'utf8');
+    const html = readFileSync(join(out, 'preview.html'), 'utf8');
     const data = JSON.parse(html.split('id="story">')[1].split('</script>')[0]);
     expect(data).toEqual(JSON.parse(readFileSync(join(out, 'video/props.json'), 'utf8')));
     expect(data.durationInFrames).toBe(84 * 30);

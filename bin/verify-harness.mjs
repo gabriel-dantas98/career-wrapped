@@ -21,7 +21,7 @@ export const PROMPT = [
   '- use demo data (`wrapped demo`) instead of `wrapped collect`;',
   '- colors: preset synthwave; references: geek2026;',
   '- do the self-review against the rubric with at most 1 round of fixes, changing only copy or theme (not source code);',
-  '- skip the final `wrapped video` render.',
+  '- use `wrapped html --preview` only and skip final video, html and export renders.',
   'When done, write VERIFY.md in this folder with: the commands you ran, a pass/fail verdict per scene with the rubric items that failed, and anything in the skill that was unclear.',
 ].join('\n');
 

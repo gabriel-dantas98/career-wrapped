@@ -83,7 +83,7 @@ describe('build', () => {
     }));
     const run = () => {
       execFileSync(process.execPath, [join(__dirname, '..', 'core', 'build.mjs'), '--year=2026', `--out=${out}`]);
-      return readFileSync(join(out, 'index.html'), 'utf8');
+      return readFileSync(join(out, 'preview.html'), 'utf8');
     };
     const first = run();
     expect(run()).toBe(first);

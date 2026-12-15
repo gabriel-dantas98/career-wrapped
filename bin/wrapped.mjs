@@ -17,7 +17,7 @@ const HELP = `wrapped <comando> [--year=AAAA] [--out=.wrapped] [--profile=nome]
 
   doctor     o que já dá pra coletar nesta máquina (fontes, login, variáveis)
   demo       usa números fictícios (examples/demo.json) no lugar do collect: testa sem conectar nada
-  collect    roda os coletores e monta .wrapped/wrapped.json + player HTML
+  collect    roda os coletores e monta .wrapped/wrapped.json + prévia HTML
              --sources=github,claude,codex,cursor,luma,linkedin (escolha as fontes da pessoa)
              activity requer --profile e --activity-file com métricas já autorizadas
              --github-user=login --claude-dir=... --codex-dir=... --cursor-db=...
@@ -27,10 +27,13 @@ const HELP = `wrapped <comando> [--year=AAAA] [--out=.wrapped] [--profile=nome]
              --list mostra os presets; --show mostra o tema atual com contraste
   insights   cruzamentos mensais entre fontes do perfil
   copy       frases do vídeo: --show lista chaves e limites; --set chave="texto" (modo free)
-  html       player offline com trilha e navegação (index.html)
+  html       gera ou reutiliza os dois vídeos e monta index.html
+             --standalone inclui wrapped.html com os dois MP4 embutidos
+             --preview cria só preview.html, sem renderizar vídeos
   prepare    HTML, roteiro e trilha. Ritmo de prepare, video e review: --pace=relaxed|fast
   video      --format=vertical|horizontal|both  --frames=0-90  --still=<frame>
-  export     gera HTML e os dois vídeos com os dados atuais
+  export     gera HTML e os dois vídeos. --standalone cria também wrapped.html
+             --force refaz os dois vídeos. --frames gera apenas clipes preview*.mp4
   review     um quadro por cena + checagens automáticas (.wrapped/review/)  --scene=0,3
   all        collect → export → review dos dois formatos
 `;
@@ -124,7 +127,14 @@ switch (cmd) {
     break;
   }
   case 'collect': collect(); break;
-  case 'html': node('video/prepare.mjs', [...rest, '--html-only']); break;
+  case 'html': {
+    const { args } = config();
+    if (args.frames !== undefined || args.still !== undefined || (args.preview && args.standalone))
+      throw new Error('Use html com vídeos completos ou html --preview para uma prévia.');
+    if (args.preview) node('video/prepare.mjs', [...rest, '--html-only']);
+    else node('video/render.mjs', [...rest, '--format=both']);
+    break;
+  }
   case 'export': node('video/render.mjs', [...rest, '--format=both']); break;
   case 'theme':
     if (rest.includes('--list')) {

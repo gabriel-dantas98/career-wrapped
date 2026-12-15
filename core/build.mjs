@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Reads .wrapped/data/*.json, computes the stories deterministically and writes
-// .wrapped/wrapped.json (the numbers) and .wrapped/index.html (the stories).
+// .wrapped/wrapped.json (the numbers) and .wrapped/preview.html (live preview).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { config } from './lib.mjs';
 import { character } from './classes.mjs';
 import { insights } from './insights.mjs';
-import { stories } from './stories.mjs';
+import { writePreview } from '../video/delivery.mjs';
 import { buildScript } from '../video/prepare.mjs';
 import { loadTheme } from './theme.mjs';
 import { tokenAnalogies, perBusinessDay, REF } from './analogies.mjs';
@@ -97,5 +97,4 @@ m.insights = insights(src);
 writeFileSync(join(cfg.outDir, 'wrapped.json'), JSON.stringify(m, null, 2) + '\n');
 
 const script = buildScript(m, loadTheme(cfg), cfg.args.pace);
-writeFileSync(join(cfg.outDir, 'index.html'), stories(script, m.sources));
-console.log(`[build] ${script.scenes.length} cenas → ${join(cfg.outDir, 'index.html')}`);
+writePreview(cfg.outDir, script, m.sources);
