@@ -13,19 +13,26 @@ const [cmd = 'help', ...rest] = process.argv.slice(2);
 const node = (file, args = rest) => execFileSync(process.execPath, ['--no-warnings', join(root, file), ...args], { stdio: 'inherit' });
 const COLLECTORS = ['github', 'claude', 'codex', 'cursor', 'linkedin', 'luma'];
 
-const HELP = `wrapped <comando> [--year=2026] [--out=.wrapped]
+const HELP = `wrapped <comando> [--year=AAAA] [--out=.wrapped] [--profile=nome]
 
   doctor     o que já dá pra coletar nesta máquina (fontes, login, variáveis)
   demo       usa números fictícios (examples/demo.json) no lugar do collect: testa sem conectar nada
-  collect    roda os coletores e monta .wrapped/wrapped.json + stories HTML
+  collect    roda os coletores e monta .wrapped/wrapped.json + player HTML
+             --sources=github,claude,codex,cursor,luma,linkedin (escolha as fontes da pessoa)
+             activity requer --profile e --activity-file com métricas já autorizadas
+             --github-user=login --claude-dir=... --codex-dir=... --cursor-db=...
              --talks=<URL>  --luma-ics=<arquivo|URL> (ou LUMA_ICS_URL)  --linkedin-export=<zip>
-  theme      cores e referências: --colors="#ff2e88,roxo,ciano" | --preset=<nome>  --refs=geek2026|free|classic
+  theme      cores e referências: --colors="#ff2e88,roxo,ciano" | --preset=<nome>  --refs=comic|music|cinema|nerd|culture|geek|classic|free
+             --variant=nome alterna o relato sem trocar os dados
              --list mostra os presets; --show mostra o tema atual com contraste
+  insights   cruzamentos mensais entre fontes do perfil
   copy       frases do vídeo: --show lista chaves e limites; --set chave="texto" (modo free)
-  prepare    só o roteiro + trilha (.wrapped/video/props.json, music.wav)
-  video      roteiro + trilha + render (.wrapped/wrapped.mp4)  --frames=0-90  --still=<frame>
+  html       player offline com trilha e navegação (index.html)
+  prepare    HTML, roteiro e trilha. Ritmo de prepare, video e review: --pace=relaxed|fast
+  video      --format=vertical|horizontal|both  --frames=0-90  --still=<frame>
+  export     gera HTML e os dois vídeos com os dados atuais
   review     um quadro por cena + checagens automáticas (.wrapped/review/)  --scene=0,3
-  all        collect → video → review
+  all        collect → export → review dos dois formatos
 `;
 
 function doctor() {
@@ -44,7 +51,7 @@ function doctor() {
     ['Luma (LUMA_ICS_URL)', Boolean(process.env.LUMA_ICS_URL), 'link iCal do Luma'],
     ['LinkedIn (export em ~/Downloads)', linkedinZip, 'LinkedIn › Privacidade de dados › Obter cópia'],
     ['Tema escolhido', has(join(cfg.outDir, 'theme.json')), 'wrapped theme'],
-    ['Dependências do vídeo', has(join(root, 'node_modules', 'remotion')), 'npm install'],
+    ['Dependências dos vídeos e do HTML', ['remotion', '@remotion/player', 'esbuild'].every(dep => has(join(root, 'node_modules', dep))), 'npm ci'],
   ];
   for (const [name, ok, hint] of rows) console.log(`${ok ? '✓' : '·'} ${name.padEnd(34)} ${ok ? '' : hint}`);
 }
@@ -77,32 +84,67 @@ async function copy() {
   for (const k of COPY_KEYS) console.log(`${k.padEnd(14)} [máx ${String(LIMITS[k.split('.')[1]] ?? 110).padStart(3)}] ${L[k] ?? '—'}`);
 }
 
+function collect() {
+  const cfg = config();
+  const { args, profile, outDir, dataDir } = cfg;
+  const selected = args.sources ? String(args.sources).split(',') : COLLECTORS;
+  if (selected.some(key => key !== 'activity' && !COLLECTORS.includes(key))) throw new Error('Fonte inválida. Consulte wrapped help.');
+  if (selected.includes('activity') && !profile) throw new Error('Use --profile com activity.');
+  if (profile) {
+    // A profile is an output namespace, never a way to impersonate a local login.
+    if (!args.sources) throw new Error('Informe --sources para este perfil.');
+    const inputs = { activity: 'activity-file', github: 'github-user', claude: 'claude-dir', codex: 'codex-dir', cursor: 'cursor-db', linkedin: 'linkedin-export', luma: 'luma-ics' };
+    for (const key of selected) {
+      if (key === 'luma' && args.talks) continue;
+      if (typeof args[inputs[key]] !== 'string' || !args[inputs[key]]) throw new Error('Informe --' + inputs[key] + ' para ' + key);
+    }
+  }
+  if (existsSync(join(outDir, 'wrapped.json')) || existsSync(dataDir))
+    throw new Error('Já há uma coleta ou demo neste destino. Use outro --profile ou --out vazio.');
+  mkdirSync(outDir, { recursive: true });
+  mkdirSync(dataDir);
+  for (const key of new Set(selected)) {
+    try { node('collectors/' + key + '.mjs'); }
+    catch { console.error('[' + key + '] falhou. Dados indisponíveis.'); }
+  }
+  node('core/build.mjs');
+}
+
 switch (cmd) {
   case 'doctor': doctor(); break;
   case 'demo': {
     const cfg = config();
+    const file = join(cfg.outDir, 'wrapped.json');
+    const demo = readFileSync(join(root, 'examples', 'demo.json'), 'utf8');
+    if (cfg.profile || existsSync(cfg.dataDir) || (existsSync(file) && readFileSync(file, 'utf8') !== demo))
+      throw new Error('Use --out em uma pasta separada para o demo, sem --profile.');
     mkdirSync(cfg.outDir, { recursive: true });
-    writeFileSync(join(cfg.outDir, 'wrapped.json'), readFileSync(join(root, 'examples', 'demo.json')));
+    writeFileSync(file, demo);
     console.log(`Dados fictícios em ${join(cfg.outDir, 'wrapped.json')}. Siga com "wrapped theme" e "wrapped review".`);
     break;
   }
-  case 'collect':
-    for (const c of COLLECTORS) { try { node(`collectors/${c}.mjs`); } catch { console.error(`[${c}] falhou; os outros seguem.`); } }
-    node('core/build.mjs');
-    break;
+  case 'collect': collect(); break;
+  case 'html': node('video/prepare.mjs', [...rest, '--html-only']); break;
+  case 'export': node('video/render.mjs', [...rest, '--format=both']); break;
   case 'theme':
     if (rest.includes('--list')) {
       const { PRESETS } = await import('../core/theme.mjs');
       for (const [k, p] of Object.entries(PRESETS)) console.log(`${k.padEnd(10)} ${p.label}  ${p.colors.join(' ')}`);
     } else node('core/theme.mjs');
     break;
+  case 'insights': {
+    const metrics = JSON.parse(readFileSync(join(config().outDir, 'wrapped.json'), 'utf8'));
+    console.log(JSON.stringify({ year: metrics.year, insights: metrics.insights ?? [] }, null, 2));
+    break;
+  }
   case 'copy': await copy(); break;
   case 'prepare': node('video/prepare.mjs'); break;
   case 'video': node('video/render.mjs'); break;
   case 'review': node('video/review.mjs'); break;
   case 'all':
-    for (const c of COLLECTORS) { try { node(`collectors/${c}.mjs`); } catch { console.error(`[${c}] falhou; os outros seguem.`); } }
-    node('core/build.mjs'); node('video/render.mjs'); node('video/review.mjs');
+    collect();
+    node('video/render.mjs', [...rest, '--format=both']);
+    node('video/review.mjs', [...rest, '--format=both']);
     break;
   default: console.log(HELP);
 }

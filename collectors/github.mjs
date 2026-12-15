@@ -43,6 +43,10 @@ const contrib = graphql(`query($from:DateTime!,$to:DateTime!){viewer{login name
 
 const c = contrib.contributionsCollection;
 const login = contrib.login;
+if (cfg.args['github-user'] && login.toLowerCase() !== String(cfg.args['github-user']).toLowerCase()) {
+  missing(cfg, 'github', 'O login do gh difere do perfil solicitado.', 'Confira gh auth status.');
+  process.exit(0);
+}
 
 const months = monthHistogram();
 let busiestDay = null;
@@ -102,7 +106,7 @@ const topRepos = c.pullRequestContributionsByRepository
   .sort((a, b) => b.prs - a.prs).slice(0, 5);
 
 writeSource(cfg, 'github', {
-  status: 'ok',
+  status: c.contributionCalendar.totalContributions || prs.length || created.length ? 'ok' : 'empty',
   login,
   window: { from, to },
   totals: {

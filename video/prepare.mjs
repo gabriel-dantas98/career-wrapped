@@ -5,27 +5,32 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { config } from '../core/lib.mjs';
-import { nf, compact, linesAnalogy, MONTHS, REF } from '../core/analogies.mjs';
+import { nf, compact, MONTHS } from '../core/analogies.mjs';
 import { loadTheme, sceneColors, makeTheme } from '../core/theme.mjs';
 import { lines, compactCount } from '../core/copy.mjs';
+import { character } from '../core/classes.mjs';
+import { narrative } from '../core/narratives.mjs';
+import { stories } from '../core/stories.mjs';
 import { synth, BPM } from './music.mjs';
 
 export const FPS = 30;
 export const BAR_FRAMES = (60 / BPM) * 4 * FPS; // 60
-const TOOL_IDS = { github: 'github', claude: 'claude', codex: 'codex', cursor: 'cursor', luma: 'luma', linkedin: 'linkedin' };
 const TOOL_NAMES = { github: 'GitHub', claude: 'Claude', codex: 'Codex', cursor: 'Cursor', linkedin: 'LinkedIn', luma: 'Luma' };
 
-export function buildScript(m, theme = makeTheme()) {
-  const L = lines(m, theme);
+export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
+  if (!['relaxed', 'fast'].includes(pace)) throw new Error('Use --pace=relaxed ou fast.');
+  const persona = character(m);
+  const story = narrative(m, theme.variant);
+  const L = lines(m, theme, story);
   const hh = (h) => `${String(h).padStart(2, '0')}h`;
   const scenes = [];
   const scene = ({ tone, ...s }) => scenes.push({ ...sceneColors(theme, scenes.length, tone), ...s });
   const sourcesOk = Object.entries(m.sources).filter(([, s]) => s === 'ok').map(([k]) => k);
-  const tools = sourcesOk.map((k) => TOOL_IDS[k]).filter(Boolean);
+  const tools = sourcesOk.filter(k => Object.hasOwn(TOOL_NAMES, k));
   const sub = (key, at) => (L[key] ? [{ t: 'sub', text: L[key], at }] : []);
 
   scene({ tone: 'vivid', kicker: 'Career Wrapped', bars: 3, blocks: [
-    { t: 'art', kind: 'totems', height: 760, data: { tools }, at: 0 },
+    tools.length ? { t: 'art', kind: 'totems', height: 760, data: { tools }, at: 0 } : { t: 'orb', at: 0 },
     { t: 'year', text: String(m.year), at: 1 },
     { t: 'h1', text: L['intro.h1'], at: 4 },
     ...sub('intro.sub', 8),
@@ -33,39 +38,39 @@ export function buildScript(m, theme = makeTheme()) {
 
   const g = m.github;
   if (g) {
-    scene({ tone: 'dark', kicker: 'GitHub', bars: 3, blocks: [
+    if (g.prs) scene({ tone: 'dark', kicker: 'GitHub', bars: 3, blocks: [
       { t: 'pre', text: 'Você abriu', at: 0 },
       { t: 'count', to: g.prs, unit: 'PRs', at: 1 },
       { t: 'h1', text: L['github.h1'], at: 5 },
       { t: 'facts', items: [
-        { v: nf(g.merged), l: 'entraram' },
-        { v: nf(g.fridayMerges), l: 'numa sexta-feira. Coragem que não se ensina' },
+        { v: nf(g.merged), l: g.capped ? 'merges na amostra de PRs' : 'entraram' },
+        { v: nf(g.fridayMerges), l: g.capped ? 'na sexta, na amostra' : 'numa sexta-feira' },
       ], at: 8 },
     ] });
 
     const bd = g.busiestDay;
-    scene({ tone: 'dark', kicker: 'Contribuições', bars: 3, blocks: [
+    if (g.peakMonth != null) scene({ tone: 'dark', kicker: 'Contribuições', bars: 3, blocks: [
       { t: 'count', to: g.contributions, unit: 'contribuições', at: 0 },
       { t: 'art', kind: 'city', height: 640, data: { values: g.months, labels: MONTHS, hi: g.peakMonth }, at: 1 },
       { t: 'h1', text: L['contrib.h1'], at: 5 },
       ...(bd ? [{ t: 'sub', text: `Recorde em ${bd.date.split('-').reverse().slice(0, 2).join('/')}: ${bd.count} contribuições num dia só.`, at: 9 }] : []),
     ] });
 
-    scene({ tone: 'vivid', kicker: 'No repeat', bars: 2, blocks: [
-      { t: 'h1', text: 'Seu top 3 do ano', at: 0 },
+    if (g.topRepos.length) scene({ tone: 'vivid', kicker: 'No repeat', bars: 2, blocks: [
+      { t: 'h1', text: 'Repos com mais PRs', at: 0 },
       { t: 'rows', rows: g.topRepos.map((r, i) => ({ a: String(i + 1), b: r.name, c: `${r.prs} PRs` })), at: 1 },
-      { t: 'sub', text: `E ${nf(g.reviews)} reviews. O porteiro tirou o ano sabático.`, at: 5 },
+      { t: 'sub', text: `${nf(g.reviews)} reviews no ano.`, at: 5 },
     ] });
 
     const la = compactCount(g.linesAdded), ld = compact(g.linesDeleted);
-    scene({ tone: 'dark', kicker: 'Fábrica de código', bars: 3, blocks: [
+    if (g.linesAdded || g.linesDeleted) scene({ tone: 'dark', kicker: 'Fábrica de código', bars: 3, blocks: [
       { t: 'art', kind: 'slabs', height: 520, data: {}, at: 0 },
       { t: 'count', to: la.to, decimals: la.decimals, prefix: '+', unit: `${la.unit} linhas`, at: 1 },
-      { t: 'sub', text: `e −${ld.v} ${ld.unit} apagadas. Apagar também é programar.`, at: 4 },
+      { t: 'sub', text: `−${ld.v} ${ld.unit} apagadas.${g.capped || g.hugePrs ? ' Amostra de PRs até 50 mil adições.' : ''}`, at: 4 },
       { t: 'h1', text: L['factory.h1'], at: 6 },
     ] });
 
-    scene({ tone: 'light', kicker: 'Repos novos', bars: 3, blocks: [
+    if (g.reposCreated || g.languages.length) scene({ tone: 'light', kicker: 'Repos novos', bars: 3, blocks: [
       { t: 'count', to: g.reposCreated, unit: 'repos criados', at: 0 },
       ...sub('repos.sub', 3),
       { t: 'facts', items: [
@@ -78,22 +83,25 @@ export function buildScript(m, theme = makeTheme()) {
   const a = m.ai, t = m.tokens;
   if (a) {
     const parts = t?.parts ?? [];
-    const roles = ['no vocal', 'na guitarra base'];
     const band = ['claude', 'codex', 'cursor'].filter((k) => sourcesOk.includes(k));
     scene({ tone: 'vivid', kicker: band.map((k) => TOOL_NAMES[k]).join(' · '), bars: 3, blocks: [
-      { t: 'h1', text: L['band.h1'], size: 'lg', at: 0 },
+      { t: 'h1', text: band.length === 1 ? 'Sua ferramenta de IA no ano.' : L['band.h1'], size: 'lg', at: 0 },
       { t: 'art', kind: 'totems', height: 600, data: { tools: band }, at: 3 },
       { t: 'lines', items: [
-        ...parts.slice().sort((x, y) => y.pct - x.pct).map((p, i) => `${p.name} ${roles[i] ?? 'no backing vocal'}: ${p.pct}% dos tokens`),
-        ...(a.cursorLines ? [`Cursor, participação especial: ${nf(a.cursorLines)} linhas por IA`] : []),
+        ...parts.slice().sort((x, y) => y.pct - x.pct).map(p => `${p.name} · ${p.pct}% dos tokens medidos`),
+        ...(a.cursorLines ? [`Cursor · ${nf(a.cursorLines)} linhas por IA`] : []),
+        ...(!a.cursorLines && a.cursorCommits ? [`Cursor · ${nf(a.cursorCommits)} commits avaliados`] : []),
+        ...(!t && a.codexThreads ? [`Codex · ${nf(a.codexThreads)} conversas`] : []),
       ], at: 7 },
     ] });
 
-    scene({ tone: 'dark', kicker: 'Prompts', bars: 3, blocks: [
+    if (a.prompts) scene({ tone: 'dark', kicker: 'Prompts', bars: 3, blocks: [
       { t: 'count', to: a.prompts, unit: 'prompts', at: 0 },
-      { t: 'art', kind: 'ring', height: 620, data: { hours: a.hours ?? Array(24).fill(0).map((_, i) => (i === a.peakHour ? 1 : 0)), peak: a.peakHour }, at: 2 },
-      { t: 'h1', text: `Pico às ${hh(a.peakHour)}.`, at: 5 },
-      ...sub('prompts.sub', 8),
+      ...(a.hours?.some(Boolean) && a.peakHour != null ? [
+        { t: 'art', kind: 'ring', height: 620, data: { hours: a.hours, peak: a.peakHour }, at: 2 },
+        { t: 'h1', text: `Pico às ${hh(a.peakHour)}.`, at: 5 },
+        ...sub('prompts.sub', 8),
+      ] : []),
     ] });
 
     if (a.topPrompt) {
@@ -108,17 +116,16 @@ export function buildScript(m, theme = makeTheme()) {
   if (t) {
     const c = compactCount(t.total);
     scene({ tone: 'vivid', kicker: 'Tokens', bars: 3, blocks: [
-      { t: 'pre', text: 'Você e a banda gastaram', at: 0 },
-      { t: 'count', to: c.to, decimals: c.decimals, unit: `${c.unit} de tokens`, at: 1 },
+      { t: 'pre', text: 'Total registrado', at: 0 },
+      { t: 'count', to: c.to, decimals: c.decimals, unit: c.unit === 'mil' ? 'mil tokens' : c.unit ? c.unit + ' de tokens' : 'tokens', at: 1 },
       { t: 'h1', text: L['tokens.h1'], at: 5 },
       ...sub('tokens.sub', 9),
     ] });
 
-    const bs = compact(t.biggestSession);
-    scene({ tone: 'dark', kicker: 'Tudo impresso em A4', bars: 3, blocks: [
+    if (t.stackM >= 1) scene({ tone: 'dark', kicker: 'Tudo impresso em A4', bars: 3, blocks: [
       { t: 'art', kind: 'tower', height: 900, data: { stackM: t.stackM, unitM: 98 }, at: 0 },
       { t: 'h1', text: L['a4.h1'], at: 5 },
-      { t: 'sub', text: `A maior sessão sozinha: ${bs.v} ${bs.unit} de tokens, ${nf(t.biggestSession * REF.wordsPerToken / REF.bibleWords)} Bíblias numa conversa.`, at: 8 },
+      ...(t.biggestSession ? [{ t: 'sub', text: `Maior sessão registrada · ${nf(t.biggestSession)} tokens.`, at: 8 }] : []),
     ] });
   }
 
@@ -134,37 +141,63 @@ export function buildScript(m, theme = makeTheme()) {
   if (m.linkedin) {
     scene({ tone: 'light', kicker: 'LinkedIn', bars: 3, blocks: [
       { t: 'count', to: m.linkedin.newConnections, prefix: '+', unit: 'conexões', at: 0 },
-      { t: 'h1', text: 'Sua rede cresceu tipo grupo da família em dezembro.', at: 3 },
+      { t: 'h1', text: 'Seu ano no LinkedIn.', at: 3 },
       { t: 'facts', items: [
-        { v: nf(m.linkedin.buses, 1), l: 'ônibus lotados de gente nova' },
-        { v: nf(m.linkedin.posts), l: 'posts publicados' },
+        ...(m.linkedin.posts != null ? [{ v: nf(m.linkedin.posts), l: 'posts publicados' }] : []),
+        ...(m.linkedin.recommendationsReceived != null ? [{ v: nf(m.linkedin.recommendationsReceived), l: 'recomendações recebidas' }] : []),
       ], at: 6 },
     ] });
   }
 
-  scene({ tone: 'dark', kicker: `Seu arquétipo ${m.year}`, bars: 4, blocks: [
-    { t: 'art', kind: 'crystal', height: 640, data: { tools }, at: 0 },
+  for (const it of m.activity ?? []) {
+    scene({ tone: 'vivid', kicker: it.service, bars: 3, blocks: [
+      { t: 'count', to: it.count, unit: it.label, at: 0 },
+      { t: 'sub', text: it.coverage === 'partial' ? 'Cobertura parcial do período.' : 'Dados do ano completo.', at: 4 },
+    ] });
+  }
+
+  if (story?.extra && (sourcesOk.length <= 2 || m.insights?.length)) {
+    scene({ tone: 'vivid', kicker: m.insights?.length ? story.extra.label : story.title, bars: 3, blocks: [
+      { t: 'pre', text: 'Nos registros disponíveis', at: 0 },
+      { t: 'h1', text: story.extra.text, at: 2 },
+    ] });
+  }
+
+  scene({ tone: 'dark', kicker: `Sua classe de RPG · ${m.year}`, bars: 4, blocks: [
+    { t: 'art', kind: 'crystal', height: 610, data: { tools }, at: 0 },
     { t: 'pre', text: L['archetype.pre'], at: 1 },
-    { t: 'pre', text: 'Você é', at: 4 },
-    { t: 'h1', text: m.persona.name, size: 'xl', at: 5 },
-    { t: 'chips', items: m.persona.traits.slice(0, 4), at: 9 },
+    { t: 'h1', text: persona.name, size: 'xl', at: 4 },
+    { t: 'sub', text: persona.skill, at: 7 },
+    { t: 'chips', items: persona.traits, at: 9 },
   ] });
 
   const cells = [
+    ...(m.activity ?? []).map(it => ({ s: it.service, v: nf(it.count), l: it.label + (it.coverage === 'partial' ? ' (parcial)' : '') })),
     g && { s: 'GitHub', v: `${nf(g.prs)} PRs`, l: `${nf(g.perBusinessDay, 1)} por dia útil` },
-    t && { s: 'Tokens', v: `${compact(t.total).v} ${compact(t.total).unit === 'bilhões' ? 'bi' : 'mi'}`, l: t.readingText },
-    g && { s: 'Linhas', v: `+${compact(g.linesAdded).v} ${compact(g.linesAdded).unit}`, l: `${linesAnalogy(g.linesAdded)} impressos` },
-    g && { s: 'Repos', v: `${g.reposCreated} novos`, l: `${g.reposTiny} hibernando` },
-    a && { s: 'Prompts', v: nf(a.prompts), l: `pico às ${hh(a.peakHour)}` },
+    t && { s: 'Tokens', v: [compact(t.total).v, compact(t.total).unit].filter(Boolean).join(' '), l: t.readingText },
+    g && { s: 'Linhas', v: `+${compact(g.linesAdded).v} ${compact(g.linesAdded).unit}`, l: g.capped || g.hugePrs ? 'amostra de PRs' : 'em PRs' },
+    g && { s: 'Repos', v: `${g.reposCreated} novos`, l: `${g.reposTiny} abaixo de 50 KB` },
+    a?.prompts && { s: 'Prompts', v: nf(a.prompts), l: a.peakHour == null ? 'registrados' : `pico às ${hh(a.peakHour)}` },
+    a?.cursorLines && { s: 'Cursor', v: nf(a.cursorLines), l: 'linhas por IA' },
+    !a?.cursorLines && a?.cursorCommits && { s: 'Cursor', v: nf(a.cursorCommits), l: 'commits avaliados' },
+    !a?.prompts && a?.codexThreads && { s: 'Codex', v: nf(a.codexThreads), l: 'conversas' },
+    m.linkedin && { s: 'LinkedIn', v: nf(m.linkedin.newConnections), l: 'novas conexões' },
     m.luma ? { s: 'Eventos', v: `${m.luma.events} crachás`, l: `${m.luma.hosted} no palco` } : t && { s: 'Pilha A4', v: t.stackText, l: t.heightCompare },
-  ].filter(Boolean);
+  ].filter(Boolean).slice(0, 6);
   scene({ tone: 'light', kicker: 'Seu resumo', bars: 4, blocks: [
-    { t: 'card', label: `Career Wrapped ${m.year}`, name: m.persona.name, who: g?.login ? `@${g.login}` : '', cells, at: 0 },
+    { t: 'card', label: `Career Wrapped ${m.year}`, name: persona.name, who: g?.login ? `@${g.login}` : '', cells, at: 0 },
     ...sub('summary.sub', 6),
+    { t: 'pre', text: 'Compartilhe sua classe com a guilda!', at: 8 },
   ] });
 
   let start = 0;
-  for (const s of scenes) { s.from = start * BAR_FRAMES; s.frames = s.bars * BAR_FRAMES; start += s.bars; }
+  for (const s of scenes) {
+    // An extra whole bar gives readers two more seconds without moving any beat.
+    if (pace === 'relaxed') s.bars++;
+    s.from = start * BAR_FRAMES;
+    s.frames = s.bars * BAR_FRAMES;
+    start += s.bars;
+  }
   return { fps: FPS, barFrames: BAR_FRAMES, year: m.year, totalBars: start, durationInFrames: start * BAR_FRAMES, music: 'music.wav', theme: { name: theme.name, ink: theme.ink }, scenes };
 }
 
@@ -172,7 +205,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const cfg = config();
   const src = join(cfg.outDir, 'wrapped.json');
   if (!existsSync(src)) { console.error(`Não achei ${src}. Rode "wrapped collect" antes.`); process.exit(1); }
-  const script = buildScript(JSON.parse(readFileSync(src, 'utf8')), loadTheme(cfg));
+  const m = JSON.parse(readFileSync(src, 'utf8'));
+  if (cfg.profile !== m.profile || ((cfg.profile || cfg.args.year) && m.year !== cfg.year))
+    throw new Error('O perfil ou ano difere dos dados coletados.');
+  const script = buildScript(m, loadTheme(cfg), cfg.args.pace);
+  const html = join(cfg.outDir, 'index.html');
+  writeFileSync(html, stories(script, m.sources));
+  console.log('HTML: ' + html);
+  if (cfg.args['html-only']) process.exit(0);
   const dir = join(cfg.outDir, 'video');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'props.json'), JSON.stringify(script, null, 2) + '\n');

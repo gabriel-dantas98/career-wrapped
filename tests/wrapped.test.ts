@@ -52,7 +52,7 @@ describe('theme', () => {
 describe('copy', () => {
   it('fits the length limits in every mode', () => {
     const m = fixture();
-    for (const refs of ['geek2026', 'classic', 'free']) {
+    for (const refs of ['geek', 'geek2026', 'classic', 'free', 'music', 'comic', 'cinema', 'nerd', 'culture']) {
       const theme = { ...makeTheme({ refs }), copy: refs === 'free' ? { 'intro.h1': 'Linha escrita pelo agente.' } : {} };
       const L = lines(m, theme);
       for (const k of COPY_KEYS) {
@@ -78,7 +78,7 @@ describe('build', () => {
     const out = mkdtempSync(join(tmpdir(), 'wrapped-'));
     mkdirSync(join(out, 'data'));
     writeFileSync(join(out, 'data', 'codex.json'), JSON.stringify({
-      source: 'codex', status: 'ok', threads: 3, tokens: { total: 2_000_000, biggestThread: 1_000_000 }, projects: 2,
+      source: 'codex', year: 2026, status: 'ok', threads: 3, tokens: { total: 2_000_000, biggestThread: 1_000_000 }, projects: 2,
       models: [], hours: Array(24).fill(1), months: Array(12).fill(0), prompts: { total: 10, top: null },
     }));
     const run = () => {

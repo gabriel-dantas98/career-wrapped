@@ -41,7 +41,7 @@ export const Wrapped = (script: Script) => {
   useFonts();
   return (
     <AbsoluteFill style={{ background: script.theme?.ink ?? '#0A0F24' }}>
-      {script.music ? <Audio src={staticFile(script.music)} /> : null}
+      {script.music ? <Audio src={script.music.startsWith('blob:') ? script.music : staticFile(script.music)} /> : null}
       {script.scenes.map((s, i) => (
         <Sequence key={i} from={s.from} durationInFrames={s.frames + (i < script.scenes.length - 1 ? REVEAL : 0)}>
           <SceneView scene={s} index={i} total={script.scenes.length} year={script.year} first={i === 0} />
@@ -53,7 +53,8 @@ export const Wrapped = (script: Script) => {
 
 function SceneView({ scene, index, total, year, first }: { scene: Scene; index: number; total: number; year: number; first: boolean }) {
   const f = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const wide = width > height;
   const reveal = first ? 1 : interpolate(f, [0, REVEAL], [0, 1], { extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic) });
   const pulse = pulseAt(f);
   const drift = f / fps;
@@ -65,7 +66,7 @@ function SceneView({ scene, index, total, year, first }: { scene: Scene; index: 
       <div style={{ position: 'absolute', width: 620, height: 620, borderRadius: '50%', border: `4px solid ${scene.accent}`, opacity: 0.16 + pulse * 0.1, right: -260 + Math.cos(drift * 0.6) * 40, top: -180 + Math.sin(drift * 0.8) * 40, transform: `scale(${1 + pulse * 0.05})` }} />
       <div style={{ position: 'absolute', width: 260, height: 260, borderRadius: '50%', background: scene.accent, opacity: 0.12, right: 120 + Math.sin(drift) * 30, bottom: 260 + Math.cos(drift * 1.3) * 30 }} />
 
-      <div style={{ position: 'absolute', inset: 0, padding: '84px 88px 120px', display: 'flex', flexDirection: 'column', gap: 38 }}>
+      <div style={{ position: 'absolute', inset: 0, padding: wide ? '54px 88px 68px' : '84px 88px 120px', display: 'flex', flexDirection: 'column', gap: 38 }}>
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(${total}, 1fr)`, gap: 8 }}>
           {Array.from({ length: total }, (_, i) => {
             const fill = i < index ? 1 : i > index ? 0 : Math.min(1, f / scene.frames);
@@ -79,11 +80,36 @@ function SceneView({ scene, index, total, year, first }: { scene: Scene; index: 
         <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: BODY, fontWeight: 600, fontSize: 30, letterSpacing: '0.14em', textTransform: 'uppercase', color: scene.accent }}>
           <span>{scene.kicker}</span><span>{year}</span>
         </div>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 44 }}>
-          {scene.blocks.map((b, i) => <BlockView key={i} b={b} scene={scene} />)}
-        </div>
+        {wide ? <Landscape scene={scene} /> : (
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 44 }}>
+            {scene.blocks.map((b, i) => <BlockView key={i} b={b} scene={scene} />)}
+          </div>
+        )}
       </div>
     </AbsoluteFill>
+  );
+}
+
+// Keep illustrations and primary numbers beside their context. Preserve each block's beat.
+function Landscape({ scene }: { scene: Scene }) {
+  const art = scene.blocks.find(b => b.t === 'art');
+  const split = scene.blocks.findIndex(b => b.t === 'facts' || b.t === 'rows');
+  const lead = scene.blocks[0].t === 'pre' ? 2 : 1;
+  const left = art
+    ? art.kind === 'badges' ? [scene.blocks[0], art] : [art]
+    : scene.blocks.slice(0, split > 0 ? split : lead);
+  const right = scene.blocks.filter(b => !left.includes(b));
+  return (
+    <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 56, alignItems: 'center' }}>
+      {[left, right].map((blocks, i) => (
+        <div key={i} style={{ position: 'relative', height: 820 }}>
+          <div style={{ position: 'absolute', left: '50%', top: '50%', width: 904, display: 'flex', flexDirection: 'column', gap: 32,
+            transform: `translate(-50%, -50%) scale(${blocks[0]?.t === 'card' ? 0.76 : 0.88})` }}>
+            {blocks.map((b, j) => <BlockView key={j} b={b} scene={scene} />)}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -286,7 +312,7 @@ function Clock({ b, scene }: { b: Extract<Block, { t: 'clock' }>; scene: Scene }
 
 function Quote({ b, scene }: { b: Extract<Block, { t: 'quote' }>; scene: Scene }) {
   const { local, frame } = useEnter(b.at);
-  const shown = Math.max(0, Math.min(b.text.length, Math.floor(local / 3)));
+  const shown = Math.max(0, Math.min(b.text.length, Math.floor(local * Math.max(1 / 3, b.text.length / 60))));
   const cursor = Math.floor(frame / 8) % 2 === 0;
   return (
     <div style={{ background: '#FFFFFF', borderRadius: 44, padding: '60px 56px', boxShadow: '0 30px 80px rgba(11,27,77,0.15)' }}>

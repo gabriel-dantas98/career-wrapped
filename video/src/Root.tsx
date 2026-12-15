@@ -13,15 +13,23 @@ const demo: Script = {
   ] }],
 };
 
+const formats = [
+  { id: 'Wrapped', width: 1080, height: 1920 },
+  { id: 'WrappedHorizontal', width: 1920, height: 1080 },
+];
+
 export const Root = () => (
-  <Composition
-    id="Wrapped"
-    component={Wrapped}
-    width={1080}
-    height={1920}
-    fps={30}
-    durationInFrames={demo.durationInFrames}
-    defaultProps={demo}
-    calculateMetadata={({ props }) => ({ durationInFrames: props.durationInFrames, fps: props.fps })}
-  />
+  <>
+    {formats.map(format => (
+      <Composition
+        key={format.id}
+        {...format}
+        component={Wrapped}
+        fps={30}
+        durationInFrames={demo.durationInFrames}
+        defaultProps={demo}
+        calculateMetadata={({ props }) => ({ durationInFrames: props.durationInFrames, fps: props.fps })}
+      />
+    ))}
+  </>
 );

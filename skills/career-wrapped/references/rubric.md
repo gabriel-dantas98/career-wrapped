@@ -1,10 +1,10 @@
 # Rubrica da autoavaliação
 
-Abra cada `.wrapped/review/NN-<cena>.png`. Um quadro passa quando a resposta é **sim** para todos os itens. Para cada falha, anote a cena, o item e a correção.
+Abra cada PNG em `review/` e `review-horizontal/` na pasta da execução. Confira também as mesmas cenas no HTML e a origem dos dados por perfil. Um quadro passa quando a resposta é **sim** para todos os itens. Para cada falha, anote a cena, o item e a correção.
 
 ## Leitura
 1. Todo o texto cabe no quadro, sem corte na borda.
-2. O título tem no máximo 4 linhas e o número grande cabe numa linha.
+2. As comparações têm respaldo nos dados e não sugerem causalidade. O título tem no máximo 4 linhas e o número grande cabe numa linha.
 3. Nenhum texto fica em cima de objeto 3D, de chip ou de outro texto.
 4. Dá pra entender a cena em 3 segundos, olhando no celular.
 
@@ -21,6 +21,11 @@ Abra cada `.wrapped/review/NN-<cena>.png`. Um quadro passa quando a resposta é 
 ## Cor
 11. As cores são as que a pessoa escolheu (ou o preset), e as cenas não ficam todas iguais.
 12. O `review.json` não tem nenhum alerta automático.
+
+## Reprodução e encerramento
+13. O HTML avança sozinho após o play, com as mesmas cenas, transições e trilha dos vídeos. A troca de orientação mantém a posição.
+14. A classe de RPG do cartão coincide com a revelação e o dado que a justifica está no perfil.
+15. A última cena convida a compartilhar. A prévia no HTML só inclui métricas se a pessoa marcar a opção. Confira sem enviar.
 
 ## Como corrigir
 

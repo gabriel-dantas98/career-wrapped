@@ -156,12 +156,10 @@
     ]
   },
   "persona": {
-    "name": "O Maestro de Agentes da Madrugada",
+    "name": "Mago da Madrugada",
+    "skill": "Conjura soluções enquanto a vila dorme.",
     "traits": [
-      "Solista de PR · GitHub",
-      "12 repos novos · GitHub",
-      "Líder de banda · Claude, Codex",
-      "40% dos prompts depois das 22h"
+      "40% dos prompts entre 22h e 4h"
     ]
   },
   "luma": {

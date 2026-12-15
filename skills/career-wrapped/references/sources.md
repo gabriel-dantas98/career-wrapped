@@ -15,7 +15,7 @@
 
 ## Codex (`collectors/codex.mjs`)
 - `threads.tokens_used` no `state_*.sqlite` mais recente, aberto só para leitura. Inclui tokens de cache.
-- Prompts de `~/.codex/history.jsonl`.
+- Os horários dos prompts vêm de `~/.codex/history.jsonl`. A abertura de threads não entra nesse gráfico.
 
 ## Cursor (`collectors/cursor.mjs`)
 - `ai_code_hashes`: uma linha por trecho de código escrito por IA (composer, tab, cli).
@@ -24,7 +24,7 @@
 
 ## LinkedIn (`collectors/linkedin.mjs`)
 - A API do LinkedIn não libera atividade pessoal. O caminho é o export: LinkedIn › Configurações › Privacidade de dados › Obter uma cópia dos seus dados. O arquivo chega por e-mail (minutos a 24 h).
-- Lê `Connections.csv` (conexões novas no ano), `Shares.csv` (posts) e `Recommendations_Received.csv`.
+- Informe `--linkedin-export` explicitamente. Lê `Connections.csv` (conexões novas no ano), `Shares.csv` (posts) e `Recommendations_Received.csv`.
 - O export não traz impressões de posts.
 
 ## Luma (`collectors/luma.mjs`)

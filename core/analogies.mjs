@@ -38,6 +38,10 @@ export function tokenAnalogies(tokens) {
   const minutes = words / REF.readingWpm;
   const years = minutes / 60 / 24 / 365;
   const days = minutes / 60 / 24;
+  const duration = years >= 1 ? nf(years, years < 10 ? 1 : 0) + ' anos'
+    : days >= 1 ? nf(days, 1) + ' dias'
+    : minutes >= 60 ? nf(minutes / 60, 1) + ' h'
+    : minutes >= 1 ? nf(minutes) + ' min' : 'menos de um minuto';
   const beaten = HEIGHTS.filter((h) => h.m <= stackM);
   const top = beaten[beaten.length - 1] ?? null;
   const times = top ? stackM / top.m : 0;
@@ -47,10 +51,10 @@ export function tokenAnalogies(tokens) {
     harryPotter: hp,
     harryPotterText: hp >= 1 ? `${nf(hp)} sagas inteiras de Harry Potter` : `${nf(hp * 7, 1)} livros de Harry Potter`,
     bibles: words / REF.bibleWords,
-    readingText: years >= 1 ? `${nf(years, years < 10 ? 1 : 0)} anos lendo sem parar` : `${nf(Math.max(days, 1))} dias lendo sem parar`,
+    readingText: duration + ' lendo sem parar',
     stackM,
-    stackText: stackM >= 1000 ? `${nf(stackM / 1000, 1)} km` : `${nf(stackM, stackM < 10 ? 1 : 0)} m`,
-    heightCompare: top ? (times >= 2 ? `${nf(Math.floor(times))}× ${top.name}` : `mais alta que ${top.name}`) : 'quase da sua altura',
+    stackText: stackM >= 1000 ? `${nf(stackM / 1000, 1)} km` : stackM < 1 ? `${nf(Math.ceil(sheets))} folhas` : `${nf(stackM, stackM < 10 ? 1 : 0)} m`,
+    heightCompare: top ? (times >= 2 ? `${nf(Math.floor(times))}× ${top.name}` : `mais alta que ${top.name}`) : 'menos de 1,75 m',
     bars: [...HEIGHTS.filter((h) => h.m <= stackM).slice(-2), { name: 'sua pilha de A4', m: stackM }],
   };
 }

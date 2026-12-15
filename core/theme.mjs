@@ -6,6 +6,7 @@
 //   wrapped theme --colors="#ff2e88,#7b2ff7,#00e5ff" --refs=geek2026
 //   wrapped theme --preset=synthwave --refs=free
 //   wrapped theme --show          # prints the current theme and contrast report
+import themes from '../refs/themes.json' with { type: 'json' };
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { config } from './lib.mjs';
@@ -25,7 +26,7 @@ const NAMES = {
 };
 
 // `geek` uses refs/<year>.json for whatever year is being wrapped; `geek2026` is kept as an alias.
-export const REF_MODES = ['geek', 'geek2026', 'free', 'classic'];
+export const REF_MODES = [...Object.keys(themes), 'geek', 'geek2026', 'free', 'classic'];
 
 // ---------- color math ----------
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -122,9 +123,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const cfg = config();
   const file = join(cfg.outDir, 'theme.json');
   const prev = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
-  let theme = cfg.args.show ? loadTheme(cfg) : makeTheme({ colors: cfg.args.colors, preset: cfg.args.preset, refs: cfg.args.refs ?? prev.refs, name: cfg.args.name });
+  if (cfg.args.refs && !REF_MODES.includes(cfg.args.refs)) throw new Error('Use --refs=' + REF_MODES.join('|'));
+  const theme = cfg.args.show || (!cfg.args.colors && !cfg.args.preset)
+    ? loadTheme(cfg)
+    : makeTheme({ colors: cfg.args.colors, preset: cfg.args.preset, refs: prev.refs });
+  if (cfg.args.refs) theme.refs = cfg.args.refs;
+  if (cfg.args.name) theme.name = cfg.args.name;
   if (!cfg.args.show) {
     theme.copy = prev.copy ?? {};
+    theme.variant = cfg.args.variant ?? prev.variant;
     if (cfg.args.colors && !theme.colors.length) { console.error('Não entendi as cores. Use hex (#FF2E88) ou nomes (rosa, roxo, ciano).'); process.exit(1); }
     mkdirSync(cfg.outDir, { recursive: true });
     writeFileSync(file, JSON.stringify(theme, null, 2) + '\n');

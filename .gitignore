@@ -3,3 +3,5 @@ node_modules/
 .vitest/
 *.log
 .DS_Store
+
+/site/demo.html
