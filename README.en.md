@@ -54,9 +54,11 @@ node bin/wrapped.mjs export --out=.wrapped/demo
 
 The outputs are `wrapped.mp4`, `wrapped-horizontal.mp4` and `index.html`. Use `video --format=vertical` or `video --format=horizontal` for one video. Refresh HTML after editing your theme or copy.
 
-Open `index.html` in a modern browser. The player adapts to screen orientation, includes fonts and synthesizes the music locally. Illustrations require WebGL 2. With WebGL disabled, playback continues without them. A transcript follows the controls.
+Open `index.html` in a modern browser. The player adapts to screen orientation, includes fonts and synthesizes the music locally. With WebGL 2, the player renders 3D illustrations. Without it, animated SVG illustrations follow the same profile data and timing. A transcript follows the controls.
 
-Run `npm run demo:site` to generate `site/demo.html` from `examples/demo.json`. GitHub Pages runs this step before deployment. The public demo uses only fictional data.
+The [public demo](https://gabriel-dantas98.github.io/career-wrapped/demo.html) uses two full 30 fps MP4s rendered from the fictional data in `examples/demo.json`. The player loads the current orientation and preserves playback position on rotation. If the video fails, the browser animates the script locally. Personal HTML files remain independent of the site.
+
+After changing the demo script, music or composition, run `npm run demo:render` with FFmpeg installed. It regenerates the 720×1280 and 1280×720 videos, manifest and HTML. Commit both MP4s and `site/demo-media.json`. GitHub Pages runs `npm run demo:site` to check the manifest and build the HTML. Use `npm run test:player` with Chrome or set `CHROME_BIN` to your Chromium executable to check animation without WebGL.
 
 ### Personal profiles
 

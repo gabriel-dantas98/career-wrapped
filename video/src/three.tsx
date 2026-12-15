@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { siClaude, siCursor, siGithub } from 'simple-icons';
 import type { ArtBlock, Scene } from './types';
+import { VectorArt, VectorDepth } from './VectorArt';
 
 const BEAT = 15;
 const pulseAt = (f: number) => Math.exp(-((f % BEAT) / BEAT) * 5);
@@ -442,15 +443,19 @@ const ARTS = { totems: Totems, city: City, tower: Tower, ring: Ring, badges: Bad
 
 const FADE = 'linear-gradient(to bottom, transparent 0, #000 9%, #000 86%, transparent 100%)';
 
-// A browser with WebGL disabled can still play the typography, transitions and music.
+// Probe once in the HTML player. Offline SVG illustrations use the same block data.
 let supported: boolean | undefined;
-function useIllustrations() {
+function useWebGL() {
   const { isPlayer } = useRemotionEnvironment();
   if (!isPlayer) return true;
   if (supported === undefined) {
-    const gl = document.createElement('canvas').getContext('webgl2');
-    supported = !!gl;
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      supported = !!gl;
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch {
+      supported = false;
+    }
   }
   return supported;
 }
@@ -460,12 +465,12 @@ export function Art({ b, scene }: { b: ArtBlock; scene: Scene }) {
   const width = 1080; // Each art column uses the same camera framing in both orientations.
   const Comp = ARTS[b.kind];
   const { p } = useEnter(b.at);
-  if (!useIllustrations()) return null;
+  const webgl = useWebGL();
   return (
     <div style={{ position: 'relative', height: b.height, margin: '0 -88px', opacity: Math.min(1, p * 2), maskImage: FADE, WebkitMaskImage: FADE }}>
-      <ThreeCanvas width={width} height={b.height} camera={{ fov: 42, position: [0, 0, 8] }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} style={{ position: 'absolute', inset: 0 }}>
+      {webgl ? <ThreeCanvas width={width} height={b.height} camera={{ fov: 42, position: [0, 0, 8] }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} style={{ position: 'absolute', inset: 0 }}>
         <Comp b={b} scene={scene} />
-      </ThreeCanvas>
+      </ThreeCanvas> : <VectorArt b={b} scene={scene} />}
     </div>
   );
 }
@@ -473,7 +478,7 @@ export function Art({ b, scene }: { b: ArtBlock; scene: Scene }) {
 /** Background depth layer: a slow star/particle field behind the whole scene. */
 export function Depth({ scene }: { scene: Scene }) {
   const { width, height } = useVideoConfig();
-  if (!useIllustrations()) return null;
+  if (!useWebGL()) return <VectorDepth scene={scene}/>;
   return (
     <ThreeCanvas width={width} height={height} camera={{ fov: 60, position: [0, 0, 6] }} gl={{ alpha: true, antialias: false }} style={{ position: 'absolute', inset: 0, opacity: 0.5 }}>
       <Warp scene={scene} count={180} speed={0.05} seed={3} />
