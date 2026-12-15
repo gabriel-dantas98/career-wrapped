@@ -21,7 +21,9 @@
 ## O que sai
 
 - **Vídeo vertical** (1080×1920) e **horizontal** (1920×1080) com trilha sincronizada. O demo de 14 cenas dura 112 segundos, ou 84 com `--pace=fast`.
-- **HTML offline** com o mesmo roteiro. Use os botões, as setas, o seletor de cenas ou deslize o dedo.
+- **HTML offline** com as mesmas cenas, animações, transições e trilha dos vídeos. Aperte play para assistir de uma vez. Use setas, toque ou o seletor para pular para outra cena.
+- **Uma classe de RPG** com habilidade e evidência. Por exemplo, quem fez mais reviews do que abriu PRs pode virar Paladino do Review. As regras em [classes.mjs](core/classes.mjs) usam a primeira condição atendida pelo perfil.
+- **Compartilhamento no final** com prévia do texto. A mensagem inclui a classe, o ano e o link público do projeto. Os números do cartão são opcionais. Você escolhe o destino pelo sistema ou copia a mensagem.
 - **12 tipos de relato** incluem revisões, agenda e publicações. A seleção depende das métricas disponíveis. `insights` cruza picos únicos do mesmo ano com pelo menos três meses ativos em comum. Coincidência não prova causa. Pode haver repetição. Troque a versão com `theme --variant=bis`.
 - **Referências** de quadrinhos (`comic`), música (`music`), cinema e séries (`cinema`), ciência e tecnologia (`nerd`), história e cultura (`culture`), destaques do ano (`geek`), analogias clássicas (`classic`) ou texto próprio (`free`).
 
@@ -51,6 +53,10 @@ node bin/wrapped.mjs export --out=.wrapped/demo
 ```
 
 Os arquivos são `wrapped.mp4`, `wrapped-horizontal.mp4` e `index.html`. Use `video --format=vertical` ou `video --format=horizontal` para um vídeo. Gere o HTML novamente depois de editar o tema ou as frases.
+
+Abra `index.html` em um navegador moderno. O player ajusta o formato à orientação da tela. O arquivo inclui as fontes e sintetiza a música localmente. As ilustrações usam WebGL 2. Se o recurso estiver desativado, a reprodução continua sem elas. O roteiro em texto fica abaixo dos controles.
+
+O comando `npm run demo:site` gera `site/demo.html` a partir de `examples/demo.json`. O GitHub Pages executa essa etapa antes de publicar. A geração do demo público usa apenas dados fictícios.
 
 ### Perfis pessoais
 

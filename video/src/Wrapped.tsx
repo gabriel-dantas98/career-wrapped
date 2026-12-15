@@ -41,7 +41,7 @@ export const Wrapped = (script: Script) => {
   useFonts();
   return (
     <AbsoluteFill style={{ background: script.theme?.ink ?? '#0A0F24' }}>
-      {script.music ? <Audio src={staticFile(script.music)} /> : null}
+      {script.music ? <Audio src={script.music.startsWith('blob:') ? script.music : staticFile(script.music)} /> : null}
       {script.scenes.map((s, i) => (
         <Sequence key={i} from={s.from} durationInFrames={s.frames + (i < script.scenes.length - 1 ? REVEAL : 0)}>
           <SceneView scene={s} index={i} total={script.scenes.length} year={script.year} first={i === 0} />

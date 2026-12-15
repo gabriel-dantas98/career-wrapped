@@ -4,7 +4,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
-import { spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { spring, useCurrentFrame, useVideoConfig, useRemotionEnvironment } from 'remotion';
 import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { siClaude, siCursor, siGithub } from 'simple-icons';
@@ -384,8 +384,8 @@ function Crystal({ b, scene }: { b: ArtBlock; scene: Scene }) {
       <fog attach="fog" args={[scene.bg, 6, 16]} />
       <Warp scene={scene} speed={0.08} count={180} seed={11} />
       <group rotation={[f / 90, f / 60, 0]} scale={p * (1 + pulse * 0.04)}>
-        <mesh><icosahedronGeometry args={[1.35, 0]} /><meshPhysicalMaterial color={scene.accent} metalness={0.1} roughness={0.05} transmission={0.6} thickness={1.2} clearcoat={1} flatShading emissive={scene.accent} emissiveIntensity={0.15 + pulse * 0.25} /></mesh>
-        <mesh scale={1.25}><icosahedronGeometry args={[1.35, 1]} /><meshBasicMaterial color={scene.fg} wireframe transparent opacity={0.35} /></mesh>
+        <mesh><icosahedronGeometry args={[1.35, 0]} /><meshPhysicalMaterial color={scene.accent} metalness={0.1} roughness={0.05} transmission={0.22} thickness={1.2} clearcoat={1} flatShading emissive={scene.accent} emissiveIntensity={0.15 + pulse * 0.25} /></mesh>
+        <mesh scale={1.02}><icosahedronGeometry args={[1.35, 0]} /><meshBasicMaterial color={scene.fg} wireframe transparent opacity={0.85} /></mesh>
         <mesh><sphereGeometry args={[0.55, 32, 24]} /><meshBasicMaterial color={scene.palette[1] ?? scene.fg} /></mesh>
       </group>
       {tools.map((id, i) => {
@@ -442,11 +442,25 @@ const ARTS = { totems: Totems, city: City, tower: Tower, ring: Ring, badges: Bad
 
 const FADE = 'linear-gradient(to bottom, transparent 0, #000 9%, #000 86%, transparent 100%)';
 
+// A browser with WebGL disabled can still play the typography, transitions and music.
+let supported: boolean | undefined;
+function useIllustrations() {
+  const { isPlayer } = useRemotionEnvironment();
+  if (!isPlayer) return true;
+  if (supported === undefined) {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    supported = !!gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  return supported;
+}
+
 /** Full-bleed 3D block. Width is the whole frame; height comes from the script. */
 export function Art({ b, scene }: { b: ArtBlock; scene: Scene }) {
   const width = 1080; // Each art column uses the same camera framing in both orientations.
   const Comp = ARTS[b.kind];
   const { p } = useEnter(b.at);
+  if (!useIllustrations()) return null;
   return (
     <div style={{ position: 'relative', height: b.height, margin: '0 -88px', opacity: Math.min(1, p * 2), maskImage: FADE, WebkitMaskImage: FADE }}>
       <ThreeCanvas width={width} height={b.height} camera={{ fov: 42, position: [0, 0, 8] }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} style={{ position: 'absolute', inset: 0 }}>
@@ -459,6 +473,7 @@ export function Art({ b, scene }: { b: ArtBlock; scene: Scene }) {
 /** Background depth layer: a slow star/particle field behind the whole scene. */
 export function Depth({ scene }: { scene: Scene }) {
   const { width, height } = useVideoConfig();
+  if (!useIllustrations()) return null;
   return (
     <ThreeCanvas width={width} height={height} camera={{ fov: 60, position: [0, 0, 6] }} gl={{ alpha: true, antialias: false }} style={{ position: 'absolute', inset: 0, opacity: 0.5 }}>
       <Warp scene={scene} count={180} speed={0.05} seed={3} />

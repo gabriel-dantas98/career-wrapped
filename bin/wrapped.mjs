@@ -17,7 +17,7 @@ const HELP = `wrapped <comando> [--year=AAAA] [--out=.wrapped] [--profile=nome]
 
   doctor     o que já dá pra coletar nesta máquina (fontes, login, variáveis)
   demo       usa números fictícios (examples/demo.json) no lugar do collect: testa sem conectar nada
-  collect    roda os coletores e monta .wrapped/wrapped.json + stories HTML
+  collect    roda os coletores e monta .wrapped/wrapped.json + player HTML
              --sources=github,claude,codex,cursor,luma,linkedin (escolha as fontes da pessoa)
              activity requer --profile e --activity-file com métricas já autorizadas
              --github-user=login --claude-dir=... --codex-dir=... --cursor-db=...
@@ -27,7 +27,7 @@ const HELP = `wrapped <comando> [--year=AAAA] [--out=.wrapped] [--profile=nome]
              --list mostra os presets; --show mostra o tema atual com contraste
   insights   cruzamentos mensais entre fontes do perfil
   copy       frases do vídeo: --show lista chaves e limites; --set chave="texto" (modo free)
-  html       cenas navegáveis offline (index.html)
+  html       player offline com trilha e navegação (index.html)
   prepare    HTML, roteiro e trilha. Ritmo de prepare, video e review: --pace=relaxed|fast
   video      --format=vertical|horizontal|both  --frames=0-90  --still=<frame>
   export     gera HTML e os dois vídeos com os dados atuais
@@ -51,7 +51,7 @@ function doctor() {
     ['Luma (LUMA_ICS_URL)', Boolean(process.env.LUMA_ICS_URL), 'link iCal do Luma'],
     ['LinkedIn (export em ~/Downloads)', linkedinZip, 'LinkedIn › Privacidade de dados › Obter cópia'],
     ['Tema escolhido', has(join(cfg.outDir, 'theme.json')), 'wrapped theme'],
-    ['Dependências do vídeo', has(join(root, 'node_modules', 'remotion')), 'npm install'],
+    ['Dependências dos vídeos e do HTML', ['remotion', '@remotion/player', 'esbuild'].every(dep => has(join(root, 'node_modules', dep))), 'npm ci'],
   ];
   for (const [name, ok, hint] of rows) console.log(`${ok ? '✓' : '·'} ${name.padEnd(34)} ${ok ? '' : hint}`);
 }

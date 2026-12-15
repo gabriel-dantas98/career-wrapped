@@ -54,7 +54,7 @@ export function narrative(m, variant = '') {
     'O que merece continuar no próximo ano?',
     'O que esse resumo deixou de fora?',
   ]);
-  const pivot = pick('pivot', ['Uma pista sobre seu jeito de trabalhar…', 'Que perfil aparece nesses dados?', 'Um apelido para este ano…', 'O que esses registros sugerem?']);
+  const pivot = pick('pivot', ['A guilda escolheu sua classe…', 'O conselho dos dados decidiu…', 'Você desbloqueou uma classe!', 'Sua ficha de aventureiro revela…']);
   const extras = [];
   const detailFrom = (label, text) => extras.push({ label, text });
   if (m.github?.reviews > 0 && m.github.prs > 0)

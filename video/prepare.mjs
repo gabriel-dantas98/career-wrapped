@@ -8,6 +8,7 @@ import { config } from '../core/lib.mjs';
 import { nf, compact, MONTHS } from '../core/analogies.mjs';
 import { loadTheme, sceneColors, makeTheme } from '../core/theme.mjs';
 import { lines, compactCount } from '../core/copy.mjs';
+import { character } from '../core/classes.mjs';
 import { narrative } from '../core/narratives.mjs';
 import { stories } from '../core/stories.mjs';
 import { synth, BPM } from './music.mjs';
@@ -18,6 +19,7 @@ const TOOL_NAMES = { github: 'GitHub', claude: 'Claude', codex: 'Codex', cursor:
 
 export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
   if (!['relaxed', 'fast'].includes(pace)) throw new Error('Use --pace=relaxed ou fast.');
+  const persona = character(m);
   const story = narrative(m, theme.variant);
   const L = lines(m, theme, story);
   const hh = (h) => `${String(h).padStart(2, '0')}h`;
@@ -161,12 +163,12 @@ export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
     ] });
   }
 
-  scene({ tone: 'dark', kicker: `Seu arquétipo ${m.year}`, bars: 4, blocks: [
-    { t: 'art', kind: 'crystal', height: 640, data: { tools }, at: 0 },
+  scene({ tone: 'dark', kicker: `Sua classe de RPG · ${m.year}`, bars: 4, blocks: [
+    { t: 'art', kind: 'crystal', height: 610, data: { tools }, at: 0 },
     { t: 'pre', text: L['archetype.pre'], at: 1 },
-    { t: 'pre', text: 'Você é', at: 4 },
-    { t: 'h1', text: m.persona.name, size: 'xl', at: 5 },
-    { t: 'chips', items: m.persona.traits.slice(0, 4), at: 9 },
+    { t: 'h1', text: persona.name, size: 'xl', at: 4 },
+    { t: 'sub', text: persona.skill, at: 7 },
+    { t: 'chips', items: persona.traits, at: 9 },
   ] });
 
   const cells = [
@@ -183,8 +185,9 @@ export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
     m.luma ? { s: 'Eventos', v: `${m.luma.events} crachás`, l: `${m.luma.hosted} no palco` } : t && { s: 'Pilha A4', v: t.stackText, l: t.heightCompare },
   ].filter(Boolean).slice(0, 6);
   scene({ tone: 'light', kicker: 'Seu resumo', bars: 4, blocks: [
-    { t: 'card', label: `Career Wrapped ${m.year}`, name: m.persona.name, who: g?.login ? `@${g.login}` : '', cells, at: 0 },
+    { t: 'card', label: `Career Wrapped ${m.year}`, name: persona.name, who: g?.login ? `@${g.login}` : '', cells, at: 0 },
     ...sub('summary.sub', 6),
+    { t: 'pre', text: 'Compartilhe sua classe com a guilda!', at: 8 },
   ] });
 
   let start = 0;

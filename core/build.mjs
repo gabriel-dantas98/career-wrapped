@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { config } from './lib.mjs';
+import { character } from './classes.mjs';
 import { insights } from './insights.mjs';
 import { stories } from './stories.mjs';
 import { buildScript } from '../video/prepare.mjs';
@@ -90,40 +91,7 @@ if (ok('claude') || ok('codex') || ok('cursor')) {
 if (ok('luma')) m.luma = { activeMonths: src.luma.months?.filter(Boolean).length, firstMonth: src.luma.months?.findIndex(Boolean), events: src.luma.events.length, hosted: src.luma.hostedCount, list: [...src.luma.events.filter((e) => e.hosted), ...src.luma.events.filter((e) => !e.hosted).reverse()].slice(0, 4).sort((a, b) => a.date.localeCompare(b.date)) };
 if (ok('linkedin')) m.linkedin = { ...src.linkedin, buses: src.linkedin.newConnections / REF.busSeats };
 
-// Archetype: fixed rules, first match wins for the noun, then adjectives.
-function archetype() {
-  const traits = [];
-  if (m.activity) traits.push(...m.activity.map(it => it.service));
-  let noun = 'O Ano em Movimento';
-  if (m.tokens && m.tokens.total >= 1e9) noun = 'O Maestro de Agentes';
-  else if (m.github && m.github.reposCreated >= 12) noun = 'O Colecionador de Repos';
-  else if (m.github && m.github.prs >= 200) noun = 'A Fábrica de PRs';
-  else if (m.luma?.hosted) noun = 'A Voz do Palco';
-  else if (m.linkedin?.newConnections && m.luma?.events) noun = 'A Ponte entre Comunidades';
-  else if (m.github && m.github.reviews > m.github.prs) noun = 'O Olhar de Revisão';
-  else if (m.github) noun = 'O Construtor';
-  else if (m.ai?.cursorLines) noun = 'A Oficina de Código';
-  else if (m.ai?.prompts) noun = 'A Máquina de Perguntas';
-  else if (m.ai) noun = 'A Pessoa Exploradora';
-  else if (m.luma) noun = 'O Mapa de Encontros';
-  else if (m.linkedin?.posts) noun = 'A Voz da Rede';
-  else if (m.linkedin) noun = 'A Pessoa Conectora';
-  let adj = '';
-  if (m.ai && m.ai.nightPct >= 30) adj = 'da Madrugada';
-  else if (m.github && m.github.fridayMerges >= 20) adj = 'Sem Medo de Sexta';
-  if (m.ai?.prompts) traits.push(`${m.ai.prompts} prompts`);
-  if (m.ai?.codexThreads) traits.push(`${m.ai.codexThreads} conversas · Codex`);
-  if (m.github) traits.push(`${m.github.reviews} reviews · GitHub`);
-  if (m.ai?.cursorLines) traits.push(`${m.ai.cursorLines} linhas · Cursor`);
-  if (m.github?.reposCreated >= 12) traits.push(`${m.github.reposCreated} repos novos · GitHub`);
-  if (m.tokens) traits.push(`Líder de banda · ${m.tokens.parts.map((p) => p.name).join(', ')}${ok('cursor') ? ', Cursor' : ''}`);
-  if (m.ai?.nightPct >= 30) traits.push(`${m.ai.nightPct}% dos prompts entre 22h e 4h`);
-  if (m.github?.fridayMerges >= 20) traits.push(`${m.github.fridayMerges} merges numa sexta`);
-  if (m.luma) traits.push(m.luma.hosted > 0 ? `Mic na mão · Luma` : `${m.luma.events} crachás · Luma`);
-  if (m.linkedin) traits.push(`${m.linkedin.newConnections} conexões · LinkedIn`);
-  return { name: [noun, adj].filter(Boolean).join(' '), traits };
-}
-m.persona = archetype();
+m.persona = character(m);
 m.insights = insights(src);
 
 writeFileSync(join(cfg.outDir, 'wrapped.json'), JSON.stringify(m, null, 2) + '\n');

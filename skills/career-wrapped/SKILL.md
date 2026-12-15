@@ -1,11 +1,11 @@
 ---
 name: career-wrapped
-description: Use when someone wants a personalized recap of their year as a developer (GitHub PRs and contributions, Claude Code, Codex and Cursor usage, tokens, prompts, Luma events, talks, LinkedIn) as vertical and landscape videos with music or offline HTML stories; also "career wrapped", "retrospectiva do ano", "wrapped de carreira", "meu ano em código".
+description: Use when someone wants a personalized recap of their year as a developer (GitHub PRs and contributions, Claude Code, Codex and Cursor usage, tokens, prompts, Luma events, talks, LinkedIn) as vertical and landscape videos with music or a continuous offline HTML player with an RPG class reveal and share preview, also "career wrapped", "retrospectiva do ano", "wrapped de carreira", "meu ano em código".
 ---
 
 # Career Wrapped
 
-Transforma o ano de quem programa em vídeos vertical e horizontal com trilha própria e em HTML navegável offline. A CLI roda na máquina da pessoa e grava tudo em `.wrapped/`; não tem servidor próprio. O que você lê e mostra no chat passa pelo provedor do seu harness, então mostre números, não dados brutos.
+Transforma o ano de quem programa em vídeos vertical e horizontal com trilha própria e em um player HTML offline com as mesmas animações e trilha. A CLI roda na máquina da pessoa e grava tudo em `.wrapped/`; não tem servidor próprio. O que você lê e mostra no chat passa pelo provedor do seu harness, então mostre números, não dados brutos.
 
 ## Onde está a CLI
 
@@ -14,6 +14,8 @@ A CLI é `bin/wrapped.mjs` na raiz do repo `career-wrapped`, dois níveis acima 
 ```bash
 git clone --depth 1 https://github.com/gabriel-dantas98/career-wrapped ~/.career-wrapped && (cd ~/.career-wrapped && npm ci)
 ```
+
+Se o repositório já existe, confira se as dependências do player e dos vídeos estão instaladas. Rode `npm ci` na raiz se necessário.
 
 Daqui pra frente, `wrapped` = `node <raiz>/bin/wrapped.mjs`. Rode da pasta onde os dados devem ficar (`.wrapped/`). `wrapped help` lista tudo.
 
@@ -44,7 +46,7 @@ Daqui pra frente, `wrapped` = `node <raiz>/bin/wrapped.mjs`. Rode da pasta onde 
    - Abra **cada** PNG e avalie contra `references/rubric.md`.
    - Corrija, rode `wrapped review --scene=<n,...>` nas cenas mexidas e repita até passar, no máximo 3 rodadas.
    - Se o harness não lê imagens, fique com o `review.json` e diga que a checagem visual não foi feita.
-7. `wrapped export` gera `wrapped.mp4`, `wrapped-horizontal.mp4` e `index.html`. Se a pessoa preferir apenas um formato, use `wrapped html` ou `wrapped video --format=vertical|horizontal`. Confira o HTML e o áudio dos vídeos. Entregue:
+7. `wrapped export` gera `wrapped.mp4`, `wrapped-horizontal.mp4` e `index.html`. Se a pessoa preferir apenas um formato, use `wrapped html` ou `wrapped video --format=vertical|horizontal`. Confira a reprodução contínua do HTML e o áudio dos vídeos. Valide a classe de RPG e a métrica da revelação contra o perfil. O botão final permite revisar o texto e incluir os números por opção da pessoa. Deixe o compartilhamento a cargo dela. Entregue:
    - os caminhos dos arquivos solicitados, o ano e as fontes de cada cruzamento usado;
    - as cenas;
    - as fontes que ficaram de fora;

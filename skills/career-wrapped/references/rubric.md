@@ -22,6 +22,11 @@ Abra cada PNG em `review/` e `review-horizontal/` na pasta da execução. Confir
 11. As cores são as que a pessoa escolheu (ou o preset), e as cenas não ficam todas iguais.
 12. O `review.json` não tem nenhum alerta automático.
 
+## Reprodução e encerramento
+13. O HTML avança sozinho após o play, com as mesmas cenas, transições e trilha dos vídeos. A troca de orientação mantém a posição.
+14. A classe de RPG do cartão coincide com a revelação e o dado que a justifica está no perfil.
+15. A última cena convida a compartilhar. A prévia no HTML só inclui métricas se a pessoa marcar a opção. Confira sem enviar.
+
 ## Como corrigir
 
 | Sintoma | Onde mexer |

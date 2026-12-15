@@ -4,10 +4,20 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { character } from '../core/classes.mjs';
 import { insights } from '../core/insights.mjs';
 import { buildScript } from '../video/prepare.mjs';
 import { formats, target } from '../video/formats.mjs';
 import { makeTheme } from '../core/theme.mjs';
+
+// Check both representations of the personal data, excluding the static player runtime.
+function storyContent(dir: string) {
+  const html = readFileSync(join(dir, 'index.html'), 'utf8');
+  const transcript = html.split('<details id="transcript">')[1].split('<script type="application/json"')[0];
+  const payload = html.split('id="story">')[1].split('</script>')[0];
+  expect(payload.includes('<')).toBe(false);
+  return transcript + JSON.stringify(JSON.parse(payload));
+}
 
 function sandbox() {
   const out = mkdtempSync(join(tmpdir(), 'cw-'));
@@ -27,8 +37,9 @@ describe('isolated annual profiles', () => {
       const args = ['--profile=' + name, '--sources=luma', '--luma-ics=' + file];
       run('collect', ...args);
       expect(read(name).luma.events).toBe(1);
-      const html = readFileSync(join(dir(name), 'index.html'), 'utf8');
+      const html = storyContent(dir(name));
       expect(html).toContain('&lt;script&gt;' + name);
+      expect(html).toContain('<script>' + name + '</script>');
       expect(html).not.toContain('wrong-year');
       expect(html).not.toContain('PRs');
       expect(() => run('collect', ...args)).toThrow();
@@ -55,7 +66,7 @@ describe('isolated annual profiles', () => {
     run('collect', '--profile=codex', '--sources=codex', '--codex-dir=' + out);
     expect(read('codex').ai.peakHour).toBe(23);
     expect(read('codex').ai.nightPct).toBe(100);
-    const html = readFileSync(join(dir('codex'), 'index.html'), 'utf8');
+    const html = storyContent(dir('codex'));
     expect(html).toContain('42 <small>tokens');
     expect(html).not.toMatch(/42 mi|undefined|NaN/);
   });
@@ -73,7 +84,7 @@ describe('isolated annual profiles', () => {
     writeFileSync(join(data, 'cursor.json'), JSON.stringify(source));
     build();
     run('html', '--profile=cursor');
-    const html = readFileSync(join(dir('cursor'), 'index.html'), 'utf8');
+    const html = storyContent(dir('cursor'));
     expect(html).toContain('714');
     expect(html).not.toMatch(/Pico às|<h1>Prompts|undefined|NaN/);
   });
@@ -123,7 +134,8 @@ describe('story selection', () => {
       expect(story?.extra?.text).toMatch(/março|2 eventos por mês/);
       expect(JSON.stringify(story)).not.toMatch(/GitHub|PRs|Codex|LinkedIn|palco/);
       const script = buildScript({ ...m, sources: { luma: 'ok' }, luma: { ...m.luma, hosted: 0, list: [] },
-        persona: { name: 'O Mapa de Encontros', traits: [] } }, makeTheme({ refs: 'music' }));
+        persona: { name: 'Título antigo', traits: [] } }, makeTheme({ refs: 'music' }));
+      expect(script.scenes.at(-1).blocks[0].name).toBe('Patrulheiro de Eventos');
       versions.add(script.scenes.flatMap(s => s.blocks.map(b => b.text)).filter(Boolean).join(' '));
     }
     console.log('Distinct text combinations across 100 similar profiles:', versions.size);
@@ -146,7 +158,7 @@ describe('approved local activity summaries', () => {
     writeFileSync(file, JSON.stringify({ profile: 'ana', year: 2025, metrics: [{ ...metric, raw: 'private message' }] }));
     run('collect', '--profile=ana', '--sources=activity', '--activity-file=' + file);
     expect(read('ana').activity).toEqual([metric]);
-    const html = readFileSync(join(dir('ana'), 'index.html'), 'utf8');
+    const html = storyContent(dir('ana'));
     expect(html).toContain('Cobertura parcial');
     expect(html).toContain('issues concluídas');
     expect(html).not.toMatch(/private message|NaN|undefined/);
@@ -158,5 +170,38 @@ describe('approved local activity summaries', () => {
       writeFileSync(file, JSON.stringify({ profile: 'ana', year: 2025, metrics: [metric], ...invalid }));
       expect(() => run('collect', '--profile=ana', '--sources=activity', '--activity-file=' + file)).toThrow();
     }
+  });
+});
+
+describe('RPG reveal', () => {
+  it('selects a class with evidence from the available profile', () => {
+    const cases = [
+      [{ ai: { nightPct: 30, prompts: 100 } }, 'Mago da Madrugada', '30%'],
+      [{ ai: { nightPct: 29, prompts: 100 } }, 'Druida dos Prompts', '100 prompts'],
+      [{ github: { reviews: 20, prs: 9 } }, 'Paladino do Review', '20 reviews'],
+      [{ luma: { events: 8, hosted: 2 } }, 'Bardo das Guildas', '2 de 8'],
+      [{ linkedin: { posts: 14 } }, 'Cronista da Guilda', '14 publicações'],
+      [{ activity: [{ service: 'Linear', count: 13, label: 'tarefas', coverage: 'partial' }] }, 'Explorador de Missões', '13 tarefas (parcial)'],
+    ];
+    for (const [profile, name, proof] of cases) {
+      const result = character(profile);
+      expect(result.name).toBe(name);
+      expect(result.traits[0]).toContain(proof);
+      expect(result.skill).toBeTruthy();
+    }
+  });
+
+  it('embeds the exact timed composition and ends with the same class and a share invitation', () => {
+    const { run, out } = sandbox();
+    run('demo', '--year=2026');
+    run('prepare', '--year=2026', '--pace=fast');
+    const html = readFileSync(join(out, 'index.html'), 'utf8');
+    const data = JSON.parse(html.split('id="story">')[1].split('</script>')[0]);
+    expect(data).toEqual(JSON.parse(readFileSync(join(out, 'video/props.json'), 'utf8')));
+    expect(data.durationInFrames).toBe(84 * 30);
+    expect(data.scenes.at(-2).blocks[2].text).toBe(data.scenes.at(-1).blocks[0].name);
+    expect(data.scenes.at(-1).blocks.at(-1).text).toContain('Compartilhe');
+    expect(html.includes('id="synth"')).toBe(true);
+    expect(html.includes('<script src=')).toBe(false);
   });
 });

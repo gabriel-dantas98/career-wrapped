@@ -21,7 +21,9 @@
 ## What you get
 
 - **Video** in portrait (1080×1920) and landscape (1920×1080), with a synchronized soundtrack. The 14-scene demo lasts 112 seconds, or 84 with `--pace=fast`.
-- **Offline HTML** with the same script. Use the buttons, arrow keys, scene selector or a swipe.
+- **Offline HTML** with the same scenes, animation, transitions and soundtrack as the videos. Press play to watch continuously. Use the arrows, swipe or pick a scene to jump ahead.
+- **An RPG class** with a skill and a supporting metric. For example, someone who reviewed more PRs than they opened may unlock Paladino do Review. The first matching rule in [classes.mjs](core/classes.mjs) wins.
+- **Sharing at the end** with a text preview. The message includes the class, year and public project link. Adding the card metrics is optional. Use your device’s share sheet or copy the text.
 - **Story selection** uses available data, with 12 perspectives including reviews, events and posts. `insights` compares unique peaks in the same year with at least three shared active months. Coincidences do not establish cause. Results can repeat. Change the variation with `theme --variant=encore`.
 - **References** include comics (`comic`), music (`music`), film and TV (`cinema`), science and computing (`nerd`), history and culture (`culture`), annual references (`geek`), classic analogies (`classic`) or your own lines (`free`).
 
@@ -51,6 +53,10 @@ node bin/wrapped.mjs export --out=.wrapped/demo
 ```
 
 The outputs are `wrapped.mp4`, `wrapped-horizontal.mp4` and `index.html`. Use `video --format=vertical` or `video --format=horizontal` for one video. Refresh HTML after editing your theme or copy.
+
+Open `index.html` in a modern browser. The player adapts to screen orientation, includes fonts and synthesizes the music locally. Illustrations require WebGL 2. With WebGL disabled, playback continues without them. A transcript follows the controls.
+
+Run `npm run demo:site` to generate `site/demo.html` from `examples/demo.json`. GitHub Pages runs this step before deployment. The public demo uses only fictional data.
 
 ### Personal profiles
 

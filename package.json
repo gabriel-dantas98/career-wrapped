@@ -33,24 +33,28 @@
     "test": "vitest run",
     "typecheck": "tsc -p video",
     "verify": "node bin/verify-harness.mjs",
-    "brand": "node site/brand.mjs"
+    "brand": "node site/brand.mjs",
+    "demo:site": "node site/demo.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.0",
     "@fontsource/space-grotesk": "^5.2.0",
     "@react-three/fiber": "^9.0.0",
+    "@remotion/bundler": "4.0.549",
     "@remotion/cli": "4.0.549",
+    "@remotion/player": "4.0.549",
+    "@remotion/renderer": "4.0.549",
     "@remotion/three": "4.0.549",
+    "esbuild": "0.28.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "remotion": "4.0.549",
     "simple-icons": "^16.0.0",
-    "three": "^0.180.0",
-    "@remotion/bundler": "4.0.549",
-    "@remotion/renderer": "4.0.549"
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.3.0",
     "@types/three": "^0.180.0",
     "typescript": "^5.9.0",
     "vitest": "^3.2.0"
