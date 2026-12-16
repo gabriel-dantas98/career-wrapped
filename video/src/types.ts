@@ -19,6 +19,11 @@ export type Scene = {
   bg: string;
   fg: string;
   accent: string;
+  label: string;
+  display: string;
+  panel: string;
+  panelLabel: string;
+  decorOpacity: number;
   /** theme colors, used by the 3D art for variety */
   palette: string[];
   kicker: string;

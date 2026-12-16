@@ -22,7 +22,7 @@ Abra cada PNG em `review/` e `review-horizontal/` dessa execução. Confira tamb
 
 ## Cor
 11. As cores são as que a pessoa escolheu (ou o preset), e as cenas não ficam todas iguais.
-12. Os relatórios `review/review.json` e `review-horizontal/review.json` estão sem alertas. Com `--scene`, cada relatório cobre só as cenas selecionadas.
+12. Os relatórios `review/review.json` e `review-horizontal/review.json` estão sem alertas. Verifique texto e rótulos (7:1), contadores e títulos grandes em destaque (4,5:1) e elementos gráficos (3:1). Confira a leitura no celular, inclusive nos cartões e no resumo final. Com `--scene`, cada relatório cobre só as cenas selecionadas.
 
 ## Reprodução e encerramento
 13. O HTML avança sozinho após o play, com as mesmas cenas, transições e trilha dos vídeos. A troca de orientação mantém a posição. Confira o movimento da ilustração em dois instantes da mesma cena. O player final deve reproduzir os MP4 do perfil mesmo sem WebGL 2. Confira o arquivo independente separado dos vídeos quando solicitado. Na prévia sem WebGL 2, os desenhos em SVG também devem se mover.

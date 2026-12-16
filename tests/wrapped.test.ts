@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { tokenAnalogies, linesAnalogy, compact } from '../core/analogies.mjs';
-import { makeTheme, sceneColors, contrast, parseColor, PRESETS } from '../core/theme.mjs';
+import { makeTheme, sceneColors, sceneContrast, contrast, parseColor, PRESETS } from '../core/theme.mjs';
 import { lines, COPY_KEYS, LIMITS, loadRefs } from '../core/copy.mjs';
 import { buildScript, BAR_FRAMES } from '../video/prepare.mjs';
 import { synth } from '../video/music.mjs';
@@ -34,15 +34,28 @@ describe('theme', () => {
     expect(parseColor('nope')).toBeNull();
   });
 
+  it('checks decoration and card backgrounds independently of the base palette', () => {
+    const colors = sceneColors(makeTheme({ preset: 'synthwave' }), 0, 'vivid');
+    expect(sceneContrast(colors).fg).toBeLessThan(contrast(colors.fg, colors.bg));
+    expect(sceneContrast({ ...colors, decorOpacity: 1 }).fg).toBe(1);
+    const badPanel = sceneContrast({ ...colors, panel: colors.panelLabel });
+    expect(badPanel.panelLabel).toBe(1);
+    expect(badPanel.label).toBeGreaterThanOrEqual(7);
+  });
+
   it('keeps text readable for any palette and tone', () => {
-    const palettes = [...Object.values(PRESETS).map((p) => p.colors), ['#FFFF00'], ['#111111', '#222222'], ['#FFFFFF', '#F0F0F0', '#EEEEEE']];
+    const palettes = [...Object.values(PRESETS).map((p) => p.colors), ['#FFFF00'], ['#000000'], ['#F462A3', '#5710C9'], ['#777777', '#888888'], ['#111111', '#222222'], ['#FFFFFF', '#F0F0F0', '#EEEEEE']];
     for (const colors of palettes) {
       const theme = makeTheme({ colors: colors.join(',') });
       for (let i = 0; i < 6; i++) {
         for (const tone of ['dark', 'vivid', 'light']) {
           const c = sceneColors(theme, i, tone);
-          expect(contrast(c.fg, c.bg), `${colors} ${tone} fg`).toBeGreaterThanOrEqual(7);
-          expect(contrast(c.accent, c.bg), `${colors} ${tone} accent`).toBeGreaterThanOrEqual(3);
+          const ratios = sceneContrast(c);
+          for (const key of ['fg', 'label', 'panelText', 'panelLabel'] as const) {
+            expect(ratios[key], `${colors} ${tone} ${key}`).toBeGreaterThanOrEqual(7);
+          }
+          expect(ratios.display).toBeGreaterThanOrEqual(4.5);
+          expect(ratios.accent).toBeGreaterThanOrEqual(3);
         }
       }
     }

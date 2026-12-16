@@ -55,6 +55,8 @@ node bin/wrapped.mjs review --out=.wrapped/demo --format=both
 node bin/wrapped.mjs export --standalone --out=.wrapped/demo
 ```
 
+Para conferir a paleta, rode `node bin/wrapped.mjs theme --out=.wrapped/demo --show`. O tema ajusta as cores para manter pelo menos 7:1 nos textos e rótulos e 4,5:1 nos números e títulos grandes. O comando `review` verifica cada cena, incluindo os cartões e a variação de luminosidade do fundo animado, e grava os resultados em `review/review.json` e `review-horizontal/review.json` dentro da pasta de saída.
+
 ### Qual arquivo abrir?
 
 | Arquivo | Como usar |

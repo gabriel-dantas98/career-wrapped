@@ -77,25 +77,58 @@ export function ensureContrast(fg, bg, min) {
 }
 const shade = (hex, l, sat) => { const [h, s] = toHsl(hex); return fromHsl(h, sat ?? Math.min(s, 0.85), l); };
 
-/**
- * Scene colors for a tone. dark: deep tint of the base; vivid: the base itself; light: pale tint.
- * fg ≥ 7:1 against bg, accent ≥ 3:1 (large text).
- */
+// Decorations share one opacity budget so that even overlapping particles
+// and shapes cannot wash out the type. Test the worst possible pixel.
+function mix(a, b, amount) {
+  const target = toRgb(b);
+  return toHex(toRgb(a).map((v, i) => v + (target[i] - v) * amount));
+}
+
+function backdrop(bg, fg, decorOpacity) {
+  return mix(bg, luminance(fg) > luminance(bg) ? '#FFFFFF' : '#000000', decorOpacity);
+}
+
+export const contrastLimits = { fg: 7, label: 7, display: 4.5, panelText: 7, panelLabel: 7, accent: 3 };
+
+export const contrastNames = {
+  fg: 'texto', label: 'rótulo', display: 'destaque', panelText: 'texto no cartão',
+  panelLabel: 'rótulo no cartão', accent: 'cor de destaque sobre o fundo base',
+};
+
+export function sceneContrast({ bg, fg, label, display, panel, panelLabel, accent, decorOpacity }) {
+  const worst = backdrop(bg, fg, decorOpacity);
+  const onScene = color => Math.min(contrast(color, bg), contrast(color, worst));
+  return { fg: onScene(fg), label: onScene(label), display: onScene(display),
+    panelText: contrast(fg, panel), panelLabel: contrast(panelLabel, panel), accent: contrast(accent, bg) };
+}
+
 export function sceneColors(theme, i, tone = 'dark') {
   const cs = theme.colors;
   const base = cs[i % cs.length];
   const other = cs[(i + 1) % cs.length];
   const third = cs[(i + 2) % cs.length];
+  const decorOpacity = 0.12;
   let bg, fg;
   if (tone === 'light') { bg = shade(base, 0.95, 0.6); fg = shade(base, 0.12); }
   else if (tone === 'vivid') { bg = shade(base, clamp(toHsl(base)[2], 0.35, 0.55)); fg = luminance(bg) > 0.35 ? shade(base, 0.08) : '#FFFFFF'; }
   else { bg = shade(base, 0.1, 0.55); fg = shade(base, 0.96, 0.4); }
-  fg = ensureContrast(fg, bg, 7);
-  // fg already at white/black: move the background instead.
-  for (let k = 0; contrast(fg, bg) < 7 && k < 30; k++) { const [h, sat, l] = toHsl(bg); bg = fromHsl(h, sat, clamp(luminance(fg) > 0.5 ? l - 0.02 : l + 0.02)); }
-  const accent = ensureContrast(tone === 'vivid' ? shade(other, toHsl(other)[2]) : other, bg, 3);
+  // Leave a little margin for video compression and color rounding.
+  const text = contrastLimits.fg + 0.3;
+  fg = ensureContrast(fg, bg, text);
+  const dark = luminance(fg) > luminance(bg);
+  const [h, sat, lightness] = toHsl(bg);
+  for (let k = 1; contrast(fg, backdrop(bg, fg, decorOpacity)) < text && k <= 100; k++) {
+    bg = fromHsl(h, sat, clamp(lightness + (dark ? -k : k) / 100));
+  }
+  const worst = backdrop(bg, fg, decorOpacity);
+  const accent = ensureContrast(tone === 'vivid' ? shade(other, toHsl(other)[2]) : other, bg, contrastLimits.accent);
+  const label = ensureContrast(accent, worst, contrastLimits.label + 0.3);
+  const display = ensureContrast(accent, worst, contrastLimits.display + 0.3);
+  // Solid tinted panels keep the same contrast regardless of what's moving underneath.
+  const panel = dark ? mix(bg, '#FFFFFF', 0.08) : mix(bg, '#FFFFFF', 0.38);
+  const panelLabel = ensureContrast(accent, panel, contrastLimits.panelLabel + 0.3);
   const palette = [accent, ensureContrast(third, bg, 1.8), ensureContrast(shade(base, 0.7), bg, 1.8)];
-  return { bg, fg, accent, palette };
+  return { bg, fg, accent, label, display, panel, panelLabel, decorOpacity, palette };
 }
 
 export function makeTheme({ colors, preset, refs = 'geek2026', name } = {}) {
@@ -140,6 +173,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log(`tema "${theme.name}": ${theme.colors.join(' ')} · referências: ${theme.refs}`);
   for (const tone of ['dark', 'vivid', 'light']) {
     const c = sceneColors(theme, 0, tone);
-    console.log(`  ${tone.padEnd(5)} bg ${c.bg} fg ${c.fg} (${contrast(c.fg, c.bg).toFixed(1)}:1) accent ${c.accent} (${contrast(c.accent, c.bg).toFixed(1)}:1)`);
+    console.log(`  ${tone} · fundo ${c.bg} · cartão ${c.panel}`);
+    for (const [key, ratio] of Object.entries(sceneContrast(c))) {
+      const color = key === 'panelText' ? c.fg : c[key];
+      console.log(`    ${contrastNames[key]} ${color} · ${ratio.toFixed(2)}:1`);
+    }
   }
 }

@@ -10,7 +10,7 @@ import { bundle } from '@remotion/bundler';
 import { renderStill, selectComposition } from '@remotion/renderer';
 import { formats, target } from './formats.mjs';
 import { config } from '../core/lib.mjs';
-import { contrast } from '../core/theme.mjs';
+import { contrastLimits, contrastNames, sceneContrast } from '../core/theme.mjs';
 import { LIMITS } from '../core/copy.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,9 +27,10 @@ const only = cfg.args.scene !== undefined ? new Set(String(cfg.args.scene).split
 /** Checks that need no eyes: contrast, copy length, blocks timed inside the scene, 3D height budget. */
 function autoChecks(s) {
   const issues = [];
-  const fg = contrast(s.fg, s.bg), ac = contrast(s.accent, s.bg);
-  if (fg < 7) issues.push(`contraste do texto ${fg.toFixed(1)}:1 (mínimo 7)`);
-  if (ac < 3) issues.push(`contraste do destaque ${ac.toFixed(1)}:1 (mínimo 3)`);
+  const ratios = sceneContrast(s);
+  for (const [key, minimum] of Object.entries(contrastLimits)) {
+    if (ratios[key] < minimum) issues.push(`contraste de ${contrastNames[key]} em ${ratios[key].toFixed(2)}:1 (mínimo ${minimum}:1)`);
+  }
   for (const b of s.blocks) {
     const limit = LIMITS[b.t === 'h1' ? 'h1' : b.t];
     if (limit && b.text && b.text.length > limit) issues.push(`${b.t} com ${b.text.length} caracteres (máx ${limit}): "${b.text.slice(0, 40)}…"`);
@@ -37,7 +38,7 @@ function autoChecks(s) {
   }
   const art = s.blocks.filter((b) => b.t === 'art').reduce((a, b) => a + b.height, 0);
   if (art > 1000) issues.push(`3D ocupa ${art}px de altura (máx 1000)`);
-  return { contrast: { fg: +fg.toFixed(2), accent: +ac.toFixed(2) }, issues };
+  return { contrast: Object.fromEntries(Object.entries(ratios).map(([key, value]) => [key, +value.toFixed(2)])), issues };
 }
 
 console.log('Empacotando o vídeo...');

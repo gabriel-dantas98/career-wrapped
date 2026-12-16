@@ -23,7 +23,7 @@ Siga `skills/career-wrapped/SKILL.md`. A skill também é exposta em `.claude/sk
 ## Regras do repo
 
 - Determinismo: nada de `Math.random` nem `Date.now` no roteiro e no 3D; use o `rng` com semente de `video/src/three.tsx`.
-- Contraste mínimo: texto 7:1 e destaque 3:1. `core/theme.mjs` garante, e `npm test` confere.
+- Mantenha contraste mínimo de 7:1 para texto e rótulos, 4,5:1 para números grandes e títulos em destaque e 3:1 para elementos gráficos. Verifique também o fundo dos cartões e a decoração em movimento. `core/theme.mjs` garante, e `npm test` confere.
 - Frase nova tem que caber em `LIMITS` (`core/copy.mjs`). Referência nova precisa de fonte em `refs/<ano>.json`.
 - Ilustrações são originais. Títulos de filmes e jogos entram só como texto.
 - `.wrapped/` guarda dados pessoais e nunca vai para o git.
