@@ -1,10 +1,11 @@
+export type Water = { unit: 'monster' | 'cocaCola' | 'galao'; full: number; percent: number };
 export type Block =
   | { t: 'year'; text: string; at: number }
   | { t: 'pre' | 'sub'; text: string; at: number }
   | { t: 'h1'; text: string; size?: 'lg' | 'xl'; at: number }
   | { t: 'count'; to: number; decimals?: number; prefix?: string; unit: string; at: number }
   | { t: 'chips' | 'lines'; items: string[]; at: number }
-  | { t: 'facts'; items: { v: string; l: string; reference?: string }[]; at: number }
+  | { t: 'facts'; items: { v: string; l: string; reference?: string; water?: Water }[]; at: number }
   | { t: 'rows'; rows: { a: string; b: string; c: string }[]; at: number }
   | { t: 'quote'; text: string; at: number }
   | { t: 'orb'; at: number }
@@ -18,6 +19,11 @@ export type Scene = {
   bg: string;
   fg: string;
   accent: string;
+  label: string;
+  display: string;
+  panel: string;
+  panelLabel: string;
+  decorOpacity: number;
   /** theme colors, used by the 3D art for variety */
   palette: string[];
   kicker: string;

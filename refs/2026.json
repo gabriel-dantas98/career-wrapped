@@ -12,6 +12,25 @@
       "sources": ["https://blog.samaltman.com/the-gentle-singularity", "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8"]
     },
     {
+      "id": "saborEnergetico",
+      "title": "Sabor energético",
+      "kind": "meme",
+      "facts": ["A busca por Meme Sabor Energético aparece na categoria Virou meme do levantamento Pesquisas do ano de 2026 do Google no Brasil. A expressão pode virar uma brincadeira com o sabor improvável de uma bebida."],
+      "sources": ["https://trends.withgoogle.com/pt-br/year-in-search/2026/br/"]
+    },
+    {
+      "id": "waterContainers",
+      "title": "Embalagens no Brasil",
+      "kind": "comparison",
+      "facts": ["Para comparar volumes, usamos a latinha de Monster de 473 mL, a garrafa de Coca-Cola de 2 L e o galão de água de 20 L."],
+      "anchors": { "monster": 0.473, "cocaCola": 2, "galao": 20 },
+      "sources": [
+        "https://www.zaffari.com.br/energetico-monster-energy-lata-473ml-1049206/p",
+        "https://www.supernosso.com/refrigerante-coca-cola-original-garrafa-2l/p",
+        "https://www.supernosso.com/10205-agua-mineral-inga-galao-retornavel-20l/p"
+      ]
+    },
+    {
       "id": "gta6",
       "title": "GTA VI",
       "kind": "game",

@@ -65,7 +65,7 @@ export function stories(script, sources) {
 <summary>Roteiro em texto e fontes</summary>
 <p>Fontes usadas · ${Object.keys(sources).filter(k => sources[k] === 'ok').map(k => names[k] ?? 'Resumo autorizado').join(', ')}. Comparações são estimativas. ${missing.join('. ')}</p>
 ${tokens ? '<p>O ranking soma os tokens com modelo identificado, inclusive cache. O Claude Code registra o modelo por resposta. O Codex atribui a conversa ao modelo registrado e pode ocultar trocas. O total inclui tokens sem modelo identificado.</p>' : ''}
-${water ? `<p>Água é uma comparação ilustrativa. Contamos uma consulta média ao ChatGPT por prompt registrado, usando a <a href="${esc(waterReference.sources[0])}">estimativa de junho de 2025</a> de ${nf(waterReference.anchors.gallonsPerQuery, 6)} galão americano por consulta. O consumo real dos seus modelos e o número de chamadas por prompt são desconhecidos.</p>` : ''}
+${water ? `<p>Água é uma comparação ilustrativa. Contamos uma consulta média ao ChatGPT por prompt registrado, usando a <a href="${esc(waterReference.sources[0])}">estimativa de junho de 2025</a> de ${nf(waterReference.anchors.gallonsPerQuery, 6)} galão americano por consulta. A ilustração mostra o volume em embalagens equivalentes. A fração considera os litros antes do arredondamento. O consumo real dos seus modelos e o número de chamadas por prompt são desconhecidos.</p>` : ''}
 ${scenes.map(s => `<section><h1>${esc(s.kicker)}</h1>${s.blocks.map(block).join('')}</section>`).join('\n')}
 </details>
 <script type="application/json" id="story">${JSON.stringify(script).replaceAll('<', '\\u003c')}</script>

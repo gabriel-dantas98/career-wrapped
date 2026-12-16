@@ -25,7 +25,7 @@
 - **Uma classe de RPG** com habilidade e evidência. Por exemplo, quem fez mais reviews do que abriu PRs pode virar Paladino do Review. As regras em [classes.mjs](core/classes.mjs) usam a primeira condição atendida pelo perfil.
 - **Compartilhamento no final** com prévia do texto. A mensagem inclui a classe, o ano e o link público do projeto. Os números do cartão são opcionais. Você escolhe o destino pelo sistema ou copia a mensagem.
 - **Roteiro escrito pelo agente.** O modelo do seu cliente lê os agregados autorizados, escolhe uma descoberta e transforma as pistas em uma história com abertura, virada e desfecho. Você autoriza as fontes. O agente cuida do estilo, a menos que você indique preferências.
-- **IA em números.** Veja o total registrado e o modelo com mais tokens identificados. Para dar escala, comparamos cada prompt a uma consulta média ao ChatGPT pela [estimativa de 2025](https://blog.samaltman.com/the-gentle-singularity). Os litros são ilustrativos. Veja [como tratamos cache, trocas de modelo e dados ausentes](skills/career-wrapped/references/sources.md).
+- **IA em números.** Veja o total registrado e o modelo com mais tokens identificados. Para dar escala, comparamos cada prompt a uma consulta média ao ChatGPT pela [estimativa de 2025](https://blog.samaltman.com/the-gentle-singularity). Latinhas de Monster, garrafas de Coca-Cola e galões de água animados dão uma ideia do volume estimado. Veja [como tratamos cache, trocas de modelo e dados ausentes](skills/career-wrapped/references/sources.md).
 - **Insígnia da classe.** A classe determina o objeto 3D do cartão, como a lua crescente do Mago ou a lira do Bardo. Você pode escolher a moldura, a cor e o motivo. O agente de cada cliente desenha um emblema de 7×7 pixels ligado à história. A arte aparece no cartão dos dois vídeos e do HTML. No painel de compartilhamento do HTML, use **Baixar badge em PNG** para salvar a ilustração sem nome ou métricas.
 - **12 perspectivas na CLI.** Sem agente, o gerador local seleciona frases e uma identidade visual a partir do perfil. Pode haver repetição. Use `theme --variant=bis` para variar. O comando `insights` compara picos únicos com pelo menos três meses ativos em comum. Coincidência não prova causa.
 - **Referências** de quadrinhos (`comic`), música (`music`), cinema e séries (`cinema`), ciência e tecnologia (`nerd`), história e cultura (`culture`), destaques do ano (`geek`), analogias clássicas (`classic`) ou texto próprio (`free`).
@@ -54,6 +54,8 @@ node bin/wrapped.mjs html --preview --out=.wrapped/demo
 node bin/wrapped.mjs review --out=.wrapped/demo --format=both
 node bin/wrapped.mjs export --standalone --out=.wrapped/demo
 ```
+
+Para conferir a paleta, rode `node bin/wrapped.mjs theme --out=.wrapped/demo --show`. O tema ajusta as cores para manter pelo menos 7:1 nos textos e rótulos e 4,5:1 nos números e títulos grandes. O comando `review` verifica cada cena, incluindo os cartões e a variação de luminosidade do fundo animado, e grava os resultados em `review/review.json` e `review-horizontal/review.json` dentro da pasta de saída.
 
 ### Qual arquivo abrir?
 

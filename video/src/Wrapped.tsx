@@ -8,6 +8,7 @@ import {
   useCurrentFrame, useVideoConfig,
 } from 'remotion';
 import type { Block, Scene, Script } from './types';
+import { WaterArt } from './WaterArt';
 import { Avatar } from './Avatar';
 import { Art, Depth } from './three';
 
@@ -16,12 +17,6 @@ const HEAD = "'Space Grotesk', sans-serif";
 const BODY = "Inter, sans-serif";
 const TRAIL = 2;
 const REVEAL = BEAT + 2 * TRAIL;
-/** true when a color is light (relative luminance > 0.5) */
-const isLight = (hex: string) => {
-  const n = parseInt(hex.slice(1, 7), 16);
-  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((c) => { const x = c / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5;
-};
 const nf = (n: number, d = 0) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: d }).format(n);
 
 function useFonts() {
@@ -104,11 +99,13 @@ function SceneView({ scene, index, total, year, previous }: { scene: Scene; inde
   const drift = f / fps;
   return (
     <SceneReveal scene={scene} previous={previous} index={index}>
-      {scene.blocks.some((b) => b.t === 'art') ? null : <Depth scene={scene} />}
-      {/* background decor */}
-      <div style={{ position: 'absolute', width: 900, height: 900, borderRadius: '50%', background: scene.accent, opacity: 0.1, left: -420 + Math.sin(drift * 0.7) * 60, top: 1250 + Math.cos(drift * 0.5) * 50, transform: `scale(${1 + pulse * 0.03})` }} />
-      <div style={{ position: 'absolute', width: 620, height: 620, borderRadius: '50%', border: `4px solid ${scene.accent}`, opacity: 0.16 + pulse * 0.1, right: -260 + Math.cos(drift * 0.6) * 40, top: -180 + Math.sin(drift * 0.8) * 40, transform: `scale(${1 + pulse * 0.05})` }} />
-      <div style={{ position: 'absolute', width: 260, height: 260, borderRadius: '50%', background: scene.accent, opacity: 0.12, right: 120 + Math.sin(drift) * 30, bottom: 260 + Math.cos(drift * 1.3) * 30 }} />
+      <AbsoluteFill style={{ opacity: scene.decorOpacity }}>
+        {scene.blocks.some((b) => b.t === 'art') ? null : <Depth scene={scene} />}
+        {/* background decor */}
+        <div style={{ position: 'absolute', width: 900, height: 900, borderRadius: '50%', background: scene.accent, opacity: 0.82, left: -420 + Math.sin(drift * 0.7) * 60, top: 1250 + Math.cos(drift * 0.5) * 50, transform: `scale(${1 + pulse * 0.03})` }} />
+        <div style={{ position: 'absolute', width: 620, height: 620, borderRadius: '50%', border: `4px solid ${scene.accent}`, opacity: 0.7 + pulse * 0.3, right: -260 + Math.cos(drift * 0.6) * 40, top: -180 + Math.sin(drift * 0.8) * 40, transform: `scale(${1 + pulse * 0.05})` }} />
+        <div style={{ position: 'absolute', width: 260, height: 260, borderRadius: '50%', background: scene.accent,  right: 120 + Math.sin(drift) * 30, bottom: 260 + Math.cos(drift * 1.3) * 30 }} />
+      </AbsoluteFill>
 
       <div style={{ position: 'absolute', inset: 0, padding: wide ? '54px 88px 68px' : '84px 88px 120px', display: 'flex', flexDirection: 'column', gap: 38 }}>
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(${total}, 1fr)`, gap: 8 }}>
@@ -121,7 +118,7 @@ function SceneView({ scene, index, total, year, previous }: { scene: Scene; inde
             );
           })}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: BODY, fontWeight: 600, fontSize: 30, letterSpacing: '0.14em', textTransform: 'uppercase', color: scene.accent }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: BODY, fontWeight: 600, fontSize: 34, letterSpacing: '0.1em', textTransform: 'uppercase', color: scene.label }}>
           <span>{scene.kicker}</span><span>{year}</span>
         </div>
         {wide ? <Landscape scene={scene} /> : (
@@ -185,12 +182,12 @@ function Word({ w, at, i }: { w: string; at: number; i: number }) {
 function BlockView({ b, scene }: { b: Block; scene: Scene }) {
   switch (b.t) {
     case 'year': return <Year text={b.text} at={b.at} scene={scene} />;
-    case 'pre': return <Enter at={b.at}><div style={{ fontFamily: BODY, fontSize: 50, fontWeight: 600, opacity: 0.85 }}>{b.text}</div></Enter>;
-    case 'sub': return <Enter at={b.at}><div style={{ fontFamily: BODY, fontSize: 44, lineHeight: 1.3, opacity: 0.88 }}>{b.text}</div></Enter>;
+    case 'pre': return <Enter at={b.at}><div style={{ fontFamily: BODY, fontSize: 50, fontWeight: 600 }}>{b.text}</div></Enter>;
+    case 'sub': return <Enter at={b.at}><div style={{ fontFamily: BODY, fontSize: 44, lineHeight: 1.3 }}>{b.text}</div></Enter>;
     case 'h1': {
       // Big sizes only for short lines, so long copy never runs past ~4 lines.
       const size = b.size === 'xl' && b.text.length <= 48 ? 124 : b.size && b.text.length <= 56 ? 100 : 80;
-      return <Words text={b.text} at={b.at} style={{ fontFamily: HEAD, fontWeight: 700, fontSize: size, lineHeight: 1.04, letterSpacing: '-0.02em', color: b.size === 'xl' ? scene.accent : scene.fg }} />;
+      return <Words text={b.text} at={b.at} style={{ fontFamily: HEAD, fontWeight: 700, fontSize: size, lineHeight: 1.04, letterSpacing: '-0.02em', color: b.size === 'xl' ? scene.display : scene.fg }} />;
     }
     case 'count': return <Count b={b} scene={scene} />;
     case 'chips': return <Chips items={b.items} at={b.at} scene={scene} />;
@@ -206,7 +203,7 @@ function BlockView({ b, scene }: { b: Block; scene: Scene }) {
 
 function Year({ text, at, scene }: { text: string; at: number; scene: Scene }) {
   return (
-    <div style={{ display: 'flex', fontFamily: HEAD, fontWeight: 700, fontSize: 330, lineHeight: 0.9, letterSpacing: '-0.05em', color: scene.accent }}>
+    <div style={{ display: 'flex', fontFamily: HEAD, fontWeight: 700, fontSize: 330, lineHeight: 0.9, letterSpacing: '-0.05em', color: scene.display }}>
       {text.split('').map((d, i) => <Digit key={i} d={d} at={at} i={i} />)}
     </div>
   );
@@ -225,7 +222,7 @@ function Count({ b, scene }: { b: Extract<Block, { t: 'count' }>; scene: Scene }
   const big = b.unit.length > 14 ? 220 : 270;
   return (
     <div style={{ opacity: Math.min(1, p * 1.5), transform: `translateY(${(1 - p) * 60}px)` }}>
-      <div style={{ fontFamily: HEAD, fontWeight: 700, fontSize: big, lineHeight: 0.92, letterSpacing: '-0.05em', color: scene.accent, transform: `scale(${pop})`, transformOrigin: 'left bottom', fontVariantNumeric: 'tabular-nums' }}>
+      <div style={{ fontFamily: HEAD, fontWeight: 700, fontSize: big, lineHeight: 0.92, letterSpacing: '-0.05em', color: scene.display, transform: `scale(${pop})`, transformOrigin: 'left bottom', fontVariantNumeric: 'tabular-nums' }}>
         {b.prefix ?? ''}{nf(landed ? b.to : b.to * prog, b.decimals ?? 0)}
       </div>
       <div style={{ fontFamily: HEAD, fontWeight: 500, fontSize: 64, marginTop: 10 }}>{b.unit}</div>
@@ -242,18 +239,20 @@ function Chips({ items, at, scene }: { items: string[]; at: number; scene: Scene
 }
 function Chip({ t, at, i, scene }: { t: string; at: number; i: number; scene: Scene }) {
   const { p } = useEnter(at, i * 4);
-  return <span style={{ border: `3px solid ${scene.accent}`, color: scene.accent, borderRadius: 999, padding: '16px 30px', fontFamily: BODY, fontWeight: 600, fontSize: 34, transform: `scale(${p})`, opacity: Math.min(1, p * 2), display: 'inline-block' }}>{t}</span>;
+  return <span style={{ border: `3px solid ${scene.accent}`, color: scene.label, borderRadius: 999, padding: '16px 30px', fontFamily: BODY, fontWeight: 600, fontSize: 34, transform: `scale(${p})`, opacity: Math.min(1, p * 2), display: 'inline-block' }}>{t}</span>;
 }
 
 function Facts({ b, scene }: { b: Extract<Block, { t: 'facts' }>; scene: Scene }) {
-  const dark = !isLight(scene.bg);
   return (
     <div style={{ display: 'grid', gridTemplateColumns: b.items.length === 2 ? '1fr 1fr' : '1fr', gap: 22 }}>
       {b.items.map((it, i) => (
         <Enter key={i} at={b.at} delay={i * 5}>
-          <div style={{ background: dark ? 'rgba(255,255,255,0.08)' : '#FFFFFF', border: `2px solid ${dark ? 'rgba(255,255,255,0.16)' : 'transparent'}`, borderRadius: 32, padding: '30px 34px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <span style={{ fontFamily: HEAD, fontWeight: 700, fontSize: it.v.length > 22 ? 46 : 64, overflowWrap: 'anywhere', color: scene.accent, lineHeight: 1 }}>{it.v}</span>
-            <span style={{ fontFamily: BODY, fontSize: 34, lineHeight: 1.3, opacity: 0.85 }}>{it.l}</span>
+          <div style={{ background: scene.panel, border: `2px solid ${scene.fg}24`, borderRadius: 32, padding: '30px 34px', display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <span style={{ fontFamily: HEAD, fontWeight: 700, fontSize: it.water ? 52 : it.v.length > 22 ? 46 : 64, overflowWrap: 'anywhere', color: scene.panelLabel, lineHeight: 1 }}>{it.v}</span>
+              <span style={{ fontFamily: BODY, fontSize: 36, fontWeight: 500, lineHeight: 1.24 }}>{it.l}</span>
+            </div>
+            {it.water && <WaterArt water={it.water} start={b.at * BEAT}/>}
           </div>
         </Enter>
       ))}
@@ -268,9 +267,9 @@ function Rows({ b, scene }: { b: Extract<Block, { t: 'rows' }>; scene: Scene }) 
         return (
           <Enter key={i} at={b.at} delay={i * 7}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 30, borderBottom: `2px solid ${scene.fg}33`, padding: '22px 0' }}>
-              <b style={{ fontFamily: HEAD, fontSize: r.a.length > 2 ? 54 : 80, color: scene.accent, minWidth: 70, flexShrink: 0, whiteSpace: 'nowrap' }}>{r.a}</b>
+              <b style={{ fontFamily: HEAD, fontSize: r.a.length > 2 ? 54 : 80, color: scene.label, minWidth: 70, flexShrink: 0, whiteSpace: 'nowrap' }}>{r.a}</b>
               <span style={{ flex: 1, fontFamily: HEAD, fontWeight: 700, fontSize: 58, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.b}</span>
-              <em style={{ fontStyle: 'normal', fontFamily: BODY, fontSize: 36, opacity: 0.8 }}>{r.c}</em>
+              <em style={{ fontStyle: 'normal', fontFamily: BODY, fontSize: 36 }}>{r.c}</em>
             </div>
           </Enter>
         );
@@ -284,8 +283,8 @@ function Quote({ b, scene }: { b: Extract<Block, { t: 'quote' }>; scene: Scene }
   const shown = Math.max(0, Math.min(b.text.length, Math.floor(local * Math.max(1 / 3, b.text.length / 60))));
   const cursor = Math.floor(frame / 8) % 2 === 0;
   return (
-    <div style={{ background: '#FFFFFF', borderRadius: 44, padding: '60px 56px', boxShadow: '0 30px 80px rgba(11,27,77,0.15)' }}>
-      <div style={{ fontFamily: HEAD, fontWeight: 700, fontSize: Math.max(72, Math.min(150, 1450 / (b.text.length + 3))), lineHeight: 1.05, color: scene.accent, wordBreak: 'break-word', whiteSpace: b.text.length <= 14 ? 'nowrap' : 'normal' }}>
+    <div style={{ background: scene.panel, borderRadius: 44, padding: '60px 56px', boxShadow: '0 30px 80px rgba(11,27,77,0.15)' }}>
+      <div style={{ fontFamily: HEAD, fontWeight: 700, fontSize: Math.max(72, Math.min(150, 1450 / (b.text.length + 3))), lineHeight: 1.05, color: scene.panelLabel, wordBreak: 'break-word', whiteSpace: b.text.length <= 14 ? 'nowrap' : 'normal' }}>
         “{b.text.slice(0, shown)}{shown >= b.text.length ? '”' : ''}<span style={{ color: scene.fg, opacity: shown < b.text.length || cursor ? 1 : 0, marginLeft: '0.05em' }}>▍</span>
       </div>
     </div>
@@ -321,7 +320,7 @@ function Card({ b, scene }: { b: Extract<Block, { t: 'card' }>; scene: Scene }) 
         <div style={{ minWidth: 0 }}>
           <div style={{ fontFamily: BODY, fontWeight: 600, fontSize: 26, letterSpacing: '0.14em', textTransform: 'uppercase', color: alt }}>{b.label}</div>
           <div style={{ fontFamily: HEAD, fontWeight: 700, fontSize: 61, lineHeight: 1.04, margin: '16px 0 8px' }}>{b.name}</div>
-          <div style={{ fontFamily: BODY, fontSize: 30, opacity: 0.8, overflowWrap: 'anywhere' }}>{b.who}</div>
+          <div style={{ fontFamily: BODY, fontSize: 30, overflowWrap: 'anywhere' }}>{b.who}</div>
         </div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '40px 36px', marginTop: 50 }}>
@@ -334,9 +333,9 @@ function Cell({ c, at, i, hi }: { c: { s: string; v: string; l: string }; at: nu
   const { p } = useEnter(at, 14 + i * 4);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, opacity: p, transform: `translateY(${(1 - p) * 30}px)` }}>
-      <span style={{ fontFamily: BODY, fontWeight: 600, fontSize: 22, letterSpacing: '0.1em', textTransform: 'uppercase', color: hi }}>{c.s}</span>
+      <span style={{ fontFamily: BODY, fontWeight: 600, fontSize: 26, letterSpacing: '0.08em', textTransform: 'uppercase', color: hi }}>{c.s}</span>
       <span style={{ fontFamily: HEAD, fontWeight: 700, fontSize: 50, lineHeight: 1.05 }}>{c.v}</span>
-      <span style={{ fontFamily: BODY, fontSize: 26, opacity: 0.8, lineHeight: 1.25 }}>{c.l}</span>
+      <span style={{ fontFamily: BODY, fontSize: 30, lineHeight: 1.22 }}>{c.l}</span>
     </div>
   );
 }

@@ -1,7 +1,33 @@
-// End-to-end regression for the missing illustrations. Never use a personal export.
+// End-to-end checks for playback, illustrations and text contrast. Never use a personal export.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
+import { contrast } from '../core/theme.mjs';
+
+// Test resolved styles after entry animations settle. This catches a faded
+// parent or a new translucent panel, even when the theme itself passes.
+async function checkText(locator) {
+  const samples = await locator.evaluateAll(nodes => nodes.map(node => {
+    const style = getComputedStyle(node);
+    let bg;
+    let opacity = 1;
+    for (let el = node; el; el = el.parentElement) {
+      const parent = getComputedStyle(el);
+      opacity *= Number(parent.opacity);
+      if (!bg && parent.backgroundColor !== 'rgba(0, 0, 0, 0)') bg = parent.backgroundColor;
+    }
+    return { text: node.textContent.slice(0, 60), color: style.color, bg, opacity };
+  }));
+  assert.ok(samples.length);
+  const hex = rgb => {
+    assert.match(rgb, /^rgb\(/, 'Expected solid color');
+    return '#' + rgb.match(/\d+/g).map(n => Number(n).toString(16).padStart(2, '0')).join('');
+  };
+  for (const { text, color, bg, opacity } of samples) {
+    assert.ok(opacity >= 0.99, 'Faded text: ' + text);
+    assert.ok(contrast(hex(color), hex(bg)) >= 7, 'Text contrast below 7:1 for ' + text);
+  }
+}
 
 const browser = await chromium.launch({
   ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' }),
@@ -19,6 +45,7 @@ try {
     const req = route.request();
     const name = new URL(req.url()).pathname.slice(1);
     if (name === 'demo.html') return route.fulfill({ contentType: 'text/html', body: demo });
+    if (name === 'index.html') return route.fulfill({ contentType: 'text/html', body: readFileSync('site/index.html') });
     if (offline || !videoFiles.includes(name)) return route.abort();
     const mp4 = readFileSync('site/' + name);
     const range = req.headers().range?.match(/^bytes=(\d+)-(\d*)$/);
@@ -85,8 +112,26 @@ try {
     await picker.selectOption(String(index));
     await page.waitForSelector(`svg[data-art="${art.kind}"]`);
   }
+  const tokens = story.scenes.findIndex(s => s.kicker === 'Tokens');
+  await picker.selectOption(String(tokens));
+  const water = page.locator('svg[data-water="monster"]');
+  await water.waitFor();
+  assert.equal(await water.locator('clipPath').count(), 2, 'Expected a full can and a partial can');
+  assert.ok((await water.boundingBox()).width > 50);
+  await checkText(water.locator('..').locator('span'));
+  await page.locator('#transcript > summary').click();
+  await checkText(page.locator('#transcript a'));
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('https://wrapped.test/index.html');
+  await page.waitForSelector('.scenes li:not(.on) p');
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await checkText(page.locator('.scenes .n, .scenes h3, .scenes p, .note, .prompt pre, footer span'));
+    await checkText(page.locator('#prompt-text, .prompt-box button, .tabs button, .term .bar span'));
+  }
   assert.deepEqual(errors, []);
-  console.log('Animation, rotation, chapter navigation, share and offline illustrations passed.');
+  console.log('Animation, rotation, chapter navigation, share, offline illustrations and text contrast passed.');
 } finally {
   await browser.close();
 }
