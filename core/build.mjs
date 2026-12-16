@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { config } from './lib.mjs';
+import { modelLeader } from './ai.mjs';
 import { character } from './classes.mjs';
 import { insights } from './insights.mjs';
 import { writePreview } from '../video/delivery.mjs';
@@ -59,6 +60,7 @@ const totalTokens = tokenParts.reduce((a, p) => a + p.tokens, 0);
 if (totalTokens) {
   m.tokens = {
     total: totalTokens,
+    leader: modelLeader([src.claude, src.codex]),
     parts: tokenParts.map((p) => ({ ...p, pct: pct(p.tokens, totalTokens) })),
     biggestSession: Math.max(src.claude.tokens?.biggestSession ?? 0, src.codex.tokens?.biggestThread ?? 0),
     claudeCacheReadPct: ok('claude') ? pct(src.claude.tokens.cacheRead, src.claude.tokens.total) : null,
@@ -84,7 +86,6 @@ if (ok('claude') || ok('codex') || ok('cursor')) {
     cursorCoverage: cu.coverage ?? null,
     peakHour: peak, hours: promptHours, nightPct: peak === null ? null : pct(night, timed),
     topPrompt: top,
-    favModel: [...(cl.models ?? []), ...(cx.models ?? [])].sort((a, b) => b.count - a.count)[0]?.key ?? null,
   };
 }
 

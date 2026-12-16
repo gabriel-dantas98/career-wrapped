@@ -26,7 +26,7 @@ const copy = {
   'linkedin.h1': 'A lista começa com suas novas conexões.',
   'turn.h1': 'São {linkedin.distinctCompanies} empresas nas {linkedin.newConnections} conexões.',
   'archetype.pre': 'Seu papel nessa história…',
-  'summary.sub': 'Quem você traria de volta para a próxima cena?',
+  'summary.sub': 'Esse elenco já pode pedir uma continuação.',
   'share.pre': 'Compartilhe com a sua dupla.',
 };
 const avatar = {
@@ -39,7 +39,7 @@ describe('editorial brief', () => {
   it('restricts the model input to approved aggregates and source coverage', () => {
     const fixture = JSON.parse(readFileSync(join(__dirname, '../examples/demo.json'), 'utf8'));
     fixture.profile = fixture.github.login = fixture.github.topRepos[0].name = 'private-identifier';
-    fixture.ai.topPrompt.text = fixture.ai.favModel = fixture.luma.list[0].name = 'private-content';
+    fixture.ai.topPrompt.text = fixture.tokens.leader.name = fixture.luma.list[0].name = 'private-content';
     fixture.sources.activity = 'ok';
     fixture.activity = [{ service: 'Linear', label: 'tarefas', coverage: 'partial', count: 19, raw: 'private-message' }];
     const input = brief(fixture, theme);
@@ -162,13 +162,19 @@ describe('model-authored story', () => {
     expect(() => compileStory(metrics, theme, { ...story, plan: { ...plan, angle: 'Outra história' } })).toThrow(/outro plano/);
   });
 
+  it('accepts a complete story without asking any questions', () => {
+    const statements = { ...copy, 'intro.h1': 'Seu elenco ficou maior que o cenário.' };
+    const result = compileStory(metrics, theme, { ...story, copy: statements });
+    expect(Object.values(result).join(' ')).not.toContain('?');
+  });
+
   it('rejects unsupported, repeated, ungrounded and overflowing copy after interpolation', () => {
     for (const patch of [
       { 'github.h1': 'Uma cena inexistente.' }, { 'share.pre': '' }, { 'intro.h1': 'Duas\nlinhas' },
       { 'turn.h1': 'Sem assinatura.' }, { 'turn.h1': 'Só {linkedin.newConnections}.' },
       { 'intro.sub': 'Número inventado 42.' }, { 'intro.sub': 'Número inventado ４２.' },
       { 'intro.sub': 'Dado inexistente {github.prs}.' }, { 'intro.sub': 'Veja {{linkedin.newConnections}}.' },
-      { 'intro.sub': 'a'.repeat(106) + '{linkedin.newConnections}' }, { 'summary.sub': 'Sem pergunta.' },
+      { 'intro.sub': 'a'.repeat(106) + '{linkedin.newConnections}' },
       { 'intro.sub': 'COMPARTILHE COM A SUA DUPLA!' },
     ]) expect(() => compileStory(metrics, theme, { ...story, copy: { ...copy, ...patch } })).toThrow();
   });
@@ -190,6 +196,9 @@ describe('model-authored story', () => {
       const { planId } = JSON.parse(run('story', '--plan=plano.json'));
       writeFileSync(join(dir, 'texto.json'), JSON.stringify({ planId, copy }));
       expect(() => run('story', '--apply=texto.json')).toThrow(/avatar/);
+      const extra = { ...copy, 'summary.sub': 'Mais uma pergunta?' };
+      writeFileSync(join(dir, 'texto.json'), JSON.stringify({ planId, copy: extra, avatar }));
+      expect(() => run('story', '--apply=texto.json')).toThrow(/uma pergunta/);
       writeFileSync(join(dir, 'texto.json'), JSON.stringify({ planId, copy, avatar }));
       expect(JSON.parse(run('story', '--apply=texto.json'))).toEqual(compileStory(metrics, theme, story));
       run('theme', '--preset=oceano');

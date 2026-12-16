@@ -18,10 +18,10 @@ theme.copy = {
   'band.h1': 'Nos bastidores, um trio de ferramentas.',
   'prompts.sub': 'Uma hora depois do pico dos PRs. ' + demo.ai.nightPct + '% dos prompts entre 22h e 4h.',
   'quote.sub': 'Até a continuação ganhou uma continuação.',
-  'tokens.h1': 'O roteiro inteiro daria ' + demo.tokens.readingText + '.',
-  'tokens.sub': 'Isso inclui o texto relido pelas ferramentas.',
+  'tokens.h1': 'O café do plantão ficou fora da conta.',
+  'tokens.sub': 'Ler tudo levaria ' + demo.tokens.readingText + '.',
   'luma.sub': 'Dessa vez, seu nome estava nos créditos.',
   'archetype.pre': 'O pico às ' + demo.ai.peakHour + 'h entregou sua classe.',
-  'summary.sub': 'Qual ideia de madrugada merecia uma continuação?',
+  'summary.sub': 'A cena pós-créditos começou às ' + demo.ai.peakHour + 'h. Você ainda estava digitando.',
 };
 export const recording = buildScript(demo, theme);

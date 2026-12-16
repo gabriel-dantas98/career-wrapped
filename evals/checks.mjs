@@ -17,7 +17,7 @@ export function skillChecks(skill, guide) {
 }
 
 // Compare templates too. A number, capitalization or punctuation change alone
-// shouldn't make repeated openings and questions count as original.
+// shouldn't make repeated openings and endings count as original.
 export const normalize = text => text.toLowerCase().replace(/[\p{P}\d\s]+/gu, ' ').trim();
 
 export function grounded(id, text) {
@@ -43,7 +43,7 @@ export function storyChecks(item, copy, scenes) {
     reveal: scenes.at(-2).blocks.some(b => b.t === 'h1' && b.text === item.expected)
       && scenes.at(-1).blocks.some(b => b.t === 'card' && b.name === item.expected),
     grounded: grounded(item.id, copy['turn.h1']),
-    tone: tone(scenes),
+    tone: tone(scenes) && (Object.values(copy).join('').match(/\?/g) ?? []).length <= 1,
   };
 }
 

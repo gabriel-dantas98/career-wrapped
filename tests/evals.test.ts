@@ -86,6 +86,7 @@ describe('editorial evals', () => {
     const copy = compileStory(metrics, theme, story);
     const { scenes } = buildScript(metrics, { ...theme, story });
     expect(storyChecks(item, copy, scenes).tone).toBe(true);
+    expect(storyChecks(item, { ...copy, 'summary.sub': 'Outra pergunta?' }, scenes).tone).toBe(false);
     scenes.at(-1).blocks.at(-1).text = 'Mostre à guilda.';
     expect(storyChecks(item, copy, scenes).tone).toBe(false);
   });

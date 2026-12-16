@@ -2,6 +2,7 @@
   "comic": {
     "label": "Geek e quadrinhos",
     "source": "https://www.britannica.com/art/comic-strip",
+    "water": "A água ganhou até balão de fala.",
     "intro.h1": "Seu ano em quadrinhos. Cada commit, um novo quadro.",
     "intro.sub": "A edição especial começa aqui.",
     "github.h1": "{daily} por dia útil. Até a edição de domingo ficou pequena.",
@@ -18,6 +19,7 @@
   "music": {
     "label": "Música",
     "source": "https://www.britannica.com/art/jazz",
+    "water": "Água na faixa. Café no camarim.",
     "intro.h1": "Seu ano foi um álbum gravado ao vivo.",
     "intro.sub": "Começa com um solo de teclado.",
     "github.h1": "{daily} por dia útil. O metrônomo foi o GitHub.",
@@ -35,6 +37,7 @@
   "cinema": {
     "label": "Cinema e séries",
     "source": "https://www.britannica.com/art/film",
+    "water": "O café ficou nos bastidores.",
     "intro.h1": "Seu ano daria uma série. A gente fez o trailer.",
     "intro.sub": "Uma produção independente, direto do seu computador.",
     "github.h1": "{daily} por dia útil. Um episódio atrás do outro.",
@@ -51,7 +54,8 @@
   "nerd": {
     "label": "Nerd, ciência e tecnologia",
     "source": "https://www.rfc-editor.org/rfc/rfc9110.html#name-404-not-found",
-    "intro.h1": "Seu ano compilou. Vamos abrir o log?",
+    "water": "O café ainda não tem telemetria.",
+    "intro.h1": "Seu ano compilou. Hora de abrir o log.",
     "intro.sub": "Status 200. Retrospectiva encontrada.",
     "github.h1": "{daily} por dia útil. A fila andou em paralelo.",
     "contrib.h1": "Em {month}, seu gráfico parecia um teste de carga.",
@@ -67,6 +71,7 @@
   "culture": {
     "label": "Cultura e história",
     "source": "https://www.britannica.com/topic/Library-of-Alexandria",
+    "water": "O curador chamou de aquarela.",
     "intro.h1": "Seu ano virou exposição. Você assina a curadoria.",
     "intro.sub": "A primeira sala é dedicada aos rascunhos.",
     "github.h1": "{daily} por dia útil. Material de sobra para os arquivos.",

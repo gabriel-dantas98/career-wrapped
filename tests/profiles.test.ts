@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { modelLeader, waterComparison } from '../core/ai.mjs';
 import { character } from '../core/classes.mjs';
 import { insights } from '../core/insights.mjs';
 import { buildScript } from '../video/prepare.mjs';
@@ -69,6 +70,78 @@ describe('isolated annual profiles', () => {
     const html = storyContent(dir('codex'));
     expect(html).toContain('42 <small>tokens');
     expect(html).not.toMatch(/42 mi|undefined|NaN/);
+  });
+
+  it('compares attributed tokens across tools and keeps prompt text opt-in', () => {
+    const { out, run, read, dir } = sandbox();
+    const claude = join(out, 'claude');
+    mkdirSync(join(claude, 'projects'), { recursive: true });
+    const timestamp = '2025-05-10T11:00:00Z';
+    const response = (requestId?: string) => ({
+      timestamp, type: 'assistant', requestId,
+      message: { model: 'small', usage: { input_tokens: 2, cache_read_input_tokens: 7, output_tokens: 1 } },
+    });
+    const rows = [response('id'), response('id'), response(), response()];
+    writeFileSync(join(claude, 'projects/log.jsonl'), rows.map(row => JSON.stringify(row)).join('\n'));
+    const display = 'confidencial aqui';
+    writeFileSync(join(claude, 'history.jsonl'), Array(3).fill(JSON.stringify({ timestamp, display })).join('\n'));
+    const db = new DatabaseSync(join(out, 'state_5.sqlite'));
+    db.exec('CREATE TABLE threads(created_at INTEGER,tokens_used INTEGER,model TEXT,cwd TEXT,source TEXT)');
+    const insert = db.prepare('INSERT INTO threads VALUES(?,?,?,NULL,NULL)');
+    insert.run(Date.parse(timestamp) / 1000, 12001, 'large');
+    insert.run(Date.parse(timestamp) / 1000, 15000, 'unknown');
+    db.close();
+    const args = ['--sources=claude,codex', '--claude-dir=' + claude, '--codex-dir=' + out];
+    run('collect', '--profile=both', ...args);
+    const { tokens, ai } = read('both');
+    expect(tokens.total).toBe(27031);
+    expect(tokens.leader).toEqual({ name: 'large', tokens: 12001, tied: 1, attributed: 12031 });
+    expect(ai.topPrompt).toBeNull();
+    expect(readFileSync(join(dir('both'), 'data/claude.json'), 'utf8')).not.toContain(display);
+    const html = storyContent(dir('both'));
+    expect(html).not.toContain(display);
+    expect(html).toContain('27.031');
+    expect(html).toContain('Mais tokens identificados · 12.001');
+    expect(html).toContain('≈ 0,00097 L de água');
+    expect(html).toContain('https://blog.samaltman.com/the-gentle-singularity');
+    run('collect', '--profile=quote', ...args, '--show-prompts');
+    expect(read('quote').ai.topPrompt).toEqual({ text: display, count: 3 });
+    expect(storyContent(dir('quote'))).toContain(display);
+  }, 15_000);
+
+  it('keeps Codex prompts without a database and totals without a model column', () => {
+    const { out, run, read, dir } = sandbox();
+    const ts = Date.parse('2025-05-10T11:00:00Z') / 1000;
+    writeFileSync(join(out, 'history.jsonl'), JSON.stringify({ ts, text: 'prompt' }));
+    const args = ['--sources=codex', '--codex-dir=' + out];
+    run('collect', '--profile=history', ...args);
+    expect(read('history').tokens).toBeUndefined();
+    expect(storyContent(dir('history'))).toContain('≈ 0,00032 L de água');
+    const db = new DatabaseSync(join(out, 'state_1.sqlite'));
+    db.exec('CREATE TABLE threads(created_at INTEGER,tokens_used INTEGER,cwd TEXT)');
+    db.prepare('INSERT INTO threads VALUES(?,42,NULL)').run(ts);
+    db.close();
+    run('collect', '--profile=legacy', ...args);
+    expect(read('legacy').tokens).toMatchObject({ total: 42, leader: null });
+  }, 15_000);
+
+  it('handles ties, unknown models, missing prompt histories and prompt-only coverage', () => {
+    expect(modelLeader([{ status: 'ok', modelTokens: [['auto', 4], ['<synthetic>', 8], ['unknown', 9]] }])).toBeNull();
+    const leader = modelLeader([
+      { status: 'ok', modelTokens: [['a', 9], ['b', 10]] },
+      { status: 'ok', modelTokens: [['a', 1]] },
+      { status: 'missing', modelTokens: [['c', 20]] },
+    ]);
+    expect(leader).toEqual({ name: null, tokens: 10, tied: 2, attributed: 20 });
+    const sources = { codex: 'ok' };
+    const onlyTokens = buildScript({ sources, year: 2025, tokens: { total: 20, leader, words: 15, readingText: 'Poucos segundos' } });
+    expect(JSON.stringify(onlyTokens)).toContain('Empate entre 2 modelos');
+    expect(JSON.stringify(onlyTokens)).not.toContain('L de água');
+    const onlyPrompts = buildScript({ sources, year: 2025, ai: { prompts: 2000 } });
+    expect(JSON.stringify(onlyPrompts)).toContain('≈ 0,64 L de água');
+    expect(JSON.stringify(onlyPrompts)).not.toContain('Mais usado por tokens');
+    expect(waterComparison(1)?.v).toBe('≈ 0,00032 L de água');
+    for (const invalid of [0, -1, 1.5, NaN]) expect(waterComparison(invalid)).toBeNull();
   });
 
   it('does not infer prompts or midnight activity from Cursor', () => {

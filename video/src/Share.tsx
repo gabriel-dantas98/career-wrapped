@@ -10,7 +10,7 @@ export function Share({ card, pause }: { card: Extract<Block, { t: 'card' }>; pa
   const [message, setMessage] = useState('');
   const [includeStats, setIncludeStats] = useState(false);
   const stats = includeStats ? card.cells.map(c => c.s + ' · ' + c.v + ' (' + c.l + ')').join('\n') + '\n\n' : '';
-  const text = 'Minha classe no ' + card.label + ' é ' + card.name + '.\n\n' + stats + 'Qual é a sua classe? ' + site;
+  const text = 'Minha classe no ' + card.label + ' é ' + card.name + '.\n\n' + stats + 'Faça sua retrospectiva em ' + site;
 
   async function copy() {
     try {

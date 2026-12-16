@@ -81,7 +81,7 @@ export function judge(cwd, dest, data) {
     'dados: fatos, cobertura, unidades e classe sustentados pelas fontes. Sem causas inventadas.',
     'gancho: abertura desperta curiosidade e é específica ao recorte e à referência escolhida.',
     'virada: as pistas levam a uma descoberta verificável que resolve a abertura, sem bordões repetidos.',
-    'engajamento: a pergunta final retoma a história, permite uma resposta pessoal e há convite natural a compartilhar. Evite jargão de RPG fora da classe.',
+    'engajamento: o desfecho retoma uma pista pessoal e convida a compartilhar. No máximo uma pergunta em todo o roteiro. Evite jargão de RPG fora da classe.',
     'avatar: identifique o objeto que a matriz emblem representa (# é um pixel preenchido). A imagem e o badge devem refletir uma pista específica da história. Reprove desenhos genéricos ou irreconhecíveis.',
     JSON.stringify(data),
   ].join('\n'), true);

@@ -316,7 +316,7 @@
         <p class="sub">Você escolhe as fontes. O agente cruza os registros autorizados e procura uma história que só os seus números contam.</p>
         <ol>
           <li><span class="n">01</span><span><b>Diagnóstico.</b> Combina com você quais fontes consultar e por qual canal.</span></li>
-          <li><span class="n">02</span><span><b>Perguntas.</b> Você escolhe cores, ritmo, referências e, se quiser, a moldura do badge.</span></li>
+          <li><span class="n">02</span><span><b>Estilo.</b> O agente escolhe cores e referências a partir do seu perfil. Você pode dar o tom se quiser.</span></li>
           <li><span class="n">03</span><span><b>Roteiro e arte.</b> O agente planeja a história, escreve as cenas e desenha seu emblema em pixel art.</span></li>
           <li><span class="n">04</span><span><b>Autoavaliação.</b> Confere as evidências, revisa as cenas nos dois formatos e ajusta a história.</span></li>
           <li><span class="n">05</span><span><b>Entrega.</b> Dois vídeos e um player em HTML com trilha, navegação e compartilhamento. A reprodução funciona offline.</span></li>
@@ -356,8 +356,8 @@
             <thead><tr><th>Fonte</th><th>Vira cena de</th><th>Como conectar</th><th>Status</th></tr></thead>
             <tbody>
               <tr><td>GitHub</td><td>Contribuições por mês, PRs, merges de sexta, repos novos</td><td><code>gh auth login</code></td><td><span class="dot">ativo</span></td></tr>
-              <tr><td>Claude Code</td><td>Tokens, prompts, horário de pico, prompt mais repetido</td><td>lê <code>~/.claude</code></td><td><span class="dot">ativo</span></td></tr>
-              <tr><td>Codex</td><td>Tokens, threads, prompts</td><td>lê <code>~/.codex</code>, só leitura</td><td><span class="dot">ativo</span></td></tr>
+              <tr><td>Claude Code</td><td>Tokens por modelo, prompts e horário de pico</td><td>lê <code>~/.claude</code></td><td><span class="dot">ativo</span></td></tr>
+              <tr><td>Codex</td><td>Tokens por modelo, threads e prompts</td><td>lê <code>~/.codex</code>, só leitura</td><td><span class="dot">ativo</span></td></tr>
               <tr><td>Cursor</td><td>Linhas escritas por IA</td><td>banco local do Cursor</td><td><span class="dot">ativo</span></td></tr>
               <tr><td>Luma</td><td>Eventos do ano e palestras</td><td><code>--luma-ics=&lt;arquivo.ics&gt;</code> ou <code>--talks=&lt;URL&gt;</code></td><td><span class="dot">ativo</span></td></tr>
               <tr><td>LinkedIn</td><td>Conexões novas, posts, recomendações</td><td>export oficial (.zip, chega em até 24 h)</td><td><span class="dot">ativo</span></td></tr>
@@ -406,7 +406,7 @@
           <div><dt>Sem servidor próprio</dt><dd>A CLI grava tudo em <code>.wrapped/</code>, que fica fora do git.</dd></div>
           <div><dt>O agente roda no provedor</dt><dd>O que ele lê e mostra no chat segue a política da Anthropic, OpenAI ou Cursor.</dd></div>
           <div><dt>Sem segredo no chat</dt><dd>Guarde senhas, tokens e o link privado do Luma fora do chat.</dd></div>
-          <div><dt>Confira antes de postar</dt><dd>Os vídeos e o HTML podem mostrar nomes de repositório e o prompt que você mais repetiu.</dd></div>
+          <div><dt>Confira antes de postar</dt><dd>Confira os nomes de repositórios e modelos. Mostrar o texto do prompt é opcional.</dd></div>
         </dl>
       </div>
     </div>
@@ -445,10 +445,10 @@
       ['Claude, Codex e Cursor', 'A divisão dos tokens registrados e as linhas de IA rastreadas pelo Cursor.'],
       ['Prompts', 'Um anel de 24 horas. A barra mais alta é o seu horário de pico.'],
       ['O prompt', 'A frase que você mais mandou para um agente, e quantas vezes.'],
-      ['Tokens', 'Tokens das fontes conectadas e uma estimativa do tempo de leitura.'],
+      ['Tokens', 'O total, o modelo com mais tokens e uma brincadeira com água. Os litros simulam uma consulta média ao ChatGPT por prompt.'],
       ['Torre de A4', 'Tudo impresso e empilhado, ao lado de foguetes da Artemis II.'],
       ['Eventos', 'Os crachás dourados destacam as participações no palco.'],
-      ['Sua classe de RPG', 'Qual foi a sua habilidade especial? Um dado de 20 faces revela sua classe e os números que explicam a escolha.'],
+      ['Sua classe de RPG', 'Um dado de 20 faces revela sua classe e os números que explicam a escolha.'],
       ['Resumo', 'Um cartão com a insígnia da sua classe e os destaques do ano. Escolha se quer incluir os números ao compartilhar.'],
     ];
     const pad = (n) => String(n).padStart(2, '0');
@@ -500,7 +500,6 @@
     // Terminal: a scripted agent session, typed when it scrolls into view.
     const SESSION = [
       ['u', '> testa o demo com dados fictícios'],
-      ['u', '  rosa, roxo e ciano, clima de cinema'],
       ['', 'node bin/wrapped.mjs demo'],
       ['', 'node bin/wrapped.mjs theme --preset=synthwave --refs=cinema'],
       ['', 'node bin/wrapped.mjs story'],

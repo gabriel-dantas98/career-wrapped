@@ -71,6 +71,7 @@
   },
   "tokens": {
     "total": 2000000000,
+    "leader": { "name": "Claude Sonnet 4", "tokens": 1200000000, "tied": 1, "attributed": 2000000000 },
     "parts": [
       {
         "name": "Claude",
@@ -127,7 +128,6 @@
       "text": "continue",
       "count": 12
     },
-    "favModel": "demo-model",
     "hours": [
       125,
       100,
