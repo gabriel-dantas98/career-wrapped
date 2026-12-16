@@ -10,7 +10,7 @@ export { validateAvatar };
 
 export const LIMITS = { h1: 92, sub: 110, pre: 60 };
 const fields = {
-  github: 'prs merged fridayMerges perBusinessDay contributions reviews issues reposCreated reposTiny linesAdded linesDeleted hugePrs medianPr sampledPrs prPeakHour',
+  github: 'prs merged fridayMerges perBusinessDay contributions reviews issues reposCreated reposTiny linesAdded linesDeleted hugePrs hugeLines medianPr sampledPrs prPeakHour',
   tokens: 'total biggestSession words',
   luma: 'events hosted activeMonths',
   linkedin: 'newConnections distinctCompanies posts recommendationsReceived',
@@ -82,6 +82,8 @@ export function brief(m, theme) {
   const hours = promptsMeasured && m.ai?.peakHour != null ? m.ai.hours : undefined;
   if (hours && (!Array.isArray(hours) || hours.length !== 24 || hours.some(n => !Number.isSafeInteger(n) || n < 0)))
     throw new Error('Distribuição horária inválida.');
+  if (hours) add('ai.peakHourCount', hours[m.ai.peakHour]);
+  const limits = slots(m);
   const cursor = ok('cursor') && m.ai?.cursorCoverage;
   const day = value => typeof value === 'string' ? value.match(/^\d{4}-\d{2}-\d{2}/)?.[0] : undefined;
   return {
@@ -95,7 +97,8 @@ export function brief(m, theme) {
       claudeFrom: ok('claude') ? day(m.tokens?.claudeCoverageFrom) : undefined,
       cursor: cursor ? { from: day(cursor.from), to: day(cursor.to) } : undefined,
     },
-    slots: slots(m),
+    slots: limits,
+    optionalSubtitles: Object.keys(limits).filter(k => k.endsWith('.sub') && k !== 'summary.sub'),
   };
 }
 
@@ -116,7 +119,7 @@ export function planId(m, theme, plan) {
 }
 
 export function compileStory(m, theme, story) {
-  const { facts, slots, avatarSuggestion } = brief(m, theme);
+  const { facts, slots, optionalSubtitles, avatarSuggestion } = brief(m, theme);
   if (planId(m, theme, story?.plan) !== story.planId) throw new Error('Roteiro pendente ou de outro plano. Use wrapped story --apply.');
   validateAvatar(story.avatar, avatarSuggestion.kind);
   const copy = story.copy;
@@ -125,6 +128,8 @@ export function compileStory(m, theme, story) {
   const result = {};
   for (const [key, limit] of Object.entries(slots)) {
     const line = copy[key];
+    // A deliberate cut is different from forgetting a slot. Keep the ending mandatory.
+    if (line === null && optionalSubtitles.includes(key)) continue;
     if (typeof line !== 'string' || !line.trim() || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(line)) throw new Error('Frase inválida ou ausente em ' + key);
     const literal = line.replace(/\{[^{}]+\}/g, '');
     if (/[{}\p{Nd}]/u.test(literal)) throw new Error('Use marcadores de facts para os números em ' + key);

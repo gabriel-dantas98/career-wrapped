@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>career wrapped: sua retrospectiva de dev</title>
-  <meta name="description" content="Crie sua retrospectiva de dev em vídeo vertical, horizontal e HTML navegável com seus dados, suas cores e sua trilha." />
+  <title>Career Wrapped · Sua retrospectiva de dev</title>
+  <meta name="description" content="Crie sua retrospectiva de dev com dados do GitHub, das ferramentas de IA e da sua agenda. Assista em vídeo ou navegue pelas cenas em HTML." />
   <meta property="og:title" content="Career Wrapped · Olha o que você construiu." />
-  <meta property="og:description" content="Transforme seu ano em dois vídeos e uma história que você pode explorar no seu ritmo." />
+  <meta property="og:description" content="Veja seus PRs, prompts e eventos do ano em vídeo e HTML. Você escolhe quais dados usar." />
   <meta property="og:image:alt" content="Career Wrapped · Olha o que você construiu." />
   <meta property="og:image" content="https://gabriel-dantas98.github.io/career-wrapped/assets/social.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -279,7 +279,7 @@
     <div>
       <span class="label">Retrospectiva dev · open source</span>
       <h1>Olha o que você <em>construiu.</em></h1>
-      <p class="lede">Reveja seu ano em dois vídeos, um vertical e outro horizontal, ou explore as cenas no seu ritmo. Cole este pedido no seu agente de código.</p>
+      <p class="lede">Junte seus PRs, prompts e eventos numa retrospectiva em vídeo e HTML. Cole este pedido no seu agente de código.</p>
       <div class="prompt-box">
         <p id="prompt-text">Quero gerar a minha retrospectiva usando o Career Wrapped https://github.com/gabriel-dantas98/career-wrapped</p>
         <button class="btn btn-primary" data-copy="prompt" aria-live="polite"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copiar prompt</button>
@@ -300,8 +300,8 @@
     <div class="wrap">
       <div class="reveal">
         <span class="label">01 · Os formatos</span>
-        <h2>Seu ano, no seu ritmo.</h2>
-        <p class="sub">Em 1 min e 52 s, o demo percorre 14 cenas até revelar sua classe de RPG. Os vídeos vertical e horizontal e o HTML têm as mesmas animações e trilha. No HTML, você também pode pular para qualquer cena.</p>
+        <h2>Assista à retrospectiva de exemplo.</h2>
+        <p class="sub">Em 1 min e 52 s, você descobre qual prompt mais se repetiu entre os 2 mil deste perfil fictício. No HTML, dá pra pular entre as 14 cenas. Os dois vídeos têm a mesma trilha e as mesmas animações.</p>
         <div class="examples">
           <a class="btn btn-primary" href="demo.html">Assistir ao demo interativo</a>
           <a class="link" href="demo-portrait.mp4">Vídeo vertical ↗</a>
@@ -310,7 +310,7 @@
       </div>
       <div class="soundtracks reveal">
         <h3 id="trilhas">Ouça as trilhas</h3>
-        <p class="sub">O demo usa samba-rock. Deixe o agente escolher uma das quatro trilhas ou peça uma pelo nome. Quer usar sua música favorita? Anexe o áudio ao pedido e escreva “use esta música”.</p>
+        <p class="sub">O demo usa samba-rock. O agente escolhe uma faixa pra você. Se preferir, peça uma das quatro pelo nome ou anexe sua música ao pedido.</p>
         <div class="tracks" role="group" aria-labelledby="trilhas">
           <button type="button" data-track="disco">Disco</button>
           <button type="button" data-track="samba-rock">Samba-rock</button>
@@ -321,7 +321,7 @@
       </div>
       <div class="classes reveal">
         <h3>Qual é a sua classe?</h3>
-        <p class="sub">Seu ano dá a pista. Quem subiu ao palco pode ganhar a lira do Bardo. O agente desenha o pequeno emblema na base com um detalhe da sua história. No final, dá para baixar a medalha em PNG.</p>
+        <p class="sub">Fez mais reviews do que abriu PRs? Você pode virar Paladino do Review. O agente desenha um emblema com um detalhe do seu ano. No fim, dá pra baixar a insígnia em PNG.</p>
         <div class="medals">
             <figure><img src="assets/moon.webp" width="384" height="384" loading="lazy" alt="Lua crescente"><figcaption>Mago da Madrugada</figcaption></figure>
             <figure><img src="assets/lyre.webp" width="384" height="384" loading="lazy" alt="Lira"><figcaption>Bardo da Squad</figcaption></figure>
@@ -345,14 +345,14 @@
     <div class="wrap agent">
       <div class="reveal">
         <span class="label">02 · O agente</span>
-        <h2>Você conversa. A CLI faz o pesado.</h2>
-        <p class="sub">Você escolhe as fontes. O agente cruza os registros autorizados e procura uma história que só os seus números contam.</p>
+        <h2>Como o agente escreve seu roteiro</h2>
+        <p class="sub">No demo, os PRs se concentram às 22h. Uma hora depois vem o pico de prompts. Pra encontrar relações assim, o agente compara os dados que você autorizar.</p>
         <ol>
-          <li><span class="n">01</span><span><b>Diagnóstico.</b> Combina com você quais fontes consultar e por qual canal.</span></li>
-          <li><span class="n">02</span><span><b>Estilo.</b> O agente escolhe cores, referências e trilha para o seu perfil. Você pode dar o tom se quiser.</span></li>
-          <li><span class="n">03</span><span><b>Roteiro e arte.</b> O agente planeja a história, escreve as cenas e desenha seu emblema em pixel art.</span></li>
-          <li><span class="n">04</span><span><b>Autoavaliação.</b> Confere as evidências, revisa as cenas nos dois formatos e ajusta a história.</span></li>
-          <li><span class="n">05</span><span><b>Entrega.</b> Dois vídeos e um player em HTML com trilha, navegação e compartilhamento. A reprodução funciona offline.</span></li>
+          <li><span class="n">01</span><span><b>Fontes.</b> Você decide o que o agente pode consultar e como.</span></li>
+          <li><span class="n">02</span><span><b>Estilo.</b> Você pode pedir cores, referências e música ou deixar a escolha com o agente.</span></li>
+          <li><span class="n">03</span><span><b>Roteiro.</b> O agente escolhe o que contar, escreve as cenas e desenha seu emblema.</span></li>
+          <li><span class="n">04</span><span><b>Revisão.</b> Ele confere os números, corta repetições e verifica se o texto cabe nas duas telas.</span></li>
+          <li><span class="n">05</span><span><b>Arquivos.</b> Você recebe os vídeos vertical e horizontal e um HTML que funciona offline.</span></li>
         </ol>
       </div>
       <div class="term reveal" role="img" aria-label="Exemplo de sessão com dados fictícios, criação do roteiro, avatar e revisão das duas orientações">
@@ -367,8 +367,8 @@
       <div class="start reveal" id="try">
         <div>
           <span class="label">03 · Começar</span>
-          <h2>Escolha onde rodar.</h2>
-          <p class="sub">O link só preenche o prompt; nada roda antes de você confirmar. Precisa de Node.js 22+ e Git, em macOS ou Linux.</p>
+          <h2>Escolha seu agente.</h2>
+          <p class="sub">O link preenche o pedido. Você decide quando enviar. Para gerar os arquivos, use Node.js 22 ou superior e Git no macOS ou Linux.</p>
           <div class="tabs" role="tablist" id="tabs" aria-label="Harness"></div>
         </div>
         <div class="panel" role="tabpanel" id="panel" aria-live="polite"></div>
@@ -382,11 +382,11 @@
         <div>
           <span class="label">04 · Por dentro</span>
           <h2>Conectores</h2>
-          <p class="sub">Cada fonte é um arquivo em <code>collectors/</code> que grava um JSON. Se uma fonte falta, a cena dela sai do vídeo e o resto segue. <code>node bin/wrapped.mjs doctor</code> mostra o que você já tem.</p>
+          <p class="sub">Dá pra começar com uma fonte só. O agente pula as cenas sem dados. Rode <code>node bin/wrapped.mjs doctor</code> pra conferir o que está disponível.</p>
         </div>
         <div class="scroll-x">
           <table>
-            <thead><tr><th>Fonte</th><th>Vira cena de</th><th>Como conectar</th><th>Status</th></tr></thead>
+            <thead><tr><th>Fonte</th><th>O que aparece</th><th>Como conectar</th><th>Status</th></tr></thead>
             <tbody>
               <tr><td>GitHub</td><td>Contribuições por mês, PRs, merges de sexta, repos novos</td><td><code>gh auth login</code></td><td><span class="dot">ativo</span></td></tr>
               <tr><td>Claude Code</td><td>Tokens por modelo, prompts e horário de pico</td><td>lê <code>~/.claude</code></td><td><span class="dot">ativo</span></td></tr>
@@ -439,7 +439,7 @@
           <div><dt>Sem servidor próprio</dt><dd>A CLI grava tudo em <code>.wrapped/</code>, que fica fora do git.</dd></div>
           <div><dt>O agente roda no provedor</dt><dd>O que ele lê e mostra no chat segue a política da Anthropic, OpenAI ou Cursor.</dd></div>
           <div><dt>Sem segredo no chat</dt><dd>Guarde senhas, tokens e o link privado do Luma fora do chat.</dd></div>
-          <div><dt>Confira antes de postar</dt><dd>Confira os nomes de repositórios e modelos. Mostrar o texto do prompt é opcional.</dd></div>
+          <div><dt>Confira antes de postar</dt><dd>Revise os nomes de repositórios e modelos. O texto dos prompts só aparece se você pedir.</dd></div>
         </dl>
       </div>
     </div>
@@ -447,7 +447,7 @@
 
   <section class="closing" style="padding-top:0">
     <div class="wrap reveal">
-      <h2>Seu ano merece mais que um print.</h2>
+      <h2>Crie sua retrospectiva.</h2>
       <div style="margin-top:32px; display:flex; gap:24px; align-items:center; flex-wrap:wrap">
         <a class="btn btn-primary" href="#comecar"><svg class="i"><use href="#i-play"/></svg>Começar no meu agente</a>
         <a class="link" href="https://github.com/gabriel-dantas98/career-wrapped/blob/main/README.en.md">Read in English <svg class="i"><use href="#i-arrow"/></svg></a>
@@ -469,20 +469,20 @@
 
     // Scenes of the demo video, in order. Frames come from the demo recordings, using fictional data.
     const SCENES = [
-      ['Abertura', 'As ferramentas do seu ano aparecem nas teclas da abertura.'],
-      ['GitHub', 'PRs abertos, quantos entraram e quantos foram mergeados numa sexta-feira.'],
-      ['Contribuições', 'Uma cidade isométrica com um prédio por mês. O mês de pico é o mais alto.'],
-      ['Revisões e projetos', 'Um minicomputador mostra a revisão junto dos seus projetos em destaque.'],
-      ['Fábrica de código', 'Um robô percorre os editores enquanto você vê quantas linhas entraram e saíram.'],
-      ['Repos novos', 'O que nasceu no ano, quantos ficaram quase vazios e as suas linguagens.'],
-      ['Claude, Codex e Cursor', 'A divisão dos tokens registrados e as linhas de IA rastreadas pelo Cursor.'],
-      ['Prompts', 'Um anel de 24 horas. A barra mais alta é o seu horário de pico.'],
-      ['O prompt', 'A frase que você mais mandou para um agente, e quantas vezes.'],
-      ['Tokens', 'O modelo com mais tokens e uma conta em latinhas, garrafas ou galões. Os litros simulam uma consulta média ao ChatGPT por prompt.'],
-      ['Torre de A4', 'Tudo impresso e empilhado, ao lado de foguetes da Artemis II.'],
-      ['Eventos', 'Os crachás dourados destacam as participações no palco.'],
-      ['Sua classe de RPG', 'Um dado de 20 faces revela sua classe e os números que explicam a escolha.'],
-      ['Resumo', 'Um cartão com a insígnia da sua classe e os destaques do ano. Escolha se quer incluir os números ao compartilhar.'],
+      ['Abertura', 'A resposta tem oito letras.'],
+      ['GitHub', 'Dos 400 PRs abertos, 320 tiveram merge. Em 30 casos, foi numa sexta-feira.'],
+      ['Contribuições', 'Cada prédio representa um mês. Maio foi o mais movimentado, com 220 contribuições.'],
+      ['Revisões e projetos', 'Os três primeiros repositórios somam 180 PRs.'],
+      ['Linhas de código', 'O total inclui PRs com até 50 mil adições. Um deles passou do limite por 30 mil linhas.'],
+      ['Novos repositórios', 'Três dos 12 repositórios ainda ocupam menos de 50 KB cada.'],
+      ['Claude, Codex e Cursor', 'O Claude registrou 60% dos tokens e o Codex, 40%. O Cursor conta linhas geradas por IA.'],
+      ['Prompts', 'O horário com mais prompts foi às 23h, uma hora depois do pico de PRs.'],
+      ['O pedido mais frequente', 'O mesmo prompt apareceu 12 vezes. Na sua retrospectiva, o texto só aparece se você autorizar.'],
+      ['Tokens', 'O Claude Sonnet 4 ficou em primeiro. A água é uma estimativa que usa a média do ChatGPT por consulta.'],
+      ['Pilha de papel', 'Se você imprimisse todo o texto, a pilha de folhas teria cerca de 300 metros.'],
+      ['Eventos', 'A agenda tinha dez eventos. Os dois crachás dourados indicam apresentações.'],
+      ['Sua classe de RPG', 'Quatro em cada dez prompts vieram entre 22h e 4h. É daí que vem o Mago da Madrugada.'],
+      ['Resumo', 'Você pode compartilhar só a classe ou incluir os números do cartão.'],
     ];
     const pad = (n) => String(n).padStart(2, '0');
     const src = (i) => `frames/${pad(i)}.jpg`;
@@ -576,11 +576,11 @@
     const SESSION = [
       ['u', '> testa o demo com dados fictícios'],
       ['', 'node bin/wrapped.mjs demo'],
-      ['', 'node bin/wrapped.mjs theme --preset=synthwave --refs=cinema --soundtrack=samba-rock'],
+      ['', 'node bin/wrapped.mjs theme --preset=synthwave --soundtrack=samba-rock'],
       ['', 'node bin/wrapped.mjs story'],
-      ['ok', '  Pico de PRs às 22h. De prompts, às 23h.'],
+      ['ok', '  PRs às 22h. Prompts às 23h.'],
       ['', 'node bin/wrapped.mjs story --plan=.wrapped/plano.json'],
-      ['ok', '  A cena pós-créditos do seu ano'],
+      ['ok', '  Qual prompt você mais repetiu?'],
       ['', 'node bin/wrapped.mjs story --apply=.wrapped/texto.json'],
       ['ok', '  Mago da Madrugada · lua crescente em 3D'],
       ['', 'node bin/wrapped.mjs review --format=both'],

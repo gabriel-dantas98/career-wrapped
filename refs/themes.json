@@ -2,82 +2,31 @@
   "comic": {
     "label": "Geek e quadrinhos",
     "source": "https://www.britannica.com/art/comic-strip",
-    "intro.h1": "Seu ano em quadrinhos. Cada commit, um novo quadro.",
-    "intro.sub": "A edição especial começa aqui.",
-    "github.h1": "{daily} por dia útil. Até a edição de domingo ficou pequena.",
-    "contrib.h1": "Em {month}, sua história ganhou página dupla.",
-    "factory.h1": "O código saiu em capítulos. O bug pediu uma edição só dele.",
-    "repos.sub": "{tiny} ainda quase vazios. Histórias de origem levam tempo.",
-    "band.h1": "Um crossover de ferramentas no seu teclado.",
-    "prompts.sub": "{night}% entre 22h e 4h. O turno dos vigilantes.",
-    "quote.sub": "Seu bordão já cabe num balão.",
-    "tokens.h1": "{reading} pra ler tudo. Haja balão de diálogo.",
-    "archetype.pre": "Na capa da edição deste ano…",
-    "summary.sub": "Continua na próxima edição."
+    "intro.h1": "A capa da sua HQ de {year}",
+    "quote.sub": "Este seria o seu bordão na HQ."
   },
   "music": {
     "label": "Música",
     "source": "https://www.britannica.com/art/jazz",
-    "intro.h1": "Seu ano foi um álbum gravado ao vivo.",
-    "intro.sub": "Começa com um solo de teclado.",
-    "github.h1": "{daily} por dia útil. O metrônomo foi o GitHub.",
-    "contrib.h1": "Em {month}, o volume chegou ao máximo.",
-    "factory.h1": "Uma linha de baixo aqui, um improviso de jazz ali.",
-    "repos.sub": "{tiny} ainda quase vazios. Demos esperando a mixagem.",
-    "band.h1": "Conheça a banda que tocou com você.",
-    "prompts.sub": "{night}% entre 22h e 4h. A sessão da madrugada.",
-    "quote.sub": "Esse refrão grudou.",
-    "tokens.h1": "{reading} pra ler tudo. A faixa bônus virou álbum duplo.",
-    "luma.sub": "Um ano de turnê, um crachá por vez.",
-    "archetype.pre": "E o prêmio de artista do ano vai para…",
-    "summary.sub": "Fim do show. Guarda o setlist."
+    "intro.h1": "A primeira faixa do seu disco de {year}",
+    "quote.sub": "Se fosse música, esse seria o refrão."
   },
   "cinema": {
     "label": "Cinema e séries",
     "source": "https://www.britannica.com/art/film",
-    "intro.h1": "Seu ano daria uma série. A gente fez o trailer.",
-    "intro.sub": "Uma produção independente, direto do seu computador.",
-    "github.h1": "{daily} por dia útil. Um episódio atrás do outro.",
-    "contrib.h1": "O episódio mais movimentado estreou em {month}.",
-    "factory.h1": "Se as cenas cortadas voltarem, sai a versão do diretor.",
-    "repos.sub": "{tiny} ainda quase vazios. Pilotos à espera de sinal verde.",
-    "band.h1": "Nos bastidores, um elenco de agentes.",
-    "prompts.sub": "{night}% entre 22h e 4h. Sessão da meia-noite.",
-    "quote.sub": "Essa fala já virou roteiro.",
-    "tokens.h1": "{reading} pra ler tudo. E ainda faltam os créditos.",
-    "archetype.pre": "No papel principal…",
-    "summary.sub": "A próxima temporada já está em produção."
+    "intro.h1": "A cena de abertura de {year}",
+    "quote.sub": "Essa foi a fala mais repetida do roteiro."
   },
   "nerd": {
     "label": "Nerd, ciência e tecnologia",
     "source": "https://www.rfc-editor.org/rfc/rfc9110.html#name-404-not-found",
-    "intro.h1": "Seu ano compilou. Hora de abrir o log.",
-    "intro.sub": "Status 200. Retrospectiva encontrada.",
-    "github.h1": "{daily} por dia útil. A fila andou em paralelo.",
-    "contrib.h1": "Em {month}, seu gráfico parecia um teste de carga.",
-    "factory.h1": "A entropia aumentou. Ainda bem que existe o Git.",
-    "repos.sub": "{tiny} ainda quase vazios. Erro 404, tempo livre não encontrado.",
-    "band.h1": "Seu próprio sistema distribuído.",
-    "prompts.sub": "{night}% entre 22h e 4h. O modo escuro fez hora extra.",
-    "quote.sub": "Isso já podia estar em cache.",
-    "tokens.h1": "{reading} pra ler tudo. Melhor paralelizar.",
-    "archetype.pre": "Resultado da análise de dados…",
-    "summary.sub": "Snapshot salvo. Até o próximo ciclo."
+    "intro.h1": "Seu histórico de {year} em números",
+    "quote.sub": "Já dá pra salvar como atalho."
   },
   "culture": {
     "label": "Cultura e história",
     "source": "https://www.britannica.com/topic/Library-of-Alexandria",
-    "intro.h1": "Seu ano virou exposição. Você assina a curadoria.",
-    "intro.sub": "A primeira sala é dedicada aos rascunhos.",
-    "github.h1": "{daily} por dia útil. Material de sobra para os arquivos.",
-    "contrib.h1": "Se alguém escavar seu GitHub, vai encontrar a era de {month}.",
-    "factory.h1": "Antes da imprensa, um copista teria pedido reforços.",
-    "repos.sub": "{tiny} ainda quase vazios. Em breve, sítios arqueológicos.",
-    "band.h1": "Seu ateliê ganhou novos aprendizes.",
-    "prompts.sub": "{night}% entre 22h e 4h. Crônicas da madrugada.",
-    "quote.sub": "Uma tradição passada de sessão em sessão.",
-    "tokens.h1": "{reading} pra ler tudo. Uma Alexandria particular.",
-    "archetype.pre": "Na galeria de retratos…",
-    "summary.sub": "Um ano de história em uma página."
+    "intro.h1": "Uma página do seu arquivo de {year}",
+    "quote.sub": "Essa frase aparece mais de uma vez no arquivo."
   }
 }

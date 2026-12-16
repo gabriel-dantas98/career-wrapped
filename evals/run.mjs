@@ -77,12 +77,23 @@ for (const item of suite) {
     const scenes = script.scenes;
     const hook = normalize(copy['intro.h1']), ending = normalize(copy['summary.sub']);
     const avatar = saved.story.avatar;
-    const data = { request: item.prompt, input, copy, avatar };
+    // The judge needs the on-screen labels and counts to spot redundant copy.
+    const screen = scenes.map(({ kicker, blocks }) => ({
+      kicker, blocks: blocks.filter(b => !['art', 'orb'].includes(b.t)),
+    }));
+    const data = { request: item.prompt, input, copy, avatar, screen };
     write(join(dest, 'result.json'), data);
+    const captions = { intro: 'Career Wrapped', repos: 'Repos novos', prompts: 'Prompts',
+      quote: 'Seu prompt mais repetido', tokens: 'Tokens', luma: 'Eventos' };
     Object.assign(row.checks, {
       profile: isDeepStrictEqual(JSON.parse(read(join(dir, 'wrapped.json'))), metrics) && saved.refs === item.refs,
       soundtrack: saved.soundtrack === theme.soundtrack && Object.hasOwn(soundtracks, script.soundtrack) && script.soundtrack === (item.soundtrack ?? input.soundtrack)
         && html.includes(soundtracks[script.soundtrack]),
+      cuts: input.optionalSubtitles.every(key => {
+        if (saved.story.copy[key] !== null) return true;
+        const scene = scenes.find(s => s.kicker === captions[key.split('.')[0]]);
+        return !(key in copy) && scene && !scene.blocks.some(block => block.t === 'sub');
+      }),
       timeline: isDeepStrictEqual(script, buildScript(metrics, { ...theme, story: saved.story })),
       ...storyChecks(item, copy, scenes),
       ...avatarChecks(avatar, scenes.at(-1).blocks[0], emblems),

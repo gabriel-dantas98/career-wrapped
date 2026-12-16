@@ -8,6 +8,8 @@ export function skillChecks(skill, guide) {
     stages: positions.every((p, i) => p >= 0 && (!i || p > positions[i - 1])),
     editorial: /storytelling e engajamento obrigatóri/i.test(skill)
       && skill.includes('references/storytelling.md')
+      && skill.includes('revisão de texto do guia') && guide.includes('Revisão de texto antes de aplicar')
+      && guide.includes('optionalSubtitles')
       && ['evidence', 'hook', 'payoff', 'engagement', 'turn.h1', 'summary.sub', 'share.pre'].every(key => guide.includes(key)),
     avatar: /avatar e um badge [^.]*obrigatório/i.test(skill)
       && ['avatar', 'badge', 'emblem', 'pixel art'].every(term => guide.toLowerCase().includes(term)),
@@ -29,8 +31,10 @@ export function grounded(id, text) {
 }
 
 export function tone(scenes) {
-  return !/\bguildas?\b/i.test(JSON.stringify(scenes))
-    && !/stranger things/i.test(JSON.stringify(scenes[0]));
+  // Evaluate authored copy, never a user's quoted prompt, repository or event name.
+  const text = scene => scene.blocks.filter(b => ['h1', 'pre', 'sub'].includes(b.t)).map(b => b.text).join(' ');
+  const filler = /\bguildas?\b|guarde esse (?:horário|número)|a primeira pista estava lá no começo|uma jornada incrível|seu ano merece mais|review civilizada|nos créditos do código|o gráfico virou prédio|seu ano teve uma cena pós-créditos/i;
+  return !scenes.some(s => filler.test(text(s))) && !/stranger things/i.test(text(scenes[0]));
 }
 
 export function storyChecks(item, copy, scenes) {

@@ -10,7 +10,7 @@
         "additionalProperties": false,
         "required": ["id", "pass", "notes"],
         "properties": {
-          "id": { "type": "string", "enum": ["dados", "gancho", "virada", "engajamento", "avatar"] },
+          "id": { "type": "string", "enum": ["dados", "gancho", "virada", "engajamento", "naturalidade", "avatar"] },
           "pass": { "type": "boolean" },
           "notes": { "type": "string" }
         }

@@ -44,7 +44,7 @@ describe('editorial brief', () => {
     fixture.activity = [{ service: 'Linear', label: 'tarefas', coverage: 'partial', count: 19, raw: 'private-message' }];
     const input = brief(fixture, theme);
     expect(JSON.stringify(input)).not.toMatch(/private-|T17:58/);
-    expect(input.facts).toMatchObject({ 'ai.topPromptCount': 12, 'github.maio': 220, 'activity.0': 19 });
+    expect(input.facts).toMatchObject({ 'ai.topPromptCount': 12, 'ai.peakHourCount': 275, 'github.hugeLines': 80000, 'github.maio': 220, 'activity.0': 19 });
     expect(input.water).toEqual({ unit: 'monster', full: 1, percent: 36 });
     expect(input.coverage.cursor.from).toBe('2026-11-04');
     expect(input.activity[0].coverage).toBe('partial');
@@ -162,6 +162,17 @@ describe('model-authored story', () => {
     for (const patch of [{ evidence: ['github.reviews'] }, { evidence: [] }, { hook: ' ' }, { raw: 'private' }])
       expect(() => planId(metrics, theme, { ...plan, ...patch })).toThrow();
     expect(() => compileStory(metrics, theme, { ...story, plan: { ...plan, angle: 'Outra história' } })).toThrow(/outro plano/);
+  });
+
+  it('cuts optional subtitles without falling back to filler or dropping the ending', () => {
+    const cut = { ...story, copy: { ...copy, 'intro.sub': null } };
+    expect(brief(metrics, theme).optionalSubtitles).toEqual(['intro.sub']);
+    expect(compileStory(metrics, theme, cut)).not.toHaveProperty(['intro.sub']);
+    const script = buildScript(metrics, { ...theme, story: cut });
+    expect(script.scenes[0].blocks.some(b => b.t === 'sub')).toBe(false);
+    for (const patch of [{ 'intro.sub': undefined }, { 'summary.sub': null }, { 'share.pre': null }]) {
+      expect(() => compileStory(metrics, theme, { ...story, copy: { ...copy, ...patch } })).toThrow(/ausente/);
+    }
   });
 
   it('accepts a complete story without asking any questions', () => {

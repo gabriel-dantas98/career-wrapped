@@ -60,9 +60,9 @@ export function tokenAnalogies(tokens) {
 }
 
 export function linesAnalogy(lines) {
-  const pages = lines / REF.linesPerPage;
-  const wp = pages / REF.warAndPeacePages;
-  return wp >= 1 ? `${nf(wp, wp < 10 ? 1 : 0)} Guerra e Paz` : `${nf(pages)} páginas de livro`;
+  const pages = Math.ceil(lines / REF.linesPerPage);
+  const size = nf(pages) + (pages === 1 ? ' página' : ' páginas');
+  return pages >= REF.warAndPeacePages ? `${size}. Guerra e Paz tem cerca de ${nf(REF.warAndPeacePages)}` : size;
 }
 
 export function perBusinessDay(count, year, now = new Date()) {

@@ -56,7 +56,7 @@ describe('Codex JSONL', () => {
 
 describe('editorial evals', () => {
   it('requires every rubric criterion exactly once, with passing status and evidence', () => {
-    const entries = ['dados', 'gancho', 'virada', 'engajamento', 'avatar'].map(id => ({ id, pass: true, notes: 'Cena verificada.' }));
+    const entries = ['dados', 'gancho', 'virada', 'engajamento', 'naturalidade', 'avatar'].map(id => ({ id, pass: true, notes: 'Cena verificada.' }));
     expect(grade(entries)).toBe(true);
     for (const replacement of [null, entries[0], { ...entries[1], pass: false }, { ...entries[1], notes: '  ' }])
       expect(grade([entries[0], replacement, ...entries.slice(2)])).toBe(false);
@@ -69,9 +69,25 @@ describe('editorial evals', () => {
     expect(skillChecks(prompt, guide)).toEqual({ stages: true, editorial: true, consent: true, avatar: true });
     expect(skillChecks(prompt, guide.replaceAll(/emblem/gi, '')).avatar).toBe(false);
     expect(skillChecks(prompt.replace('é obrigatório para cada perfil', 'é opcional'), guide).avatar).toBe(false);
+    expect(skillChecks(prompt, guide.replace('Revisão de texto antes de aplicar', '')).editorial).toBe(false);
     expect(skillChecks(prompt.replace('--plan=', ''), guide).stages).toBe(false);
     expect(skillChecks(prompt.replace('obrigatórios', 'opcionais'), guide).editorial).toBe(false);
     expect(skillChecks(prompt.replaceAll('references/consent.md', ''), guide).consent).toBe(false);
+  });
+
+  it('gives a standalone activity one reveal and keeps its source and coverage', () => {
+    const item = cases.find(c => c.id === 'parcial')!;
+    const metrics = { profile: item.id, year: 2026, ...item.metrics };
+    const theme = makeTheme({ refs: item.refs, preset: item.preset });
+    const plan = { ...item.plan, snapshot: brief(metrics, theme).snapshot };
+    const story = { plan, planId: planId(metrics, theme, plan), copy: item.copy, avatar: item.avatar };
+    const { scenes } = buildScript(metrics, { ...theme, story });
+    expect(scenes.slice(1, -2)).toHaveLength(1);
+    expect(scenes[1].kicker).toMatch(/Linear.*parcial/i);
+    expect(scenes[1].blocks).toContainEqual(expect.objectContaining({ t: 'h1', text: expect.stringContaining('17 tarefas') }));
+    const direct = buildScript(metrics, theme).scenes;
+    expect(direct[0].blocks.some(b => b.text?.includes('17'))).toBe(false);
+    expect(direct[1].blocks).toContainEqual(expect.objectContaining({ t: 'count', to: 17 }));
   });
 
   it('rejects swapped units, inflated partial data, repeated templates and the old RPG tone', () => {
@@ -87,6 +103,10 @@ describe('editorial evals', () => {
     const { scenes } = buildScript(metrics, { ...theme, story });
     expect(storyChecks(item, copy, scenes).tone).toBe(true);
     expect(storyChecks(item, { ...copy, 'summary.sub': 'Outra pergunta?' }, scenes).tone).toBe(false);
+    scenes[0].blocks.push({ t: 'quote', text: 'Guarde esse horário.' });
+    expect(storyChecks(item, copy, scenes).tone).toBe(true);
+    scenes.at(-1).blocks.at(-1).text = 'Guarde esse horário.';
+    expect(storyChecks(item, copy, scenes).tone).toBe(false);
     scenes.at(-1).blocks.at(-1).text = 'Mostre à guilda.';
     expect(storyChecks(item, copy, scenes).tone).toBe(false);
   });

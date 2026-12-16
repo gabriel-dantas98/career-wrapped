@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { tokenAnalogies, linesAnalogy, compact } from '../core/analogies.mjs';
 import { makeTheme, sceneColors, sceneContrast, contrast, parseColor, PRESETS } from '../core/theme.mjs';
 import { lines, COPY_KEYS, LIMITS, loadRefs } from '../core/copy.mjs';
+import { recording } from '../examples/recording.mjs';
 import { buildScript, BAR_FRAMES } from '../video/prepare.mjs';
 
 type Block = { t: string; at: number; height?: number };
@@ -21,7 +22,9 @@ describe('analogies', () => {
   });
 
   it('formats lines and compact numbers in pt-BR', () => {
-    expect(linesAnalogy(678_941)).toBe('11 Guerra e Paz');
+    expect(linesAnalogy(50)).toBe('1 página');
+    expect(linesAnalogy(51)).toBe('2 páginas');
+    expect(linesAnalogy(678_941)).toBe('13.579 páginas. Guerra e Paz tem cerca de 1.225');
     expect(compact(810_000_000)).toEqual({ v: '810', unit: 'milhões' });
   });
 });
@@ -62,6 +65,28 @@ describe('theme', () => {
 });
 
 describe('copy', () => {
+  it('ties the demo reveal to the actual quote without reusing it in personal stories', () => {
+    const demo = fixture();
+    const quote = recording.scenes.find(s => s.kicker === 'Seu prompt mais repetido');
+    expect(quote.blocks[0].text).toBe(demo.ai.topPrompt.text);
+    const clue = demo.ai.topPrompt.text.length + ' letras';
+    for (const scene of [recording.scenes[0], recording.scenes.at(-1)])
+      expect(scene.blocks.find(b => b.t === 'sub').text).toContain(clue);
+    const personal = buildScript({ ...demo, ai: { ...demo.ai, topPrompt: null } });
+    expect(personal.scenes.some(s => s.blocks.some(b => b.t === 'quote'))).toBe(false);
+    expect(JSON.stringify(personal)).not.toContain(clue);
+    expect(recording.scenes.filter(s => s.blocks.some(b => b.text?.includes('?')))).toHaveLength(1);
+  });
+
+  it('keeps one class explanation when the only evidence is a single metric', () => {
+    const data = { year: 2026, sources: { linkedin: 'ok' }, linkedin: { newConnections: 14, distinctCompanies: 6 } };
+    const { scenes } = buildScript(data);
+    const reveal = scenes.at(-2).blocks;
+    expect(reveal.some(b => b.t === 'sub')).toBe(false);
+    expect(reveal.find(b => b.t === 'chips').items[0]).toContain('14');
+    expect(scenes.flatMap(s => s.blocks).filter(b => b.text?.includes('6 empresas'))).toHaveLength(1);
+  });
+
   it('fits the length limits in every mode', () => {
     const m = fixture();
     for (const refs of ['geek', 'geek2026', 'classic', 'free', 'music', 'comic', 'cinema', 'nerd', 'culture']) {
@@ -75,17 +100,17 @@ describe('copy', () => {
     }
   });
 
-  it('uses the annual water joke only with the matching time and year', () => {
+  it('lets the actual container set up the joke without inventing quotes or sleep habits', () => {
     const m = fixture();
     const theme = makeTheme({ refs: 'cinema' });
-    expect(lines(m, theme)['tokens.h1']).toContain('Água sabor');
-    expect(lines({ ...m, year: 2025 }, theme)['tokens.h1']).not.toContain('Água sabor');
-    m.ai.peakHour = 14;
-    expect(lines(m, theme)['tokens.h1']).not.toContain('durmo cedo');
+    expect(lines(m, theme)['tokens.h1']).toContain('segunda lata');
+    for (const year of [2025, 2026]) {
+      expect(lines({ ...m, year }, theme)['tokens.h1']).not.toMatch(/Água sabor|durmo cedo/);
+    }
     m.ai.prompts = 6216;
-    expect(lines(m, theme)['tokens.sub']).not.toBe('Não deu.');
+    expect(lines(m, theme)['tokens.h1']).toContain('Dois litros');
     m.ai.prompts = 10000;
-    expect(lines(m, theme)['tokens.sub']).toBe('Não deu.');
+    expect(lines(m, theme)['tokens.h1']).toContain('não ia dar');
     m.ai.prompts = 157000;
     expect(lines(m, theme)['tokens.h1']).toContain('galão');
   });

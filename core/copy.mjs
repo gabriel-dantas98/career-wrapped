@@ -1,8 +1,5 @@
-// Fallback copy for direct CLI use without an editorial plan. Modes in theme.json:
-//   geek2026 — references from refs/<year>.json, each line computed from the person's numbers;
-//   classic  — timeless analogies (Harry Potter, Guerra e Paz, Torre Eiffel);
-//   free     — the agent writes its own lines into theme.json `copy`; anything missing falls back to geek2026.
-// Same metrics + same theme = same text.
+// Direct CLI previews can use annual references, a theme or manual copy.
+// A saved editorial plan always takes precedence over these defaults.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,10 +7,10 @@ import { waterScale } from './ai.mjs';
 import { compileStory, LIMITS } from './story.mjs';
 import { narrative } from './narratives.mjs';
 import themes from '../refs/themes.json' with { type: 'json' };
-import { nf, compact, linesAnalogy, MONTH_NAMES } from './analogies.mjs';
+import { nf, compact, linesAnalogy, MONTH_NAMES, REF } from './analogies.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const COPY_KEYS = ['intro.h1', 'intro.sub', 'github.h1', 'contrib.h1', 'factory.h1', 'repos.sub', 'band.h1', 'prompts.sub', 'tokens.h1', 'tokens.sub', 'a4.h1', 'luma.h1', 'luma.sub', 'quote.sub', 'archetype.pre', 'summary.sub'];
+export const COPY_KEYS = ['intro.h1', 'intro.sub', 'github.h1', 'contrib.h1', 'factory.h1', 'repos.sub', 'band.h1', 'prompts.sub', 'tokens.h1', 'tokens.sub', 'a4.h1', 'luma.h1', 'luma.sub', 'linkedin.h1', 'quote.sub', 'archetype.pre', 'summary.sub', 'share.pre'];
 export { LIMITS };
 
 export function loadRefs(year) {
@@ -23,134 +20,69 @@ export function loadRefs(year) {
   return Object.fromEntries(data.refs.map((r) => [r.id, r]));
 }
 
-const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
-
-function classic(m) {
-  const g = m.github, t = m.tokens, a = m.ai;
-  return {
-    'intro.h1': 'Seu ano teve mais episódios que série coreana.',
-    'intro.sub': 'Aumenta o som. Bora maratonar.',
-    'github.h1': g && `Dá ${nf(g.perBusinessDay, 1)} por dia útil. ${g.perBusinessDay >= 1 ? 'Mais pontual que o café.' : 'Com folga pro café.'}`,
-    'contrib.h1': g?.peakMonth != null && `${cap(MONTH_NAMES[g.peakMonth])}: o mês em que o gráfico virou prédio.`,
-    'factory.h1': g && `Impresso, dá ${linesAnalogy(g.linesAdded)}. Com menos personagens e mais TODO.`,
-    'repos.sub': g && `${g.reposTiny} ainda quase vazios: ideias hibernando.`,
-    'band.h1': 'Você não programou sozinho. Montou uma banda.',
-    'prompts.sub': a && `${a.nightPct}% dos prompts entre 22h e 4h.`,
-    'tokens.h1': t && `Isso dá ${t.harryPotterText}. Só que com mais stack trace.`,
-    'tokens.sub': t && `${cap(t.readingText)}, nem pra dormir, pra ler tudo.`,
-    'a4.h1': t && `Uma pilha de ${t.stackText}. ${cap(t.heightCompare)}.`,
-    'luma.h1': m.luma && (m.luma.hosted > 0 ? `Em ${m.luma.hosted} deles, você tava no palco.` : 'Seu calendário de eventos no ano.'),
-    'luma.sub': null,
-    'archetype.pre': 'Com base nos seus registros…',
-    'summary.sub': 'Montado no seu computador, com os seus números.',
-  };
-}
-
-function geek(m, R) {
-  const base = classic(m);
-  if (!R) return base;
-  const g = m.github, t = m.tokens, a = m.ai;
-  const byMonth = Object.values(R).filter((r) => r.month).reduce((acc, r) => ((acc[r.month] ??= r), acc), {});
-  const peakRef = g?.peakMonth != null ? byMonth[g.peakMonth + 1] : null;
-  const odyssey = R.odyssey?.anchors, gta = R.gta6?.anchors, sls = R.artemis2?.anchors?.slsHeightM, aranha = R.spiderman?.anchors?.grossBillionUsd;
-  const rockets = t && sls ? Math.floor(t.stackM / sls) : 0;
-  const peakLine = {
-    gta6: 'Seu gráfico de commits entrou no modo GTA VI.',
-    spiderman: 'Teve Homem-Aranha no cinema e você no terminal.',
-    odyssey: 'Mês de Odisseia no cinema. A sua foi no GitHub.',
-    doomsday: 'Nem o Dunesday segurou você.',
-    grogu: 'Seu gráfico entrou em órbita.',
-    toystory5: 'Toy Story 5 no cinema, você no infinito e além do backlog.',
-    mario: 'Mario na tela grande, você pulando de PR em PR.',
-    strangerthings: 'Começou o ano no ritmo do final de Stranger Things.',
-    frieren: 'Frieren voltou, e você também.',
-  };
-  return {
-    ...base,
-    'github.h1': g && gta ? `Dá ${nf(g.perBusinessDay, 1)} por dia útil. Ninguém aqui esperou ${gta.waitYears} anos por um lançamento.` : base['github.h1'],
-    'contrib.h1': g && peakRef && peakLine[peakRef.id] ? `${cap(MONTH_NAMES[g.peakMonth])} foi seu pico. ${peakLine[peakRef.id]}` : base['contrib.h1'],
-    'factory.h1': g && odyssey ? `Dá ${nf(g.linesAdded / odyssey.verses, g.linesAdded / odyssey.verses < 10 ? 1 : 0)} Odisseias de Homero em versos. O Nolan só filmou uma.` : base['factory.h1'],
-    'repos.sub': g && `${g.reposTiny} ainda quase vazios. Spin-offs em pré-produção.`,
-    'band.h1': R.doomsday ? 'Seu crossover do ano. Os Vingadores só se juntaram em dezembro.' : base['band.h1'],
-    'prompts.sub': a && (gta ? `${a.nightPct}% entre 22h e 4h. O terminal em modo noturno.` : base['prompts.sub']),
-    'tokens.h1': t && R.frieren ? `${cap(t.readingText)}. Pra Frieren, um piscar de olhos.` : base['tokens.h1'],
-    'tokens.sub': t && aranha ? `Se cada token fosse um dólar: ${nf(t.total / (aranha * 1e9), 1)} bilheterias do Homem-Aranha: Um Novo Dia.` : base['tokens.sub'],
-    'a4.h1': t && rockets >= 1 ? `Uma pilha de ${t.stackText}. ${rockets === 1 ? 'Mais alta que o foguete' : `${rockets} foguetes`} da Artemis II${rockets === 1 ? '' : ', um em cima do outro'}.` : base['a4.h1'],
-    'luma.sub': m.luma && R.doomsday && m.luma.hosted > 0 ? 'Mais turnê que elenco de Vingadores divulgando filme.' : null,
-  };
-}
-
-function themed(m, pack) {
-  const base = classic(m);
-  const values = {
-    daily: m.github && nf(m.github.perBusinessDay, 1),
-    tiny: m.github?.reposTiny,
-    month: m.github && MONTH_NAMES[m.github.peakMonth],
-    night: m.ai?.nightPct,
-    reading: m.tokens && cap(m.tokens.readingText),
-  };
-  for (const key of COPY_KEYS) {
-    if (!pack[key]) continue;
-    if (key === 'quote.sub' && !m.ai?.topPrompt) continue;
-    if (key === 'luma.sub' && !m.luma) continue;
-    if (base[key] == null && key !== 'quote.sub' && key !== 'luma.sub') continue;
-    base[key] = pack[key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+function codeComparison(g, refs) {
+  if (!g.linesAdded) return 'Na amostra, só houve remoções.';
+  if (g.hugePrs === 1 && g.hugeLines) return `Um PR com ${nf(g.hugeLines)} adições ficou fora da conta.`;
+  const verses = refs?.odyssey?.anchors.verses;
+  if (verses && g.linesAdded >= verses) {
+    const times = nf(g.linesAdded / verses, 1);
+    return `São ${times} linhas de código por verso da Odisseia de Homero.`;
   }
-  return base;
+  if (g.linesAdded <= REF.linesPerPage) return `Tudo cabe em uma página de ${REF.linesPerPage} linhas.`;
+  return `A ${REF.linesPerPage} linhas por página, o código ocuparia ${linesAnalogy(g.linesAdded)}.`;
 }
 
-// The illustration sets up the joke. Only use a topical reference in its own year.
-function waterLines({ unit, full, percent }, hour, refs) {
-  if (unit === 'galao') return ['“Quem acabar troca o galão.”', 'O último gole tá lá até hoje.'];
-  if (unit === 'cocaCola') {
-    if (full === 1 && !percent) return ['“Leva a Coca que eu levo o gelo.”', 'O gelo ficou em casa.'];
-    return ['“Uma de dois litros dá pra todo mundo.”', 'Não deu.'];
-  }
-  if (hour != null && (hour >= 22 || hour < 4)) {
-    const setup = refs?.saborEnergetico ? 'Água sabor “hoje eu durmo cedo”.' : '“Hoje eu durmo cedo.”';
-    return [setup, 'Seu pico de prompts foi às ' + String(hour).padStart(2, '0') + 'h.'];
-  }
-  return full
-    ? ['A latinha é de Monster.', 'O conteúdo é de bebedouro.']
-    : ['Nem encheu a latinha.', 'Dava pra ter usado um copo.'];
+function paperComparison(t, refs) {
+  const height = refs?.artemis2?.anchors.slsHeightM;
+  if (height && t.stackM >= height)
+    return `A pilha teria ${t.stackText}. O foguete da Artemis II mede ${height} m.`;
+  return `A pilha de papel teria ${t.stackText}.`;
 }
 
-/** A model-authored story must validate in full. Only manual mode uses fallback lines. */
+// The card already gives the hypothetical water volume and the container.
+// Only make a joke when the amount actually sets it up.
+function waterLine({ unit, full, percent }) {
+  if (unit === 'galao') return percent ? 'Precisou abrir mais um galão.' : 'Deu pra esvaziar o galão até a última gota.';
+  if (unit === 'cocaCola') return full === 1 && !percent ? 'Dois litros. O gelo vai no copo.' : 'Uma garrafa de dois litros não ia dar.';
+  if (!full) return 'Nem encheu a latinha.';
+  if (full === 1 && percent && percent <= 50) return 'A segunda lata dá pra dividir.';
+  return null;
+}
+
+/** The model writes the full story. These defaults are for direct CLI use. */
 export function lines(m, theme, story = narrative(m, theme?.variant)) {
   if (theme?.story) return compileStory(m, theme, theme.story);
-  const R = loadRefs(m.year);
   const mode = theme?.refs ?? 'geek';
-  const out = Object.hasOwn(themes, mode) ? themed(m, themes[mode]) : mode === 'classic' ? classic(m) : geek(m, R);
-  if (story) {
-    out['intro.sub'] = story.intro;
-    out['archetype.pre'] = story.pivot;
-    out['summary.sub'] = story.outro;
-    if (Object.values(m.sources).filter(v => v === 'ok').length === 1) {
-      const lead = story.intro + ' ' + story.detail + '.';
-      out['intro.sub'] = lead.length <= LIMITS.sub ? lead : story.detail + '.';
-    }
-  }
-  if (!Object.hasOwn(themes, mode)) {
-    out['intro.h1'] = story?.intro ?? 'O que ficou registrado no seu ano?';
-    out['intro.sub'] = story ? story.detail + '.' : m.activity?.[0]?.service;
-  }
-  if (m.github && m.github.linesAdded < 50) out['factory.h1'] = 'Até uma linha muda o resultado.';
-  if (m.ai?.nightPct == null) out['prompts.sub'] = null;
-  if (m.tokens && m.tokens.total < 1_000_000) {
-    out['tokens.h1'] = 'Uma estimativa de ' + nf(m.tokens.words) + ' palavras.';
-    out['tokens.sub'] = m.tokens.readingText;
-  }
-  if (m.tokens && m.tokens.total < 100_000_000 && (mode === 'geek' || mode === 'geek2026')) out['tokens.sub'] = null;
-  const water = waterScale(m.ai?.prompts);
-  if (water) {
-    const hour = m.ai.peakHour;
-    const [setup, payoff] = waterLines(water, hour, R);
-    if (m.tokens) {
-      out['tokens.h1'] = setup;
-      out['tokens.sub'] = payoff;
-    } else if (hour != null) out['prompts.sub'] = setup + ' ' + payoff;
-  }
-  out['quote.sub'] ??= m.ai?.topPrompt ? 'Esse já merecia um atalho no teclado.' : null;
+  const refs = ['geek', 'geek2026', 'free'].includes(mode) ? loadRefs(m.year) : null;
+  const pack = Object.hasOwn(themes, mode) ? themes[mode] : null;
+  const { github: g, tokens: t, ai: a, luma } = m;
+  const month = MONTH_NAMES[g?.peakMonth];
+  const water = waterScale(a?.prompts);
+  const joke = water && waterLine(water);
+  const activity = m.activity?.[0];
+  const words = t && Math.round(t.words ?? t.total * REF.wordsPerToken);
+  const out = {
+    'intro.h1': pack?.['intro.h1'].replace('{year}', m.year) ?? story?.title ?? activity?.service ?? 'Sua retrospectiva',
+    'intro.sub': story ? story.detail + '.' : null,
+    'github.h1': g && (g.prPeakHour != null ? `O horário mais comum pra abrir um PR foi às ${g.prPeakHour}h.`
+      : `Em média, ${nf(g.perBusinessDay, 1)} PRs por dia útil.`),
+    'contrib.h1': month && `Você fez ${nf(g.months[g.peakMonth])} ${g.months[g.peakMonth] === 1 ? 'contribuição' : 'contribuições'} em ${month}.`,
+    'factory.h1': g && codeComparison(g, refs),
+    'repos.sub': g?.reposTiny ? `${nf(g.reposTiny)} com menos de 50 KB.` : null,
+    'band.h1': a?.claudeDays ? `Você usou o Claude Code em ${nf(a.claudeDays)} ${a.claudeDays === 1 ? 'dia' : 'dias'}.` : 'Como você usou IA',
+    'prompts.sub': !t && joke ? joke : a?.nightPct != null ? `Você enviou ${a.nightPct}% dos prompts entre 22h e 4h.` : null,
+    'quote.sub': a?.topPrompt ? pack?.['quote.sub'] ?? 'Já dá pra criar um atalho.' : null,
+    'tokens.h1': t && (joke ?? `Isso equivale a cerca de ${nf(words)} ${words === 1 ? 'palavra' : 'palavras'}.`),
+    'tokens.sub': t?.readingText && t.total >= 1_000_000 ? `Pra ler tudo, seriam ${t.readingText}.` : null,
+    'a4.h1': t && paperComparison(t, refs),
+    'luma.h1': luma && (luma.hosted ? `Você subiu ao palco em ${nf(luma.hosted)} ${luma.hosted === 1 ? 'evento' : 'eventos'}.`
+      : 'O que estava na sua agenda'),
+    'linkedin.h1': m.linkedin?.distinctCompanies && story?.extra?.label !== 'LinkedIn'
+      ? (m.linkedin.distinctCompanies === 1 ? 'Os novos contatos vieram de uma única empresa.' : `Os novos contatos vieram de ${nf(m.linkedin.distinctCompanies)} empresas.`) : null,
+    'archetype.pre': story?.pivot ?? 'Sua classe neste ano',
+    'summary.sub': story?.outro ?? null,
+    'share.pre': 'Compartilhe com a sua equipe.',
+  };
   for (const [k, v] of Object.entries(theme?.copy ?? {})) {
     const kind = k.split('.')[1];
     if (COPY_KEYS.includes(k) && typeof v === 'string' && v.trim() && v.length <= (LIMITS[kind] ?? 110)) out[k] = v.trim();
