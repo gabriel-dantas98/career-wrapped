@@ -48,13 +48,11 @@ export function narrative(m, variant = '') {
   const detail = pick('detailStyle', [fact, 'No ano, ' + fact, 'Em números · ' + fact, 'No recorte, ' + fact]);
   const intro = pick('intro', openings);
   const outro = pick('outro', [
-    'Qual parte desse ano você quer repetir?',
-    'Que capítulo você quer escrever agora?',
-    'Se fosse guardar uma cena, qual seria?',
-    'O que merece continuar no próximo ano?',
-    'O que esse resumo deixou de fora?',
+    'Nos créditos deste ano, ' + fact + '.',
+    'A cena que abriu o ano ganhou um lugar nos créditos.',
+    'A primeira pista estava lá no começo. ' + fact + '.',
   ]);
-  const pivot = pick('pivot', ['Seu papel na squad…', 'O que os números dizem sobre você?', 'Sua classe deste ano…', 'Pelos seus registros…']);
+  const pivot = pick('pivot', ['Seu papel na squad…', 'Uma pista para a sua classe…', 'Sua classe deste ano…', 'Pelos seus registros…']);
   const extras = [];
   const detailFrom = (label, text) => extras.push({ label, text });
   if (m.github?.reviews > 0 && m.github.prs > 0)

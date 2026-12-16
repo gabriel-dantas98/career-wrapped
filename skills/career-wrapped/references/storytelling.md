@@ -9,7 +9,7 @@ Depois do tema, rode `wrapped story` com os mesmos parâmetros de perfil, ano e 
 - Nas séries por mês, GitHub mede contribuições, LinkedIn mede novas conexões, Claude e Codex medem prompts, Luma mede eventos da agenda e `luma.hosted` mede participações no palco. O vetor `hours` começa à meia-noite. Um zero pode ser um intervalo sem cobertura. Agenda não prova presença.
 - Examine até três leituras realmente distintas. Procure um contraste, uma coincidência de picos e uma exceção à tendência. Use `insights` como pistas verificadas. Com uma única fonte, procure uma mudança interna, uma proporção ou um detalhe raro. Para sextas, compare merges de sexta aos merges da mesma amostra, nunca aos PRs abertos.
 - Confira período, unidades, amostras e denominadores. Ao cruzar fontes, explicite o mês, valores e unidades. Coincidência não demonstra causa, intenção ou produtividade. Se houver pouco material, uma observação precisa vale mais que uma correlação forçada. Indique recortes parciais.
-- Escolha a leitura mais específica. Se a abertura e o final servirem para outra pessoa trocando só o nome, reescreva. Em lote, varie a estrutura, o humor e a pergunta sem levar dados de um perfil ao seguinte.
+- Escolha a leitura mais específica. Se a abertura e o final servirem para outra pessoa trocando só o nome, reescreva. Em lote, varie a estrutura, o humor e o desfecho sem levar dados de um perfil ao seguinte.
 
 ## 2. Planeje a história
 
@@ -30,11 +30,12 @@ Rode `wrapped story --plan=<caminho-do-plano.json>`. Guarde o `planId` retornado
 
 Escreva `texto.json` com `{"planId":"…","copy":{…},"avatar":{…}}`. Os três campos são obrigatórios. Preencha **todas e somente** as chaves de `slots` em pt-BR. Cada valor de `slots` é o máximo de caracteres após a substituição. Use uma linha por frase. Insira números exclusivamente com marcadores como `{github.reviews}` ou `{luma.hosted.maio}`. A CLI formata os números. Confira o sentido de cada frase contra a evidência. Quando faltar uma métrica, escolha outra pista. Não contorne os marcadores escrevendo quantidades por extenso.
 
-- `intro.h1` e `intro.sub` abrem uma pergunta ou um contraste com uma pista pessoal. Evite “seu ano foi incrível”, bordões fixos e promessas grandiosas.
+- `intro.h1` e `intro.sub` abrem com uma pista pessoal. Prefira uma afirmação surpreendente. No roteiro inteiro, use no máximo uma pergunta. Pode passar sem nenhuma. Evite “seu ano foi incrível”, bordões fixos e promessas grandiosas.
 - Conduza as cenas intermediárias como pistas em sequência. Cada uma acrescenta algo ao fio da história. Evite narrar o contador que já está na tela. Use o universo escolhido como linguagem, sem transformar cada cena em uma referência diferente. Consulte `refs/themes.json` ou `refs/<ano>.json` para fatos externos. Sem fonte, use uma metáfora original.
+- Na cena de tokens, escreva uma piada curta ligada a outra pista do perfil. Dê espaço aos cartões. A CLI já mostra o total registrado e, quando disponível, o modelo com mais tokens identificados. Com prompts, a CLI também compara a quantidade com consultas médias ao ChatGPT em 2025. Se só houver prompts, faça a brincadeira em `prompts.sub`. Não atribua litros ao modelo, não estime água por token e evite culpa ou sermão. Veja [as limitações](sources.md).
 - `turn.h1` responde ao começo com pelo menos um marcador de `evidence`. Dê preferência à descoberta mais surpreendente que os registros sustentam.
 - `archetype.pre` liga essa descoberta à classe já calculada, sem antecipar o nome nem mudar a evidência. O nome da classe já traz a brincadeira de RPG. Dispense a voz de narrador de fantasia, os superlativos e as proclamações.
-- `summary.sub` retoma a imagem inicial e termina com uma pergunta específica, fácil de responder. Prefira uma lembrança concreta a uma pergunta genérica sobre o ano.
+- `summary.sub` retoma a imagem inicial com um detalhe concreto ou uma piada que ganha sentido depois da revelação.
 - `share.pre` convida a compartilhar com alguém que reconheceria a história. Use “squad” se combinar com o contexto. Se o relato veio só da agenda, a pessoa pode escolher quem convidaria para o próximo evento. Evite presumir vínculos, inventar companheiros ou citar nomes. Não pressione, não exponha dados e não publique.
 
 ## 4. Crie o avatar e o badge personalizados
@@ -58,4 +59,4 @@ Confira a silhueta em fonte monoespaçada. Use os dois símbolos e preserve espa
 
 ## 5. Valide a entrega
 
-Rode `wrapped story --apply=<caminho-do-texto.json>`. Leia o texto resolvido em sequência. Confira se há uma razão para esperar pela próxima cena, se a virada cumpre a promessa e se a pergunta final renderia uma resposta pessoal. Revise com o mesmo `--apply` até passar. Após trocar referências ou variante, recomece no plano. Vídeos e HTML usam o mesmo texto, avatar e badge salvos.
+Rode `wrapped story --apply=<caminho-do-texto.json>`. Leia o texto resolvido em sequência. Confira se há uma razão para esperar pela próxima cena, se a virada cumpre a promessa e se o final retoma a pista pessoal. Revise com o mesmo `--apply` até passar. Após trocar referências ou variante, recomece no plano. Vídeos e HTML usam o mesmo texto, avatar e badge salvos.

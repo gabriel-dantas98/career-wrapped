@@ -124,7 +124,15 @@ export function lines(m, theme, story = narrative(m, theme?.variant)) {
     out['tokens.sub'] = m.tokens.readingText;
   }
   if (m.tokens && m.tokens.total < 100_000_000 && (mode === 'geek' || mode === 'geek2026')) out['tokens.sub'] = null;
-  out['quote.sub'] ??= m.ai?.topPrompt ? 'Se funcionou na primeira, por que mudar?' : null;
+  if (m.ai?.prompts) {
+    const jokes = ['O café do plantão ficou fora da conta.', 'A garrafinha da mesa pediu anonimato.', 'A caneca do café pediu revisão da conta.'];
+    const joke = themes[mode]?.water ?? jokes[m.ai.prompts % jokes.length];
+    if (m.tokens) {
+      out['tokens.h1'] = joke;
+      if (m.tokens.readingText) out['tokens.sub'] = 'Ler tudo levaria ' + m.tokens.readingText + '.';
+    } else if (m.ai.peakHour != null) out['prompts.sub'] = joke;
+  }
+  out['quote.sub'] ??= m.ai?.topPrompt ? 'Esse já merecia um atalho no teclado.' : null;
   for (const [k, v] of Object.entries(theme?.copy ?? {})) {
     const kind = k.split('.')[1];
     if (COPY_KEYS.includes(k) && typeof v === 'string' && v.trim() && v.length <= (LIMITS[kind] ?? 110)) out[k] = v.trim();

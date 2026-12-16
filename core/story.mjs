@@ -29,7 +29,13 @@ function slots(m) {
   if (m.luma) keys.push('luma.h1', 'luma.sub');
   if (m.linkedin) keys.push('linkedin.h1');
   keys.push('turn.h1', 'archetype.pre', 'summary.sub', 'share.pre');
-  return Object.fromEntries(keys.map(k => [k, LIMITS[k.split('.')[1]]]));
+  const limits = Object.fromEntries(keys.map(k => [k, LIMITS[k.split('.')[1]]]));
+  if (t?.leader && a?.prompts) {
+    // Two fact cards share the right column with these lines in landscape.
+    limits['tokens.h1'] = 44;
+    limits['tokens.sub'] = 58;
+  }
+  return limits;
 }
 
 export function brief(m, theme) {
@@ -59,6 +65,7 @@ export function brief(m, theme) {
     const source = part.name.toLowerCase();
     if (['claude', 'codex'].includes(source) && ok(source)) add('tokens.' + source, part.tokens);
   }
+  add('tokens.leadingModel', m.tokens?.leader?.tokens);
   add('ai.topPromptCount', m.ai?.topPrompt?.count);
   const activity = m.activity?.map(({ service, channel, label, count, coverage }, i) => {
     add('activity.' + i, count);
@@ -120,7 +127,6 @@ export function compileStory(m, theme, story) {
     if (/[{}\p{Nd}]/u.test(literal)) throw new Error('Use marcadores de facts para os números em ' + key);
     if (key === 'turn.h1' && !story.plan.evidence.some(name => line.includes('{' + name + '}')))
       throw new Error('Inclua uma métrica do plano em turn.h1.');
-    if (key === 'summary.sub' && !line.trim().endsWith('?')) throw new Error('Termine com uma pergunta em summary.sub.');
     const text = line.trim().replace(/\{([^{}]+)\}/g, (_, name) => {
       if (!Object.hasOwn(facts, name)) throw new Error('Métrica indisponível em ' + key + ': ' + name);
       return nf(facts[name], 2);

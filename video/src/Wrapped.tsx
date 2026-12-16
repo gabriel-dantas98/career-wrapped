@@ -252,7 +252,7 @@ function Facts({ b, scene }: { b: Extract<Block, { t: 'facts' }>; scene: Scene }
       {b.items.map((it, i) => (
         <Enter key={i} at={b.at} delay={i * 5}>
           <div style={{ background: dark ? 'rgba(255,255,255,0.08)' : '#FFFFFF', border: `2px solid ${dark ? 'rgba(255,255,255,0.16)' : 'transparent'}`, borderRadius: 32, padding: '30px 34px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <span style={{ fontFamily: HEAD, fontWeight: 700, fontSize: 64, color: scene.accent, lineHeight: 1 }}>{it.v}</span>
+            <span style={{ fontFamily: HEAD, fontWeight: 700, fontSize: it.v.length > 22 ? 46 : 64, overflowWrap: 'anywhere', color: scene.accent, lineHeight: 1 }}>{it.v}</span>
             <span style={{ fontFamily: BODY, fontSize: 34, lineHeight: 1.3, opacity: 0.85 }}>{it.l}</span>
           </div>
         </Enter>

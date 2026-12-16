@@ -4,6 +4,7 @@
 // animates what it gets. Same input, same output.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { waterComparison } from '../core/ai.mjs';
 import { config } from '../core/lib.mjs';
 import { nf, compact, MONTHS } from '../core/analogies.mjs';
 import { loadTheme, sceneColors, makeTheme } from '../core/theme.mjs';
@@ -83,6 +84,8 @@ export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
   }
 
   const a = m.ai, t = m.tokens;
+  const water = waterComparison(a?.prompts);
+  const waterBlock = water ? [{ t: 'facts', items: [water], at: 6 }] : [];
   if (a) {
     const parts = t?.parts ?? [];
     const band = ['claude', 'codex', 'cursor'].filter((k) => sourcesOk.includes(k));
@@ -98,12 +101,13 @@ export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
     ] });
 
     if (a.prompts) scene({ tone: 'dark', kicker: 'Prompts', bars: 3, blocks: [
-      { t: 'count', to: a.prompts, unit: 'prompts', at: 0 },
+      { t: 'count', to: a.prompts, unit: a.prompts === 1 ? 'prompt' : 'prompts', at: 0 },
       ...(a.hours?.some(Boolean) && a.peakHour != null ? [
         { t: 'art', kind: 'ring', height: 620, data: { hours: a.hours, peak: a.peakHour }, at: 2 },
         { t: 'h1', text: `Pico às ${hh(a.peakHour)}.`, at: 5 },
         ...sub('prompts.sub', 8),
       ] : []),
+      ...(!t ? waterBlock : []),
     ] });
 
     if (a.topPrompt) {
@@ -117,10 +121,18 @@ export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
 
   if (t) {
     const c = compactCount(t.total);
+    const leader = t.leader;
+    const ranking = leader?.attributed < t.total ? 'Mais tokens identificados' : 'Mais usado por tokens';
+    const model = leader && {
+      v: leader.name ?? ('Empate entre ' + nf(leader.tied) + ' modelos'),
+      l: (leader.name ? ranking : 'Tokens por modelo') + ' · ' + nf(leader.tokens),
+    };
     scene({ tone: 'vivid', kicker: 'Tokens', bars: 3, blocks: [
-      { t: 'pre', text: 'Total registrado', at: 0 },
-      { t: 'count', to: c.to, decimals: c.decimals, unit: c.unit === 'mil' ? 'mil tokens' : c.unit ? c.unit + ' de tokens' : 'tokens', at: 1 },
-      { t: 'h1', text: L['tokens.h1'], at: 5 },
+      { t: 'pre', text: c.unit ? 'Total registrado · ' + nf(t.total) : 'Total registrado', at: 0 },
+      { t: 'count', to: c.to, decimals: c.decimals, unit: c.unit === 'mil' ? 'mil tokens' : c.unit ? c.unit + ' de tokens' : t.total === 1 ? 'token' : 'tokens', at: 1 },
+      ...(model ? [{ t: 'facts', items: [model], at: 3 }] : []),
+      ...waterBlock,
+      { t: 'h1', text: L['tokens.h1'], at: 7 },
       ...sub('tokens.sub', 9),
     ] });
 

@@ -32,7 +32,7 @@ Abra cada PNG em `review/` e `review-horizontal/` dessa execução. Confira tamb
 ## Storytelling e engajamento
 16. A abertura traz uma pista do perfil e a virada responde a ela com evidência verificável.
 17. Cada cena acrescenta uma pista. A história respeita lacunas, amostras e limites das fontes.
-18. A pergunta final retoma a abertura, convida a uma resposta pessoal e combina com o CTA.
+18. O desfecho retoma a abertura e combina com o CTA. Há no máximo uma pergunta no roteiro inteiro. A comparação com água, quando presente, é hipotética.
 19. O nome da classe basta para a piada de RPG. O resto soa como uma conversa entre colegas. O convite para compartilhar faz sentido para aquela pessoa, mesmo se ela trabalhar sozinha.
 
 ## Avatar e badge

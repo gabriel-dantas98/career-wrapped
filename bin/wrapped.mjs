@@ -19,6 +19,7 @@ const HELP = `wrapped <comando> [--year=AAAA] [--out=.wrapped] [--profile=nome]
   demo       usa números fictícios (examples/demo.json) no lugar do collect: testa sem conectar nada
   collect    roda os coletores e monta .wrapped/wrapped.json + prévia HTML
              --sources=github,claude,codex,cursor,luma,linkedin (escolha as fontes da pessoa)
+             --show-prompts permite mostrar o texto do prompt repetido na retrospectiva
              activity requer --profile e --activity-file com métricas já autorizadas
              --github-user=login --claude-dir=... --codex-dir=... --cursor-db=...
              --luma-ics=<arquivo>  --talks=<URL>  --linkedin-export=<zip>
@@ -102,6 +103,9 @@ async function story() {
     const { planId, copy, avatar } = readStoryFile(args.apply) ?? {};
     theme.story = { plan: theme.story.plan, planId, copy, avatar };
     output = compileStory(m, theme, theme.story);
+    // Previously approved stories can still be replayed with their original wording.
+    if (/\?.*\?/.test(Object.values(output).join(' ')))
+      throw new Error('Use no máximo uma pergunta em todo o roteiro.');
   } else if (args.clear === true) {
     delete theme.story;
     output = { cleared: true };

@@ -25,8 +25,8 @@ const HEIGHTS = [
 export const nf = (n, d = 0) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(n);
 
 export function compact(n) {
-  if (n >= 1e9) return { v: nf(n / 1e9, n >= 1e10 ? 0 : 2), unit: 'bilhões' };
-  if (n >= 1e6) return { v: nf(n / 1e6, n >= 1e7 ? 0 : 1), unit: 'milhões' };
+  if (n >= 1e9) return { v: nf(n / 1e9, n >= 1e10 ? 0 : 2), unit: n === 1e9 ? 'bilhão' : 'bilhões' };
+  if (n >= 1e6) return { v: nf(n / 1e6, n >= 1e7 ? 0 : 1), unit: n === 1e6 ? 'milhão' : 'milhões' };
   if (n >= 1e4) return { v: nf(n / 1e3, 0), unit: 'mil' };
   return { v: nf(n), unit: '' };
 }

@@ -24,7 +24,7 @@ const out = mkdtempSync(join(base, live ? 'live-' : 'offline-'));
 const write = (path, data) => writeFileSync(path, JSON.stringify(data, null, 2) + '\n');
 const read = path => readFileSync(path, 'utf8');
 const report = [];
-const hooks = new Set(), questions = new Set(), emblems = new Set();
+const hooks = new Set(), endings = new Set(), emblems = new Set();
 console.log(out);
 const skillDir = join(root, 'skills/career-wrapped');
 const contract = skillChecks(read(join(skillDir, 'SKILL.md')), read(join(skillDir, 'references/storytelling.md')));
@@ -72,7 +72,7 @@ for (const item of suite) {
     const html = read(join(dir, 'preview.html'));
     const script = JSON.parse(html.split('id="story">')[1].split('</script>')[0]);
     const scenes = script.scenes;
-    const hook = normalize(copy['intro.h1']), question = normalize(copy['summary.sub']);
+    const hook = normalize(copy['intro.h1']), ending = normalize(copy['summary.sub']);
     const avatar = saved.story.avatar;
     const data = { request: item.prompt, input, copy, avatar };
     write(join(dest, 'result.json'), data);
@@ -85,10 +85,10 @@ for (const item of suite) {
       palette: theme.colors.includes(avatar.color.toUpperCase()),
       ...(!live && { clientDesign: isDeepStrictEqual(avatar, item.avatar) }),
       fallbackTone: tone(buildScript(metrics, theme).scenes),
-      distinct: !hooks.has(hook) && !questions.has(question),
+      distinct: !hooks.has(hook) && !endings.has(ending),
     });
     hooks.add(hook);
-    questions.add(question);
+    endings.add(ending);
     if (live && Object.values(row.checks).every(Boolean)) row.checks.rubric = judge(work, dest, data);
   } catch (e) {
     row.error = e.message;

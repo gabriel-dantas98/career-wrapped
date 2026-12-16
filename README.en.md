@@ -24,7 +24,8 @@
 - **Offline HTML** with the same scenes, animation, transitions and soundtrack as the videos. Press play to watch continuously. Use the arrows, swipe or pick a scene to jump ahead.
 - **An RPG class** with a skill and a supporting metric. For example, someone who reviewed more PRs than they opened may unlock Paladino do Review. The first matching rule in [classes.mjs](core/classes.mjs) wins.
 - **Sharing at the end** with a text preview. The message includes the class, year and public project link. Adding the card metrics is optional. Use your device’s share sheet or copy the text.
-- **An agent-written story.** Your client's model reads approved aggregates, chooses a discovery and writes a hook, a payoff and a closing question.
+- **An agent-written story.** Your client's model reads approved aggregates, chooses a discovery and writes a hook, a payoff and a closing line. You approve sources. The agent handles styling unless you specify preferences.
+- **AI usage.** See recorded tokens and the leading model by attributed tokens. Each logged prompt is compared to one average ChatGPT query using a [2025 estimate](https://blog.samaltman.com/the-gentle-singularity). Liters are illustrative. The [source notes](skills/career-wrapped/references/sources.md) cover caching, model switches and missing data.
 - **Class badge.** Your class sets the 3D symbol on your card, such as a crescent moon for the Mage or a lyre for the Bard. You can pick the frame, color and motif. The agent in your client draws a 7×7 pixel emblem tied to your story. The artwork appears on both videos and the HTML card. Choose **Baixar badge em PNG** in the HTML share dialog to save the illustration without a name or metrics.
 - **12 CLI perspectives.** Without an agent the CLI picks lines and artwork deterministically from the profile. Text can repeat. Use `theme --variant=encore` to vary it. The `insights` command compares unique peaks across at least three shared active months. Coincidence alone does not imply cause.
 - **References** include comics (`comic`), music (`music`), film and TV (`cinema`), science and computing (`nerd`), history and culture (`culture`), annual references (`geek`), classic analogies (`classic`) or your own lines (`free`).
@@ -124,8 +125,8 @@ The [collectors](collectors/) supply the recap with data for the selected period
 | Source | Becomes | Reads from | How to connect | Status |
 |---|---|---|---|---|
 | **GitHub** | contributions per month, PRs, Friday merges, new repos, lines | GitHub API via `gh` | `gh auth login` | ✅ |
-| **Claude Code** | tokens, prompts, peak hour, most repeated prompt | `~/.claude` (local) | nothing | ✅ |
-| **Codex** | tokens, threads, prompts | `~/.codex` (local, read-only) | nothing | ✅ |
+| **Claude Code** | tokens by model, prompts and peak hour | `~/.claude` (local) | nothing | ✅ |
+| **Codex** | tokens by model, threads and prompts | `~/.codex` (local, read-only) | nothing | ✅ |
 | **Cursor** | AI-written lines | Cursor's local database | nothing | ✅ |
 | **Luma** | events of the year, talks | Luma iCal | Use `--luma-ics=<file>` for a local calendar. `LUMA_ICS_URL` works only without `--profile`. | ✅ |
 | **Talks** | which events you spoke at | your public talks page | `--talks=<URL>` | ✅ |
@@ -176,7 +177,7 @@ flowchart LR
 - The CLI has no backend. It reads your machine and the APIs you connect (GitHub, Luma iCal, your talks page) and writes to `.wrapped/`, which is git-ignored.
 - The agent runs on your harness provider (Anthropic, OpenAI, Cursor). Whatever it reads or shows in chat, review frames included, goes through that provider under its policy.
 - The agent never asks for passwords, tokens or your Luma link in chat.
-- Videos and HTML may show repo names and your most repeated prompt. Check it before you post.
+- Check repository and model names before posting. New collections only show the most repeated prompt text if you opt in with `collect --show-prompts`.
 
 ## Development
 

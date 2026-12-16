@@ -24,7 +24,8 @@
 - **HTML offline** com as mesmas cenas, animações, transições e trilha dos vídeos. Aperte play para assistir de uma vez. Use setas, toque ou o seletor para pular para outra cena.
 - **Uma classe de RPG** com habilidade e evidência. Por exemplo, quem fez mais reviews do que abriu PRs pode virar Paladino do Review. As regras em [classes.mjs](core/classes.mjs) usam a primeira condição atendida pelo perfil.
 - **Compartilhamento no final** com prévia do texto. A mensagem inclui a classe, o ano e o link público do projeto. Os números do cartão são opcionais. Você escolhe o destino pelo sistema ou copia a mensagem.
-- **Roteiro escrito pelo agente.** O modelo do seu cliente lê os agregados autorizados, escolhe uma descoberta e transforma as pistas em uma história com abertura, virada e pergunta final.
+- **Roteiro escrito pelo agente.** O modelo do seu cliente lê os agregados autorizados, escolhe uma descoberta e transforma as pistas em uma história com abertura, virada e desfecho. Você autoriza as fontes. O agente cuida do estilo, a menos que você indique preferências.
+- **IA em números.** Veja o total registrado e o modelo com mais tokens identificados. Para dar escala, comparamos cada prompt a uma consulta média ao ChatGPT pela [estimativa de 2025](https://blog.samaltman.com/the-gentle-singularity). Os litros são ilustrativos. Veja [como tratamos cache, trocas de modelo e dados ausentes](skills/career-wrapped/references/sources.md).
 - **Insígnia da classe.** A classe determina o objeto 3D do cartão, como a lua crescente do Mago ou a lira do Bardo. Você pode escolher a moldura, a cor e o motivo. O agente de cada cliente desenha um emblema de 7×7 pixels ligado à história. A arte aparece no cartão dos dois vídeos e do HTML. No painel de compartilhamento do HTML, use **Baixar badge em PNG** para salvar a ilustração sem nome ou métricas.
 - **12 perspectivas na CLI.** Sem agente, o gerador local seleciona frases e uma identidade visual a partir do perfil. Pode haver repetição. Use `theme --variant=bis` para variar. O comando `insights` compara picos únicos com pelo menos três meses ativos em comum. Coincidência não prova causa.
 - **Referências** de quadrinhos (`comic`), música (`music`), cinema e séries (`cinema`), ciência e tecnologia (`nerd`), história e cultura (`culture`), destaques do ano (`geek`), analogias clássicas (`classic`) ou texto próprio (`free`).
@@ -124,8 +125,8 @@ Os coletores ficam em [`collectors/`](collectors/). A retrospectiva usa apenas a
 | Fonte | O que vira cena | De onde lê | Como conectar | Status |
 |---|---|---|---|---|
 | **GitHub** | contribuições por mês, PRs, merges de sexta, repos novos, linhas | API do GitHub via `gh` | `gh auth login` | ✅ |
-| **Claude Code** | tokens, prompts, horário de pico, prompt mais repetido | `~/.claude` (local) | nada, é só ter usado | ✅ |
-| **Codex** | tokens, threads, prompts | `~/.codex` (local, só leitura) | nada | ✅ |
+| **Claude Code** | tokens por modelo, prompts e horário de pico | `~/.claude` (local) | nada, é só ter usado | ✅ |
+| **Codex** | tokens por modelo, threads e prompts | `~/.codex` (local, só leitura) | nada | ✅ |
 | **Cursor** | linhas escritas por IA | banco local do Cursor | nada | ✅ |
 | **Luma** | eventos do ano, palestras | iCal do Luma | `--luma-ics=<arquivo>` para um calendário local. `LUMA_ICS_URL` só funciona sem `--profile`. | ✅ |
 | **Palestras** | quais eventos foram no palco | página pública sua | `--talks=<URL>` | ✅ |
@@ -186,7 +187,7 @@ flowchart LR
 - A CLI não tem servidor próprio. Ela lê os dados da sua máquina e das APIs que você conectou (GitHub, iCal do Luma, sua página de palestras) e grava tudo em `.wrapped/`, que está no `.gitignore`.
 - O agente roda no provedor do seu harness (Anthropic, OpenAI, Cursor). O que ele lê e mostra no chat, inclusive os quadros da revisão, passa por lá, sob a política de cada provedor.
 - O agente nunca pede senha, token nem o link do Luma no chat.
-- Os vídeos e o HTML podem mostrar nomes de repositório e o seu prompt mais repetido. Confira antes de postar.
+- Confira nomes de repositórios e modelos antes de postar. Em novas coletas, o texto do prompt mais repetido só aparece se você usar `collect --show-prompts`.
 
 ## Desenvolvimento
 

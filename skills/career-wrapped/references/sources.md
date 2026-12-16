@@ -17,6 +17,12 @@
 - `threads.tokens_used` no `state_*.sqlite` mais recente, aberto só para leitura. Inclui tokens de cache.
 - Os horários dos prompts vêm de `~/.codex/history.jsonl`. A abertura de threads não entra nesse gráfico.
 
+## Como ler os números de IA
+
+- O ranking soma os tokens pelo identificador do modelo nas duas fontes. Claude Code registra o modelo por resposta e Codex por conversa criada no período. Trocas dentro da conversa podem ficar invisíveis. O total inclui cache e registros sem modelo. Empates aparecem sem escolher um vencedor. Coletas antigas sem volumes por modelo precisam de nova coleta autorizada para esse ranking.
+- Cada prompt no histórico equivale, só para comparação, a uma consulta média ao ChatGPT. A [estimativa de junho de 2025](https://blog.samaltman.com/the-gentle-singularity) é de 0,000085 galão americano por consulta, cerca de 0,00032 L. A publicação não detalha a metodologia. A relação entre um prompt e as chamadas do agente varia. Não há medição do gasto real de água do perfil. Sem prompts registrados, omita a comparação.
+- Por padrão, só ficam os agregados. `collect --show-prompts` também guarda a frase repetida elegível de cada fonte e permite a exibição do destaque no HTML e nos vídeos.
+
 ## Cursor (`collectors/cursor.mjs`)
 - `ai_code_hashes`: uma linha por trecho de código escrito por IA (composer, tab, cli).
 - `scored_commits`: linhas adicionadas em commits e quantas vieram de IA. O Cursor só guarda isso a partir de quando o rastreio foi ligado (`coverage`).
