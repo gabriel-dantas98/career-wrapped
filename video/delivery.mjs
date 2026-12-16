@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, renameSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { favoriteAudio } from '../core/favorite.mjs';
 import { stories } from '../core/stories.mjs';
 
 const files = { portrait: 'wrapped.mp4', landscape: 'wrapped-horizontal.mp4' };
@@ -10,8 +11,9 @@ const manifest = dir => join(dir, 'video', 'renders.json');
 
 // Include the composition and synth as well as the personal timeline. Changes to
 // player controls alone don't require rendering several thousand frames again.
-export function renderKey(script, profile) {
+export function renderKey(script, profile, custom) {
   const hash = createHash('sha256').update(JSON.stringify({ profile, script }));
+  if (custom) hash.update(custom);
   for (const name of ['src/Root.tsx', 'src/Wrapped.tsx', 'src/WaterArt.tsx', 'src/three.tsx', 'src/finishes.ts', 'src/Avatar.tsx', 'src/medal.ts', 'src/medal-render.ts', 'src/ClassIcon.ts', 'src/ReviewDesk.tsx', 'src/blossom.ts', 'music.mjs', 'soundtrack.mjs', 'grooves.mjs']) {
     hash.update(readFileSync(new URL(name, import.meta.url)));
   }
@@ -45,7 +47,13 @@ export function renderPair(dir, key, render) {
   }
 }
 
-export function writePlayer(dir, script, sources, standalone) {
+// The live composition also plays when a video cannot be decoded offline.
+function withMusic(script, custom) {
+  return custom ? { ...script, music: 'data:audio/mpeg;base64,' + custom.toString('base64') } : script;
+}
+
+export function writePlayer(dir, script, sources, standalone, custom) {
+  script = withMusic(script, custom);
   const linked = stories({ ...script, clips: files }, sources);
   writeFileSync(join(dir, 'index.html'), linked);
   console.log('Player: ' + join(dir, 'index.html') + ' (mantenha os dois MP4 nesta pasta)');
@@ -58,8 +66,8 @@ export function writePlayer(dir, script, sources, standalone) {
   }
 }
 
-export function writePreview(dir, script, sources) {
+export function writePreview(dir, script, sources, custom = favoriteAudio(dir, script)) {
   const path = join(dir, 'preview.html');
-  writeFileSync(path, stories(script, sources));
+  writeFileSync(path, stories(withMusic(script, custom), sources));
   console.log('Prévia animada: ' + path);
 }

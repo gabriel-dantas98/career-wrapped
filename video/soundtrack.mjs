@@ -44,9 +44,7 @@ function synthpop({ bar, totalBars, drops, noise, both }, step) {
   for (let b = 0; b < totalBars; b++) {
     const t0 = b * bar;
     const chord = CHORDS[b % 4];
-    const intro = b < 2;
-    const outro = b >= totalBars - 2;
-    const full = !intro && !outro;
+    const full = b < totalBars - 1;
 
     // Pad: detuned saw-ish stack, slow attack, ducked by the kick later.
     for (let k = 0; k < Math.floor(bar * SR); k++) {
@@ -68,8 +66,8 @@ function synthpop({ bar, totalBars, drops, noise, both }, step) {
       const iS = Math.floor(ts * SR);
       const onBeat = s % 4 === 0;
 
-      // Kick: four on the floor (half-time in the intro).
-      if ((full || outro) ? onBeat : s % 8 === 0) {
+      // Kick: four on the floor from the first bar.
+      if (onBeat) {
         for (let k = 0; k < 0.35 * SR; k++) {
           const t = k / SR;
           const ph = 2 * Math.PI * (45 * t + (110 / 28) * (1 - Math.exp(-t * 28)));
@@ -86,7 +84,7 @@ function synthpop({ bar, totalBars, drops, noise, both }, step) {
         }
       }
       // Hats: offbeat 8ths, plus 16ths ghost notes when full.
-      if ((!intro && s % 4 === 2) || (full && s % 2 === 1)) {
+      if (s % 4 === 2 || (full && s % 2 === 1)) {
         let prev = 0;
         const open = s % 4 === 2;
         for (let k = 0; k < (open ? 0.09 : 0.03) * SR; k++) {
@@ -95,7 +93,7 @@ function synthpop({ bar, totalBars, drops, noise, both }, step) {
         }
       }
       // Bass: 8ths on the root, octave bounce.
-      if (!intro && s % 2 === 0) {
+      if (s % 2 === 0) {
         const f = midi(BASS[b % 4] + (s % 4 === 2 ? 12 : 0));
         for (let k = 0; k < step * 1.8 * SR; k++) {
           const t = k / SR, ph = 2 * Math.PI * f * t;
@@ -136,7 +134,7 @@ function encode(L, R, beat) {
   const n = L.length;
   // Sidechain-style pumping on everything but the kick is approximated by a gentle
   // beat-synced gain dip, then soft clip and fades.
-  const fadeIn = 0.3 * SR, fadeOut = 2.5 * SR;
+  const fadeIn = 0.02 * SR, fadeOut = 0.8 * SR;
   const bytes = new Uint8Array(44 + n * 4);
   const pcm = new DataView(bytes.buffer, 44);
   for (let i = 0; i < n; i++) {

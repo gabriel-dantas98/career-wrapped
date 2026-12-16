@@ -21,11 +21,11 @@
 ## What you get
 
 - **Video** in portrait (1080×1920) and landscape (1920×1080), with a synchronized soundtrack. The 14-scene demo lasts 112 seconds, or 84 with `--pace=fast`.
-- **Four original soundtracks.** Listen to [lo-fi](assets/trilhas/lofi.mp3), [bossa](assets/trilhas/bossa.mp3), [arcade](assets/trilhas/arcade.mp3) and [synth-pop](assets/trilhas/synthpop.mp3). Each track is synthesized locally and follows the scene cuts. Add “with a bossa soundtrack” to your prompt to pick one.
+- **Four upbeat soundtracks.** Listen to [disco](assets/trilhas/disco.mp3), [samba-rock](assets/trilhas/samba-rock.mp3), [arcade](assets/trilhas/arcade.mp3) and [synth-pop](assets/trilhas/synthpop.mp3). Each track is synthesized locally and follows the scene cuts. Add “with a samba-rock soundtrack” to your prompt to pick one. You can also attach your own song.
 - **Offline HTML** with the same scenes, animation, transitions and soundtrack as the videos. Press play to watch continuously. Use the arrows, swipe or pick a scene to jump ahead.
-- **An RPG class** with a skill and a supporting metric. For example, someone who reviewed more PRs than they opened may unlock Paladino do Review. The first matching rule in [classes.mjs](core/classes.mjs) wins.
+- **RPG class.** If you reviewed more PRs than you opened, you might get Paladino do Review. The screen shows the metric behind your class. The first matching [class rule](core/classes.mjs) wins.
 - **Sharing at the end** with a text preview. The message includes the class, year and public project link. Adding the card metrics is optional. Use your device’s share sheet or copy the text.
-- **An agent-written story.** Your client's model reads approved aggregates, chooses a discovery and writes a hook, a payoff and a closing line. You approve sources. The agent handles styling unless you specify preferences.
+- **Script.** Your agent compares the data you approved. In the demo, for example, prompt activity peaks one hour after PR activity. The agent edits the script and cuts captions that repeat what is already on screen.
 - **AI usage.** See recorded tokens and the leading model by attributed tokens. Each logged prompt is compared to one average ChatGPT query using a [2025 estimate](https://blog.samaltman.com/the-gentle-singularity). Animated Monster cans, Coca-Cola bottles and water jugs illustrate the estimated volume. The [source notes](skills/career-wrapped/references/sources.md) cover caching, model switches and missing data.
 - **Class badge.** Your class sets the 3D symbol on your card, such as a crescent moon for the Mage or a lyre for the Bard. You can pick the frame, color and motif. The agent in your client draws a 7×7 pixel emblem tied to your story. The artwork appears on both videos and the HTML card. Choose **Baixar badge em PNG** in the HTML share dialog to save the illustration without a name or metrics.
 - **12 CLI perspectives.** Without an agent the CLI picks lines and artwork deterministically from the profile. Text can repeat. Use `theme --variant=encore` to vary it. The `insights` command compares unique peaks across at least three shared active months. Coincidence alone does not imply cause.
@@ -64,11 +64,27 @@ Automatic selection uses the profile, year, variant and activity counts. The sam
 
 ```bash
 node bin/wrapped.mjs theme --list
-node bin/wrapped.mjs theme --out=.wrapped/demo --soundtrack=bossa
+node bin/wrapped.mjs theme --out=.wrapped/demo --soundtrack=samba-rock
 node bin/wrapped.mjs html --out=.wrapped/demo --preview
 ```
 
-Choose `lofi`, `bossa`, `arcade`, `synthpop` or `auto`. The theme saves your choice. Run `export` again with the same profile, year and directory to update both videos and the final HTML. The approved script and badge stay intact. The `--refs=music` option controls references in the text and works with any soundtrack.
+Choose `disco`, `samba-rock`, `arcade`, `synthpop` or `auto`. The theme saves your choice. Run `export` again with the same profile, year and directory to update both videos and the final HTML. The approved script and badge stay intact. The `--refs=music` option controls references in the text and works with any soundtrack.
+
+When you export again, saved lo-fi themes use disco and bossa themes use samba-rock. Existing exports keep their original audio until you replace them.
+
+### Can I use my favorite song?
+
+Attach an audio file and ask the agent to use it in your recap. If the agent can access the file locally, give it the path. With FFmpeg installed, you can also use the CLI.
+
+```bash
+node bin/wrapped.mjs theme --out=.wrapped/demo --music-file="My song.mp3"
+node bin/wrapped.mjs html --out=.wrapped/demo --preview
+node bin/wrapped.mjs export --out=.wrapped/demo --standalone
+```
+
+Use a local MP3, WAV, FLAC, OGG or M4A file. FFmpeg saves up to ten minutes of audio privately in the profile, without the original filename or metadata. Playback starts at the beginning, loops short songs and fades out when the recap ends. Scene timing stays the same.
+
+Both videos, the preview and the final HTML include the audio. Share only the final files and use music you have permission to share. To clear the preference and the private source copy, run `theme --soundtrack=auto` in the same directory and export again. Previous exports retain their original audio.
 
 ### Which file should I open?
 
@@ -86,7 +102,7 @@ Use `video --format=vertical` or `video --format=horizontal` for a single video.
 
 The [public demo](https://gabriel-dantas98.github.io/career-wrapped/demo.html) uses two full 30 fps MP4s rendered from the fictional data in `examples/demo.json`. The player loads the current orientation and preserves playback position on rotation. If the video fails, the browser animates the script locally. Personal HTML files remain independent of the site.
 
-The public demo uses lo-fi. To refresh just the 16-second previews and waveforms, run `npm run demo:tracks` with FFmpeg and commit `assets/trilhas/`. After changing the demo script, music or composition, run `npm run demo:render` with FFmpeg installed. It regenerates the 720×1280 and 1280×720 videos, manifest and HTML. Commit the landing previews, poster and `site/frames/` images alongside both videos and `site/demo-media.json`. GitHub Pages runs `npm run demo:site` to check the manifest and build the HTML. Use `npm run test:player` with Chrome or set `CHROME_BIN` to your Chromium executable to check animation without WebGL.
+The public demo uses samba-rock. To refresh just the 16-second previews and waveforms, run `npm run demo:tracks` with FFmpeg and commit `assets/trilhas/`. After changing the demo script, music or composition, run `npm run demo:render` with FFmpeg installed. It regenerates the 720×1280 and 1280×720 videos, manifest and HTML. Commit the landing previews, poster and `site/frames/` images alongside both videos and `site/demo-media.json`. GitHub Pages runs `npm run demo:site` to check the manifest and build the HTML. Use `npm run test:player` with Chrome or set `CHROME_BIN` to your Chromium executable to check animation without WebGL.
 
 Use `npm run badges` to generate the six sample badges for the landing page with FFmpeg and the same 3D models as the final card. The personal badge download in the HTML player is a transparent 1024 × 1024 PNG.
 

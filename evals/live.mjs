@@ -82,6 +82,7 @@ export function judge(cwd, dest, data) {
     'gancho: abertura desperta curiosidade e é específica ao recorte e à referência escolhida.',
     'virada: as pistas levam a uma descoberta verificável que resolve a abertura, sem bordões repetidos.',
     'engajamento: o desfecho retoma uma pista pessoal e convida a compartilhar. No máximo uma pergunta em todo o roteiro. O humor soa natural em português brasileiro e se sustenta no contexto, sem depender de bordão datado ou jargão de RPG fora da classe.',
+    'naturalidade: leia copy junto com os contadores e legendas em screen. Cite um trecho exato. Reprove frases que só enfeitam a métrica, elogios genéricos, metáforas forçadas, piadas explicadas ou insistência na mesma referência em cenas sucessivas. Aceite humor pontual e legendas opcionais cortadas. Julgue o texto como fala de um colega brasileiro.',
     'avatar: identifique o objeto que a matriz emblem representa (# é um pixel preenchido). A imagem e o badge devem refletir uma pista específica da história. Reprove desenhos genéricos ou irreconhecíveis.',
     JSON.stringify(data),
   ].join('\n'), true);

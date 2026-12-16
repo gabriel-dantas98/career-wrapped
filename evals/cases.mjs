@@ -7,8 +7,8 @@ const linkedin = { status: 'ok', months: series(1, 2, 8) };
 
 export const cases = [
   {
-    id: 'agenda', soundtrack: 'bossa', refs: 'music', preset: 'oceano', expected: 'Bardo da Squad',
-    prompt: 'Minha agenda em forma de disco, com trilha de bossa. Na virada, cite o mês em que fui ao palco. Faça o final conversar com o início.',
+    id: 'agenda', soundtrack: 'samba-rock', refs: 'music', preset: 'oceano', expected: 'Bardo da Squad',
+    prompt: 'Minha agenda em forma de disco, com trilha de samba-rock. Na virada, cite o mês em que fui ao palco. Faça o final conversar com o início.',
     metrics: {
       sources: { luma: 'ok' },
       luma: { events: 3, hosted: 1, activeMonths: 3, firstMonth: 1, months: series(0,1,0,0,1,0,0,0,1),
@@ -24,14 +24,14 @@ export const cases = [
       emblem: ['..###..', '..###..', '#.###.#', '#..#..#', '.#####.', '...#...', '..###..'],
     },
     copy: {
-      'intro.h1': 'Se a sua agenda fosse um disco, qual faixa teria a sua voz?',
-      'intro.sub': 'São {luma.events} faixas. Uma delas veio com microfone.',
-      'luma.h1': 'Fevereiro, maio e setembro.',
-      'luma.sub': 'Dá uma olhada nos créditos da faixa do meio.',
-      'turn.h1': 'Em maio, o palco foi seu. Foi a única vez nos {luma.events} eventos da agenda.',
-      'archetype.pre': 'O microfone já tem dono.',
-      'summary.sub': 'Na faixa de maio, a voz nos créditos é a sua.',
-      'share.pre': 'Compartilhe com a sua dupla.',
+      'intro.h1': 'Seu disco tem {luma.events} faixas. Em qual delas você pegou o microfone?',
+      'intro.sub': null,
+      'luma.h1': 'A ordem das faixas é fevereiro, maio e setembro.',
+      'luma.sub': null,
+      'turn.h1': 'Em maio você subiu ao palco. Foi a única vez nos {luma.events} eventos.',
+      'archetype.pre': 'Foi essa apresentação que definiu sua classe.',
+      'summary.sub': 'Pra ouvir sua voz, pule pra faixa de maio.',
+      'share.pre': 'Mande pra quem você convidaria pra próxima apresentação.',
     },
   },
   {
@@ -46,7 +46,7 @@ export const cases = [
     },
     plan: {
       evidence: ['github.março', 'linkedin.março'], angle: 'Dois calendários em tela dividida.',
-      hook: 'Qual quadro se alinha?', payoff: 'Os dois picos de março.', engagement: 'Uma lembrança do mês.',
+      hook: 'O mês com mais contribuições também teve mais conexões?', payoff: 'Os dois picos de março.', engagement: 'Uma lembrança do mês.',
     },
     avatar: {
       kind: 'shield', badge: 'hex', color: '#FFB000',
@@ -54,14 +54,14 @@ export const cases = [
       emblem: ['..#.#..', '..#.#..', '.#.#.#.', '#.....#', '##.##.#', '#.....#', '#######'],
     },
     copy: {
-      'intro.h1': 'Em que mês as duas telas entram em sincronia?',
-      'intro.sub': 'De um lado, o código. Do outro, as novas conexões.',
-      'contrib.h1': 'Guarde o mês do prédio mais alto.',
-      'linkedin.h1': 'Agora, corte para as pessoas.',
-      'turn.h1': 'Dois picos em março. {github.março} contribuições e {linkedin.março} novas conexões.',
-      'archetype.pre': 'Nos créditos do código, uma classe…',
-      'summary.sub': 'Março juntou os dois picos no mesmo quadro.',
-      'share.pre': 'Compartilhe com quem estava na cena.',
+      'intro.h1': 'O mês com mais contribuições também foi o das novas conexões?',
+      'intro.sub': 'Primeiro, o GitHub. Depois, um corte pro LinkedIn.',
+      'contrib.h1': 'Mais da metade das suas contribuições veio de um único mês.',
+      'linkedin.h1': 'Suas novas conexões vieram de {linkedin.distinctCompanies} empresas.',
+      'turn.h1': 'Em março, você fez {github.março} contribuições e {linkedin.março} novas conexões.',
+      'archetype.pre': 'O que contou pra sua classe foi a atividade no GitHub.',
+      'summary.sub': 'Só março já responde por mais da metade de cada total.',
+      'share.pre': 'Mande pra alguém que você conheceu em março.',
     },
   },
   {
@@ -72,8 +72,8 @@ export const cases = [
       activity: [{ service: 'Linear', channel: 'mcp', count: 17, label: 'tarefas concluídas', coverage: 'partial' }],
     },
     plan: {
-      evidence: ['activity.0'], angle: 'Uma página encontrada no Linear.',
-      hook: 'Quantos finais cabem na página?', payoff: 'Tarefas fechadas no recorte.', engagement: 'Escolher uma capa.',
+      evidence: ['activity.0'], angle: 'A tarefa que parecia rápida em uma tirinha.',
+      hook: 'O primeiro quadrinho mostra uma tarefa nova.', payoff: 'Tarefas fechadas no recorte.', engagement: 'Lembrar quem viu a tarefa até o fim.',
     },
     avatar: {
       kind: 'compass', badge: 'shield', color: '#00E5FF',
@@ -81,12 +81,12 @@ export const cases = [
       emblem: ['.#####.', '#.....#', '#.#.#.#', '#.....#', '.##.##.', '..##...', '..#....'],
     },
     copy: {
-      'intro.h1': 'Quantos finais cabem numa página do Linear?',
-      'intro.sub': 'A edição está incompleta, mas os últimos quadrinhos ficaram.',
-      'turn.h1': 'Só nesse recorte do Linear, {activity.0} tarefas concluídas.',
-      'archetype.pre': 'Na capa dessa edição…',
-      'summary.sub': 'Fim da página. O resto do gibi ainda está no Linear.',
-      'share.pre': 'Mostre sua classe a quem desenhou essa página com você.',
+      'intro.h1': 'No primeiro quadrinho, uma tarefa nova no Linear.',
+      'intro.sub': null,
+      'turn.h1': 'Nesse recorte, você concluiu {activity.0} tarefas.',
+      'archetype.pre': 'Sua classe no Linear',
+      'summary.sub': 'Qual delas parecia coisa de cinco minutos?',
+      'share.pre': 'Manda pra quem lembra quanto tempo levou.',
     },
   },
 ];

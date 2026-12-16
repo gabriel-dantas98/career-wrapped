@@ -13,8 +13,8 @@ const script: Story = JSON.parse(payload.textContent!);
 
 // Blob URLs support seeking in local files without passing a multi-megabyte URL
 // through the player on every frame. Decode each embedded orientation once.
-function unpack(source: string) {
-  const prefix = 'data:video/mp4;base64,';
+function unpack(source: string, mime = 'video/mp4') {
+  const prefix = 'data:' + mime + ';base64,';
   if (!source.startsWith(prefix)) return source;
   const chunks: Uint8Array<ArrayBuffer>[] = [];
   for (let i = prefix.length; i < source.length; i += 65536) {
@@ -23,7 +23,7 @@ function unpack(source: string) {
     for (let j = 0; j < bytes.length; j++) bytes[j] = binary.charCodeAt(j);
     chunks.push(bytes);
   }
-  return URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
+  return URL.createObjectURL(new Blob(chunks, { type: mime }));
 }
 
 if (script.clips?.portrait.startsWith('data:')) {
@@ -64,6 +64,11 @@ function useTrack(enabled: boolean) {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     if (!enabled) return;
+    if (script.soundtrack === 'custom') {
+      const track = unpack(script.music, 'audio/mpeg');
+      setUrl(track);
+      return () => URL.revokeObjectURL(track);
+    }
     const file = new Blob([document.getElementById('synth')!.textContent!], { type: 'text/javascript' });
     const source = URL.createObjectURL(file);
     let track = '';

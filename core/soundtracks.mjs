@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 
 export const soundtracks = {
   synthpop: 'Synth-pop · sintetizadores e arpejos',
-  lofi: 'Lo-fi · piano elétrico e batida relaxada',
-  bossa: 'Bossa · violão sincopado e baixo',
+  disco: 'Disco · baixo em oitavas e piano no contratempo',
+  'samba-rock': 'Samba-rock · guitarra sincopada, metais e percussão',
   arcade: 'Arcade · melodia de 8 bits e baixo de onda triangular',
 };
 
@@ -13,8 +13,16 @@ export function checkSoundtrack(value) {
   throw new Error('Use --soundtrack=auto|' + Object.keys(soundtracks).join('|'));
 }
 
+// Only saved themes may refer to retired tracks or a previously imported file.
+export function savedSoundtrack(value) {
+  if (value === 'lofi') return 'disco';
+  if (value === 'bossa') return 'samba-rock';
+  if (value === 'custom') return value;
+  return checkSoundtrack(value ?? 'auto');
+}
+
 export function selectSoundtrack(m, theme) {
-  const choice = checkSoundtrack(theme.soundtrack ?? 'auto');
+  const choice = savedSoundtrack(theme.soundtrack);
   if (choice !== 'auto') return choice;
   const scores = Object.keys(soundtracks);
   const seed = JSON.stringify([m.profile, m.year, theme.variant, m.github?.login, m.github?.contributions,

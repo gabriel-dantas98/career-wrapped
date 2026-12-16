@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
+import { stories } from '../core/stories.mjs';
 import { soundtracks } from '../core/soundtracks.mjs';
 import { contrast } from '../core/theme.mjs';
 
@@ -133,6 +134,15 @@ try {
   await checkText(water.locator('..').locator('span'));
   await page.locator('#transcript > summary').click();
   await checkText(page.locator('#transcript a'));
+
+  // An explicitly supplied local track must replace the synth even without video or network.
+  const music = 'data:audio/mpeg;base64,' + readFileSync('assets/trilhas/arcade.mp3', 'base64');
+  const personal = stories({ ...story, clips: undefined, soundtrack: 'custom', music }, {});
+  await page.route('https://wrapped.test/preview.html', route => route.fulfill({ contentType: 'text/html', body: personal }));
+  await page.goto('https://wrapped.test/preview.html');
+  await page.waitForFunction(() => [...document.querySelectorAll('audio')].some(a => a.readyState >= 1 && Math.abs(a.duration - 16) < 0.1));
+  await play.click();
+  await page.waitForFunction(() => [...document.querySelectorAll('audio')].some(a => !a.paused && a.currentTime > 0.3));
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('https://wrapped.test/index.html');

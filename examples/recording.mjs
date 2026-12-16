@@ -1,27 +1,35 @@
 // Editorial copy and artwork for the fictional recording only.
 import demo from './demo.json' with { type: 'json' };
+import { compact, nf, REF } from '../core/analogies.mjs';
 import { makeTheme } from '../core/theme.mjs';
+import { loadRefs } from '../core/copy.mjs';
 import { buildScript } from '../video/prepare.mjs';
 
-export const theme = makeTheme({ preset: 'synthwave', soundtrack: 'lofi' });
+export const theme = makeTheme({ preset: 'synthwave', soundtrack: 'samba-rock' });
 theme.avatar = {
   kind: 'moon', badge: 'hex', color: '#8c7aff',
   emblem: ['..##...', '.##....', '###..#.', '###....', '.###..#', '.#####.', '...##..'],
 };
+const { github, ai, tokens, luma } = demo;
+const rockets = 3 * loadRefs(demo.year).artemis2.anchors.slsHeightM;
+const letters = ai.topPrompt.text.length;
+const total = compact(tokens.total);
 theme.copy = {
-  'intro.h1': 'Seu ano teve uma cena pós-créditos. A que horas ela começa?',
-  'intro.sub': 'A pista está no horário das suas perguntas.',
-  'github.h1': 'O pico de abertura dos PRs foi às ' + demo.github.prPeakHour + 'h. Guarde esse horário.',
-  'contrib.h1': 'Maio ficou com o prédio mais alto da cidade.',
-  'factory.h1': 'Até o código tem cenas que ficam na sala de edição.',
-  'repos.sub': demo.github.reposTiny + ' ainda quase vazios. Histórias em pré-produção.',
-  'band.h1': 'Nos bastidores, um trio de ferramentas.',
-  'prompts.sub': 'Uma hora depois do pico dos PRs. ' + demo.ai.nightPct + '% dos prompts entre 22h e 4h.',
-  'quote.sub': 'Até a continuação ganhou uma continuação.',
-  'tokens.h1': 'Água sabor “só mais um prompt”.',
-  'tokens.sub': 'Seu prompt mais repetido foi “' + demo.ai.topPrompt.text + '”.',
-  'luma.sub': 'Dessa vez, seu nome estava nos créditos.',
-  'archetype.pre': 'O pico às ' + demo.ai.peakHour + 'h entregou sua classe.',
-  'summary.sub': 'A cena pós-créditos começou às ' + demo.ai.peakHour + 'h. Você ainda estava digitando.',
+  'intro.h1': `De ${nf(ai.prompts / 1000)} mil prompts, qual você mais repetiu?`,
+  'intro.sub': `A resposta tem ${letters} letras.`,
+  'github.h1': `O horário mais comum pra abrir um PR foi às ${github.prPeakHour}h.`,
+  'contrib.h1': `Maio teve ${nf(github.months[4])} contribuições, quase o dobro de junho.`,
+  'factory.h1': `Um único PR ficou de fora. Ele adicionou ${nf(github.hugeLines)} linhas.`,
+  'repos.sub': `${github.reposTiny} deles ocupam menos de 50 KB cada.`,
+  'band.h1': `Você usou o Claude Code em ${ai.claudeDays} dias diferentes.`,
+  'prompts.sub': 'Uma hora depois do pico de PRs.',
+  'quote.sub': 'Já dá pra trocar o Caps Lock por uma tecla só pra isso.',
+  'tokens.h1': `Isso dá uns ${tokens.readingText}.`,
+  'tokens.sub': `A conta considera ${REF.readingWpm} palavras por minuto.`,
+  'a4.h1': `A pilha teria ${tokens.stackText}. Três foguetes da Artemis II empilhados chegariam a ${rockets} m.`,
+  'luma.h1': `Em ${luma.hosted} deles, você estava no palco.`,
+  'archetype.pre': 'O horário dos prompts definiu sua classe.',
+  'summary.sub': `Você usou ${total.v} ${total.unit} de tokens. Pra pedir mais, bastaram ${letters} letras.`,
+  'share.pre': 'Compartilhe com quem revisou seus PRs.',
 };
 export const recording = buildScript(demo, theme);

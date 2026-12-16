@@ -25,7 +25,8 @@ const HELP = `wrapped <comando> [--year=AAAA] [--out=.wrapped] [--profile=nome]
              --luma-ics=<arquivo>  --talks=<URL>  --linkedin-export=<zip>
              Luma com --profile exige --luma-ics ou --talks. LUMA_ICS_URL só vale sem perfil.
   theme      cores e referências: --colors="#ff2e88,roxo,ciano" | --preset=<nome>  --refs=comic|music|cinema|nerd|culture|geek|classic|free
-             --soundtrack=auto|synthpop|lofi|bossa|arcade escolhe a trilha
+             --soundtrack=auto|synthpop|disco|samba-rock|arcade escolhe a trilha
+             --music-file=<arquivo> usa sua música local com FFmpeg
              --variant=nome alterna o relato sem trocar os dados
              --list mostra presets e trilhas. --show mostra o tema atual com contraste
   story      agregados para o modelo do agente. --plan=plano.json e depois --apply=texto.json
@@ -58,6 +59,7 @@ function doctor() {
     ['Cursor', has(join(home, 'Library', 'Application Support', 'Cursor')) || has(join(home, '.cursor')), 'dados locais do Cursor'],
     ['Luma (LUMA_ICS_URL, sem perfil)', Boolean(process.env.LUMA_ICS_URL), 'link iCal do Luma'],
     ['LinkedIn (export em ~/Downloads)', linkedinZip, 'LinkedIn › Privacidade de dados › Obter cópia'],
+    ['FFmpeg (música pessoal)', sh('ffmpeg', ['-version']) !== null, 'opcional para as trilhas do catálogo'],
     ['Tema escolhido', has(join(cfg.outDir, 'theme.json')), 'wrapped theme'],
     ['Dependências dos vídeos e do HTML', ['remotion', '@remotion/player', 'esbuild'].every(dep => has(join(root, 'node_modules', dep))), 'npm ci'],
   ];
@@ -201,6 +203,7 @@ switch (cmd) {
       const { soundtracks } = await import('../core/soundtracks.mjs');
       for (const [k, p] of Object.entries(PRESETS)) console.log(`${k.padEnd(10)} ${p.label}  ${p.colors.join(' ')}`);
       console.log('Trilhas (--soundtrack=auto por padrão)');
+      console.log('--music-file=<arquivo> para uma música sua (requer FFmpeg)');
       for (const [k, label] of Object.entries(soundtracks)) console.log(k.padEnd(10) + ' ' + label);
     } else node('core/theme.mjs');
     break;
