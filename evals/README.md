@@ -4,7 +4,7 @@ A suíte segue o [guia de evals da OpenAI](https://developers.openai.com/blog/ev
 
 | Caso | Evidência esperada |
 |---|---|
-| `agenda` | O palco de maio dá sentido à abertura musical. A prévia preserva a trilha de bossa solicitada. O emblema de referência é um microfone. |
+| `agenda` | O palco de maio dá sentido à abertura musical. A prévia preserva a trilha de samba-rock solicitada. O emblema de referência é um microfone. |
 | `coincidencia` | O roteiro associa março a 34 contribuições e 8 novas conexões, sem inferir causa. O emblema mostra dois picos alinhados sobre uma tira de filme. |
 | `parcial` | A virada identifica as 17 tarefas do Linear como um recorte. O emblema é um balão de quadrinhos. |
 

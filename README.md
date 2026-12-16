@@ -21,7 +21,7 @@
 ## O que sai
 
 - **Vídeo vertical** (1080×1920) e **horizontal** (1920×1080) com trilha sincronizada. O demo de 14 cenas dura 112 segundos, ou 84 com `--pace=fast`.
-- **Quatro trilhas originais.** Ouça [lo-fi](assets/trilhas/lofi.mp3), [bossa](assets/trilhas/bossa.mp3), [arcade](assets/trilhas/arcade.mp3) e [synth-pop](assets/trilhas/synthpop.mp3). A música é sintetizada localmente e acompanha os cortes das cenas. Para escolher, inclua “com trilha de bossa” no pedido.
+- **Quatro trilhas animadas.** Ouça [disco](assets/trilhas/disco.mp3), [samba-rock](assets/trilhas/samba-rock.mp3), [arcade](assets/trilhas/arcade.mp3) e [synth-pop](assets/trilhas/synthpop.mp3). A música é sintetizada localmente e acompanha os cortes das cenas. Para escolher, inclua “com trilha de samba-rock” no pedido. Também vale anexar uma música sua ao pedido.
 - **HTML offline** com as mesmas cenas, animações, transições e trilha dos vídeos. Aperte play para assistir de uma vez. Use setas, toque ou o seletor para pular para outra cena.
 - **Uma classe de RPG** com habilidade e evidência. Por exemplo, quem fez mais reviews do que abriu PRs pode virar Paladino do Review. As regras em [classes.mjs](core/classes.mjs) usam a primeira condição atendida pelo perfil.
 - **Compartilhamento no final** com prévia do texto. A mensagem inclui a classe, o ano e o link público do projeto. Os números do cartão são opcionais. Você escolhe o destino pelo sistema ou copia a mensagem.
@@ -64,11 +64,27 @@ A escolha automática usa o perfil, o ano, a variante e números da atividade. O
 
 ```bash
 node bin/wrapped.mjs theme --list
-node bin/wrapped.mjs theme --out=.wrapped/demo --soundtrack=bossa
+node bin/wrapped.mjs theme --out=.wrapped/demo --soundtrack=samba-rock
 node bin/wrapped.mjs html --out=.wrapped/demo --preview
 ```
 
-Use `lofi`, `bossa`, `arcade`, `synthpop` ou `auto`. A escolha fica salva no tema. Para atualizar os vídeos e o HTML final, rode `export` de novo com o mesmo perfil, ano e pasta. O roteiro e o emblema aprovados são preservados. A opção `--refs=music` controla as referências do texto e pode ser combinada com qualquer trilha.
+Use `disco`, `samba-rock`, `arcade`, `synthpop` ou `auto`. A escolha fica salva no tema. Para atualizar os vídeos e o HTML final, rode `export` de novo com o mesmo perfil, ano e pasta. O roteiro e o emblema aprovados são preservados. A opção `--refs=music` controla as referências do texto e pode ser combinada com qualquer trilha.
+
+Em temas salvos, lo-fi passa a usar disco e bossa passa a usar samba-rock na próxima exportação.
+
+### Posso usar minha música favorita?
+
+Anexe o áudio ao pedido e escreva “use esta música na minha retrospectiva”. Se o agente tiver acesso ao arquivo local, indique o caminho. Com o FFmpeg instalado, você também pode usar a CLI.
+
+```bash
+node bin/wrapped.mjs theme --out=.wrapped/demo --music-file="Minha faixa.mp3"
+node bin/wrapped.mjs html --out=.wrapped/demo --preview
+node bin/wrapped.mjs export --out=.wrapped/demo --standalone
+```
+
+O projeto aceita MP3, WAV, FLAC, OGG e M4A locais. O FFmpeg salva uma cópia privada no perfil, sem o nome e os metadados originais, com até dez minutos de áudio. A faixa começa do início, repete se for curta e termina com uma queda suave de volume no fim da retrospectiva. O tempo das cenas permanece igual.
+
+O áudio entra nos vídeos, na prévia e no HTML final. Compartilhe somente os arquivos finais e use músicas que você tenha autorização para compartilhar. Para remover a preferência e a cópia de origem do perfil, rode `theme --soundtrack=auto` na mesma pasta e exporte novamente. As versões exportadas antes da troca mantêm a música anterior.
 
 ### Qual arquivo abrir?
 
@@ -86,7 +102,7 @@ Use `video --format=vertical` ou `video --format=horizontal` para um vídeo. Se 
 
 O [demo do site](https://gabriel-dantas98.github.io/career-wrapped/demo.html) usa dois MP4 completos a 30 fps com os dados fictícios de `examples/demo.json`. O player carrega a orientação da tela e preserva a posição ao girar. Se o vídeo não carregar, o navegador anima o roteiro localmente. Os arquivos pessoais continuam independentes do site.
 
-O demo público usa lo-fi. Para atualizar só os trechos de 16 segundos e as formas de onda da landing, rode `npm run demo:tracks` com FFmpeg e versione `assets/trilhas/`. Para atualizar o demo público, rode `npm run demo:render` com FFmpeg instalado após alterações no roteiro, na trilha ou na composição. O comando regenera os vídeos em 720×1280 e 1280×720, o manifesto e o HTML. Versione também as prévias da landing, a capa e os quadros de `site/frames/` junto com os vídeos e `site/demo-media.json`. O GitHub Pages roda `npm run demo:site` para verificar o manifesto e montar o HTML. Use `npm run test:player` com Chrome ou defina `CHROME_BIN` com o caminho do Chromium para conferir a animação sem WebGL.
+O demo público usa samba-rock. Para atualizar só os trechos de 16 segundos e as formas de onda da landing, rode `npm run demo:tracks` com FFmpeg e versione `assets/trilhas/`. Para atualizar o demo público, rode `npm run demo:render` com FFmpeg instalado após alterações no roteiro, na trilha ou na composição. O comando regenera os vídeos em 720×1280 e 1280×720, o manifesto e o HTML. Versione também as prévias da landing, a capa e os quadros de `site/frames/` junto com os vídeos e `site/demo-media.json`. O GitHub Pages roda `npm run demo:site` para verificar o manifesto e montar o HTML. Use `npm run test:player` com Chrome ou defina `CHROME_BIN` com o caminho do Chromium para conferir a animação sem WebGL.
 
 Use `npm run badges` para gerar as seis insígnias de exemplo da landing com FFmpeg e os mesmos modelos 3D do cartão. O download individual no HTML é um PNG transparente de 1024 × 1024.
 

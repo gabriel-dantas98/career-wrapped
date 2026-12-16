@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { currentPair, renderKey, renderPair } from '../video/delivery.mjs';
@@ -46,6 +46,43 @@ describe('personal HTML delivery', () => {
     expect(story('index.html')).toEqual(linked);
     expect(story('wrapped.html')).toEqual(embedded);
   });
+
+  it('rejects URLs, conflicting choices and invalid files without replacing the theme', () => {
+    const { run, dir } = project();
+    run('theme', '--soundtrack=disco');
+    for (const args of [['--music-file=https://example.com/song.mp3'], ['--music-file'],
+      ['--music-file=' + join(dir, 'wrapped.json')], ['--music-file=assets/trilhas/disco.mp3', '--soundtrack=auto']]) {
+      expect(() => run('theme', ...args)).toThrow();
+    }
+    expect(JSON.parse(run('story')).soundtrack).toBe('disco');
+  });
+
+  it.skipIf(spawnSync('ffmpeg', ['-version']).status !== 0)('keeps personal audio local and invalidates both videos on replacement', () => {
+    const { run, dir, story, user } = project();
+    const source = join(dir, 'private title.mp3');
+    const pick = (name: string) => {
+      copyFileSync(join(__dirname, '../assets/trilhas', name + '.mp3'), source);
+      run('theme', '--music-file=' + source);
+      rmSync(source);
+      run('prepare');
+      return readFileSync(join(dir, 'video/music.mp3'));
+    };
+    const music = pick('arcade');
+    const script = JSON.parse(readFileSync(join(dir, 'video/props.json'), 'utf8'));
+    const key = renderKey(script, user.profile, music);
+    renderPair(dir, key, record);
+    expect(run('html', '--standalone')).toContain('Reutilizando');
+    expect(JSON.parse(run('story')).soundtrack).toBe('custom');
+    for (const file of ['preview.html', 'index.html', 'wrapped.html']) {
+      expect(story(file).music).toBe('data:audio/mpeg;base64,' + music.toString('base64'));
+      expect(readFileSync(join(dir, file), 'utf8')).not.toContain('private title');
+    }
+    const other = pick('disco');
+    expect(currentPair(dir, renderKey(script, user.profile, other))).toBe(false);
+    run('theme', '--soundtrack=auto');
+    expect(existsSync(join(dir, '.wrapped-favorite.flac'))).toBe(false);
+    expect(JSON.parse(run('story')).soundtrack).not.toBe('custom');
+  }, 60000);
 
   it('rejects stale, partial, swapped and cross-profile renders', () => {
     const { dir, key, user } = project();

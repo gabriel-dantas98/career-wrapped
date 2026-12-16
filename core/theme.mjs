@@ -9,7 +9,8 @@
 import themes from '../refs/themes.json' with { type: 'json' };
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkSoundtrack } from './soundtracks.mjs';
+import { importFavorite, clearFavorite } from './favorite.mjs';
+import { checkSoundtrack, savedSoundtrack } from './soundtracks.mjs';
 import { config } from './lib.mjs';
 
 export const PRESETS = {
@@ -157,21 +158,28 @@ export function loadTheme(cfg) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const cfg = config();
   const file = join(cfg.outDir, 'theme.json');
-  const prev = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+  const prev = loadTheme(cfg);
+  prev.soundtrack = savedSoundtrack(prev.soundtrack);
   if (cfg.args.refs && !REF_MODES.includes(cfg.args.refs)) throw new Error('Use --refs=' + REF_MODES.join('|'));
   const theme = cfg.args.show || (!cfg.args.colors && !cfg.args.preset)
-    ? loadTheme(cfg)
+    ? { ...prev }
     : makeTheme({ colors: cfg.args.colors, preset: cfg.args.preset, refs: prev.refs });
   if (cfg.args.refs) theme.refs = cfg.args.refs;
   if (cfg.args.name) theme.name = cfg.args.name;
   if (!cfg.args.show) {
-    theme.soundtrack = checkSoundtrack(cfg.args.soundtrack ?? prev.soundtrack ?? 'auto');
+    const fileTrack = cfg.args['music-file'];
+    if (fileTrack !== undefined && cfg.args.soundtrack !== undefined)
+      throw new Error('Escolha apenas uma opção entre --soundtrack e --music-file.');
+    theme.soundtrack = fileTrack !== undefined ? 'custom'
+      : cfg.args.soundtrack !== undefined ? checkSoundtrack(cfg.args.soundtrack) : prev.soundtrack;
     theme.copy = prev.copy ?? {};
     theme.story = prev.story;
     theme.variant = cfg.args.variant ?? prev.variant;
     if (cfg.args.colors && !theme.colors.length) { console.error('Não entendi as cores. Use hex (#FF2E88) ou nomes (rosa, roxo, ciano).'); process.exit(1); }
     mkdirSync(cfg.outDir, { recursive: true });
+    if (fileTrack !== undefined) importFavorite(cfg.outDir, fileTrack);
     writeFileSync(file, JSON.stringify(theme, null, 2) + '\n', { mode: 0o600 });
+    if (prev.soundtrack === 'custom' && theme.soundtrack !== 'custom') clearFavorite(cfg.outDir);
   }
   console.log(`tema "${theme.name}": ${theme.colors.join(' ')} · referências: ${theme.refs} · trilha: ${theme.soundtrack}`);
   for (const tone of ['dark', 'vivid', 'light']) {

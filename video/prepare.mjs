@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { waterComparison } from '../core/ai.mjs';
+import { favoriteAudio } from '../core/favorite.mjs';
 import { selectSoundtrack } from '../core/soundtracks.mjs';
 import { config } from '../core/lib.mjs';
 import { nf, compact, MONTHS } from '../core/analogies.mjs';
@@ -213,7 +214,8 @@ export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
     s.frames = s.bars * BAR_FRAMES;
     start += s.bars;
   }
-  return { fps: FPS, barFrames: BAR_FRAMES, year: m.year, totalBars: start, durationInFrames: start * BAR_FRAMES, music: 'music.wav', soundtrack: selectSoundtrack(m, theme), theme: { name: theme.name, ink: theme.ink }, scenes };
+  const soundtrack = selectSoundtrack(m, theme);
+  return { fps: FPS, barFrames: BAR_FRAMES, year: m.year, totalBars: start, durationInFrames: start * BAR_FRAMES, music: soundtrack === 'custom' ? 'music.mp3' : 'music.wav', soundtrack, theme: { name: theme.name, ink: theme.ink }, scenes };
 }
 
 export function prepare(cfg, preview = true) {
@@ -223,15 +225,16 @@ export function prepare(cfg, preview = true) {
   if (cfg.profile !== m.profile || ((cfg.profile || cfg.args.year) && m.year !== cfg.year))
     throw new Error('O perfil ou ano difere dos dados coletados.');
   const script = buildScript(m, loadTheme(cfg), cfg.args.pace);
-  if (preview) writePreview(cfg.outDir, script, m.sources);
+  const custom = favoriteAudio(cfg.outDir, script);
+  if (preview) writePreview(cfg.outDir, script, m.sources, custom);
   if (cfg.args['html-only']) return;
   const dir = join(cfg.outDir, 'video');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'props.json'), JSON.stringify(script, null, 2) + '\n');
   const starts = script.scenes.map(s => s.from / script.barFrames);
-  writeFileSync(join(dir, 'music.wav'), synth(script.durationInFrames / FPS, starts, script.soundtrack));
+  writeFileSync(join(dir, script.music), custom ?? synth(script.durationInFrames / FPS, starts, script.soundtrack), { mode: 0o600 });
   console.log(`roteiro: ${script.scenes.length} cenas, ${script.durationInFrames / FPS}s, tema "${script.theme.name}", trilha "${script.soundtrack}" → ${dir}`);
-  return { script, sources: m.sources };
+  return { script, sources: m.sources, custom };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) prepare(config());

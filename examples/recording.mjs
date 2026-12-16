@@ -3,7 +3,7 @@ import demo from './demo.json' with { type: 'json' };
 import { makeTheme } from '../core/theme.mjs';
 import { buildScript } from '../video/prepare.mjs';
 
-export const theme = makeTheme({ preset: 'synthwave', soundtrack: 'lofi' });
+export const theme = makeTheme({ preset: 'synthwave', soundtrack: 'samba-rock' });
 theme.avatar = {
   kind: 'moon', badge: 'hex', color: '#8c7aff',
   emblem: ['..##...', '.##....', '###..#.', '###....', '.###..#', '.#####.', '...##..'],

@@ -12,6 +12,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run eval
+      - name: Ensure FFmpeg is available for local music tests
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - run: npm test
       - run: npm run typecheck
       - run: npm run demo:site

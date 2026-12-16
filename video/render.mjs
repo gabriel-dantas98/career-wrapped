@@ -26,7 +26,7 @@ const { currentPair, renderKey, renderPair, writePlayer } = await import('./deli
 const partial = cfg.args.frames !== undefined || cfg.args.still !== undefined;
 const full = !partial && outputs.length === 2;
 if (cfg.args.standalone && !full) throw new Error('Use export --standalone sem --frames ou --still.');
-const { script, sources } = prepare(cfg, !full);
+const { script, sources, custom } = prepare(cfg, !full);
 
 const remotion = join(root, 'node_modules', '.bin', 'remotion');
 const entry = join(root, 'video', 'src', 'index.ts');
@@ -52,7 +52,7 @@ function render(format, destination) {
 }
 
 if (full) {
-  const key = renderKey(script, cfg.profile);
+  const key = renderKey(script, cfg.profile, custom);
   if (cfg.args.force || !currentPair(cfg.outDir, key)) {
     renderPair(resolve(cfg.outDir), key, (format, path) => {
       console.log('Renderizando vídeo ' + format + '…');
@@ -61,7 +61,7 @@ if (full) {
   } else {
     console.log('Reutilizando os dois vídeos verificados deste perfil.');
   }
-  writePlayer(cfg.outDir, script, sources, cfg.args.standalone);
+  writePlayer(cfg.outDir, script, sources, cfg.args.standalone, custom);
 } else {
   for (const format of outputs) render(format);
 }

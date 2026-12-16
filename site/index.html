@@ -116,10 +116,15 @@
       background:linear-gradient(to right, var(--accent) var(--played,0%), #858591 var(--played,0%)); }
     @media (max-width:900px) {
       .tracks { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    }
+    @media (max-width:1040px) {
       .tracks button { padding:14px 12px; gap:5px; font-size:15px; }
       .tracks time { font-size:12px; }
     }
-    @media (max-width:380px) { .tracks time { display:none; } }
+    @media (max-width:430px) {
+      .tracks time { display:none; }
+      .tracks button { grid-template-columns:auto 1fr; font-size:14px; padding-inline:8px; }
+    }
     #audio-status:not(:empty) { margin-top:10px; }
     .classes, .soundtracks { margin:clamp(40px,6vw,80px) 0; }
     .classes h3, .soundtracks h3 { font-size:clamp(23px,3vw,36px); letter-spacing:-.03em; line-height:1.18; margin:0 0 10px; }
@@ -305,10 +310,10 @@
       </div>
       <div class="soundtracks reveal">
         <h3 id="trilhas">Ouça as trilhas</h3>
-        <p class="sub">O demo usa lo-fi. Sua retrospectiva ganha uma trilha automaticamente. Se tiver uma favorita, peça pelo nome no prompt.</p>
+        <p class="sub">O demo usa samba-rock. Deixe o agente escolher uma das quatro trilhas ou peça uma pelo nome. Quer usar sua música favorita? Anexe o áudio ao pedido e escreva “use esta música”.</p>
         <div class="tracks" role="group" aria-labelledby="trilhas">
-          <button type="button" data-track="lofi">Lo-fi</button>
-          <button type="button" data-track="bossa">Bossa</button>
+          <button type="button" data-track="disco">Disco</button>
+          <button type="button" data-track="samba-rock">Samba-rock</button>
           <button type="button" data-track="arcade">Arcade</button>
           <button type="button" data-track="synthpop">Synth-pop</button>
         </div>
@@ -571,7 +576,7 @@
     const SESSION = [
       ['u', '> testa o demo com dados fictícios'],
       ['', 'node bin/wrapped.mjs demo'],
-      ['', 'node bin/wrapped.mjs theme --preset=synthwave --refs=cinema --soundtrack=lofi'],
+      ['', 'node bin/wrapped.mjs theme --preset=synthwave --refs=cinema --soundtrack=samba-rock'],
       ['', 'node bin/wrapped.mjs story'],
       ['ok', '  Pico de PRs às 22h. De prompts, às 23h.'],
       ['', 'node bin/wrapped.mjs story --plan=.wrapped/plano.json'],
