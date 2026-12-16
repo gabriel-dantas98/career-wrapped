@@ -24,7 +24,9 @@
 - **HTML offline** com as mesmas cenas, animações, transições e trilha dos vídeos. Aperte play para assistir de uma vez. Use setas, toque ou o seletor para pular para outra cena.
 - **Uma classe de RPG** com habilidade e evidência. Por exemplo, quem fez mais reviews do que abriu PRs pode virar Paladino do Review. As regras em [classes.mjs](core/classes.mjs) usam a primeira condição atendida pelo perfil.
 - **Compartilhamento no final** com prévia do texto. A mensagem inclui a classe, o ano e o link público do projeto. Os números do cartão são opcionais. Você escolhe o destino pelo sistema ou copia a mensagem.
-- **12 tipos de relato** incluem revisões, agenda e publicações. A seleção depende das métricas disponíveis. `insights` cruza picos únicos do mesmo ano com pelo menos três meses ativos em comum. Coincidência não prova causa. Pode haver repetição. Troque a versão com `theme --variant=bis`.
+- **Roteiro escrito pelo agente.** O modelo do seu cliente lê os agregados autorizados, escolhe uma descoberta e transforma as pistas em uma história com abertura, virada e pergunta final.
+- **Insígnia da classe.** A classe determina o objeto 3D do cartão, como a lua crescente do Mago ou a lira do Bardo. Você pode escolher a moldura, a cor e o motivo. O agente de cada cliente desenha um emblema de 7×7 pixels ligado à história. A arte aparece no cartão dos dois vídeos e do HTML. No painel de compartilhamento do HTML, use **Baixar badge em PNG** para salvar a ilustração sem nome ou métricas.
+- **12 perspectivas na CLI.** Sem agente, o gerador local seleciona frases e uma identidade visual a partir do perfil. Pode haver repetição. Use `theme --variant=bis` para variar. O comando `insights` compara picos únicos com pelo menos três meses ativos em comum. Coincidência não prova causa.
 - **Referências** de quadrinhos (`comic`), música (`music`), cinema e séries (`cinema`), ciência e tecnologia (`nerd`), história e cultura (`culture`), destaques do ano (`geek`), analogias clássicas (`classic`) ou texto próprio (`free`).
 
 ## Pré-requisitos
@@ -68,7 +70,11 @@ Use `video --format=vertical` ou `video --format=horizontal` para um vídeo. Se 
 
 O [demo do site](https://gabriel-dantas98.github.io/career-wrapped/demo.html) usa dois MP4 completos a 30 fps com os dados fictícios de `examples/demo.json`. O player carrega a orientação da tela e preserva a posição ao girar. Se o vídeo não carregar, o navegador anima o roteiro localmente. Os arquivos pessoais continuam independentes do site.
 
-Para atualizar o demo público, rode `npm run demo:render` com FFmpeg instalado após alterações no roteiro, na trilha ou na composição. O comando regenera os vídeos em 720×1280 e 1280×720, o manifesto e o HTML. Versione os dois MP4 e `site/demo-media.json`. O GitHub Pages roda `npm run demo:site` para verificar o manifesto e montar o HTML. Use `npm run test:player` com Chrome ou defina `CHROME_BIN` com o caminho do Chromium para conferir a animação sem WebGL.
+Para atualizar o demo público, rode `npm run demo:render` com FFmpeg instalado após alterações no roteiro, na trilha ou na composição. O comando regenera os vídeos em 720×1280 e 1280×720, o manifesto e o HTML. Versione também as prévias da landing, a capa e os quadros de `site/frames/` junto com os vídeos e `site/demo-media.json`. O GitHub Pages roda `npm run demo:site` para verificar o manifesto e montar o HTML. Use `npm run test:player` com Chrome ou defina `CHROME_BIN` com o caminho do Chromium para conferir a animação sem WebGL.
+
+Use `npm run badges` para gerar as seis insígnias de exemplo da landing com FFmpeg e os mesmos modelos 3D do cartão. O download individual no HTML é um PNG transparente de 1024 × 1024.
+
+A gravação pública usa o roteiro e a arte de [recording.mjs](examples/recording.mjs). A renderização também atualiza os 14 quadros da landing, a capa e os trechos de abertura nas duas orientações. Versione as mídias atualizadas em `site/`.
 
 ### Perfis pessoais
 
@@ -93,13 +99,27 @@ Os arquivos ficam em `.wrapped/profiles/ana/2025/`. O perfil separa pastas, mas 
 | linkedin | `--linkedin-export` |
 | activity | `--activity-file` |
 
+### Da coleta ao roteiro personalizado
+
+O exemplo acima roda apenas a CLI. Na skill, o modelo do próprio cliente segue o [guia de storytelling e engajamento](skills/career-wrapped/references/storytelling.md) entre a escolha do tema e a exportação. Não precisa configurar outra chave de API. A primeira etapa mostra agregados e cobertura sem incluir os textos dos prompts, os nomes dos projetos ou a lista de eventos.
+
+```bash
+node bin/wrapped.mjs story --profile=ana --year=2025
+node bin/wrapped.mjs story --profile=ana --year=2025 --plan=.wrapped/profiles/ana/2025/plano.json
+node bin/wrapped.mjs story --profile=ana --year=2025 --apply=.wrapped/profiles/ana/2025/texto.json
+node bin/wrapped.mjs review --profile=ana --year=2025 --format=both
+node bin/wrapped.mjs export --profile=ana --year=2025 --standalone
+```
+
+O agente cria os dois JSONs no diretório privado. O plano registra a ideia e as evidências. O texto usa marcadores como `{github.reviews}` para a CLI inserir os valores e inclui o avatar com o desenho do emblema. A CLI recusa o plano de outro perfil e bloqueia exportações com um plano incompleto. Depois de alterar referências ou variante, refaça o plano. Use `story --clear` para voltar ao modo automático. A revisão editorial ainda é necessária para verificar o sentido das comparações.
+
 ### Fontes adicionais com permissão
 
 O [guia de consentimento](skills/career-wrapped/references/consent.md) cobre MCP, navegador e controle do computador. Cada conta, período, métrica e canal precisa de autorização explícita. A CLI só importa o resumo local confirmado com `--sources=activity`. Ela não verifica a permissão nem a titularidade. O demo dispensa acesso a dados pessoais.
 
 ## Conectores
 
-Cada fonte é um arquivo em [`collectors/`](collectors/). Fonte que falta não quebra nada: a cena dela sai do vídeo ou aparece como "ainda não conectado". Rode `node bin/wrapped.mjs doctor` para ver o que a sua máquina já tem.
+Os coletores ficam em [`collectors/`](collectors/). A retrospectiva usa apenas as fontes com dados no período. Se nenhuma tiver dados, a coleta para. Rode `node bin/wrapped.mjs doctor` para consultar as instalações locais e o login do GitHub.
 
 | Fonte | O que vira cena | De onde lê | Como conectar | Status |
 |---|---|---|---|---|
@@ -107,35 +127,28 @@ Cada fonte é um arquivo em [`collectors/`](collectors/). Fonte que falta não q
 | **Claude Code** | tokens, prompts, horário de pico, prompt mais repetido | `~/.claude` (local) | nada, é só ter usado | ✅ |
 | **Codex** | tokens, threads, prompts | `~/.codex` (local, só leitura) | nada | ✅ |
 | **Cursor** | linhas escritas por IA | banco local do Cursor | nada | ✅ |
-| **Luma** | eventos do ano, palestras | iCal do Luma | `LUMA_ICS_URL` no seu terminal, ou `--luma-ics=<arquivo>` | ✅ |
+| **Luma** | eventos do ano, palestras | iCal do Luma | `--luma-ics=<arquivo>` para um calendário local. `LUMA_ICS_URL` só funciona sem `--profile`. | ✅ |
 | **Palestras** | quais eventos foram no palco | página pública sua | `--talks=<URL>` | ✅ |
 | **LinkedIn** | conexões novas, posts, recomendações | export oficial (zip) | LinkedIn › Privacidade de dados › Obter uma cópia | ✅ (o export leva até 24 h) |
+| **Atividade adicional** | até três métricas confirmadas | [resumo local](skills/career-wrapped/references/consent.md) | `--profile`, `--sources=activity` e `--activity-file=<arquivo>` | ✅ |
 | Gemini CLI, Copilot, GitLab, Slack… | — | — | — | 💡 aceita PR |
 
 Os detalhes e as limitações de cada coletor estão em [`sources.md`](skills/career-wrapped/references/sources.md). Por exemplo, o Claude Code apaga transcrições antigas e o Cursor não guarda tokens em disco.
 
 ### Escrever um coletor novo
 
-Um coletor é um script Node que grava `.wrapped/data/<fonte>.json`:
+1. Crie `collectors/<fonte>.mjs`. Use `config()` e `writeSource()` de [core/lib.mjs](core/lib.mjs) para gravar `data/<fonte>.json` na pasta da execução com a fonte, o perfil, o ano e as métricas. Use `missing()` para explicar como conectar uma fonte indisponível.
+2. Registre a fonte na ajuda, na seleção e na validação dos parâmetros de perfil em [bin/wrapped.mjs](bin/wrapped.mjs). Cada entrada em `COLLECTORS` também roda por padrão sem perfil. Para importações que exigem seleção explícita, siga o exemplo de `activity`.
+3. Inclua a fonte na leitura de [core/build.mjs](core/build.mjs) e calcule os agregados de `wrapped.json`. Em [core/story.mjs](core/story.mjs), exponha ao agente só as evidências autorizadas. Monte a cena em [video/prepare.mjs](video/prepare.mjs).
+4. Teste com dados fictícios, inclusive com a fonte ausente e com perfis diferentes. Documente a cobertura em [sources.md](skills/career-wrapped/references/sources.md).
 
-```json
-{ "source": "gitlab", "status": "ok", "year": 2026, "...": "suas métricas" }
-```
+## Clientes e evals
 
-Se a fonte não está disponível, ele grava `"status": "missing"` e um `"howTo"` explicando como conectar. Depois disso, `core/build.mjs` junta tudo em `.wrapped/wrapped.json`.
+Claude Code, Codex e Cursor encontram a skill em `.claude/skills/`, `.agents/skills/` e `.cursor/skills/`. Outros clientes podem seguir `AGENTS.md`. A CLI calcula as métricas e renderiza o que o modelo escreveu. O acesso a coletores e ao navegador depende das permissões do ambiente.
 
-## Harnesses
+Antes de entregar mudanças, rode `npm run eval`. O CI também executa esses [evals](evals/README.md) com três perfis fictícios. Para avaliar a escrita do modelo, rode `npm run eval:live` com o Codex CLI autenticado. Essa rodada consome tokens, registra o fluxo em JSONL e usa uma segunda leitura com rubrica estruturada. Os resultados ficam em `.wrapped/evals/`.
 
-O trabalho pesado fica na CLI em Node. O agente só pergunta, roda os comandos e revisa os quadros, então qualquer harness que lê `AGENTS.md` ou skills no formato [Agent Skills](https://agentskills.io) funciona.
-
-| Harness | Skill descoberta por | Conectores locais | Verificação (demo, até a revisão) |
-|---|---|---|---|
-| Claude Code (CLI e desktop) | `.claude/skills/` | todos | ✅ 7/7 em 2 min 15 s; olhou os 14 quadros e corrigiu uma frase |
-| Cursor (IDE e `cursor-agent`) | `.cursor/skills/` e `AGENTS.md` | todos | ✅ 7/7 em 1 min 50 s |
-| Codex CLI e app | `.agents/skills/` e `AGENTS.md` | todos | ⚠️ 4/7: o sandbox padrão (`workspace-write`) bloqueia o Chrome headless, então não gera os quadros. Libere o sandbox para o render |
-| Claude Code na web, Codex cloud | `AGENTS.md` | **só demo** garantido; GitHub se o ambiente tiver `gh` logado | não verificado |
-
-A skill [`verifying-career-wrapped`](skills/verifying-career-wrapped/SKILL.md) roda o fluxo inteiro, sem interação, em cada CLI e compara os resultados:
+A [verificação entre clientes](skills/verifying-career-wrapped/SKILL.md) usa as CLIs instaladas e autenticadas para testar o demo até a revisão de quadros nas duas orientações. A exportação final fica fora desse teste.
 
 ```bash
 node bin/verify-harness.mjs --harness=claude,codex,cursor
@@ -143,14 +156,15 @@ node bin/verify-harness.mjs --harness=claude,codex,cursor
 
 ## Como funciona
 
+Os caminhos no diagrama são relativos à pasta da execução, por padrão `.wrapped/` ou `.wrapped/profiles/<perfil>/<ano>/`.
+
 ```mermaid
 flowchart LR
   subgraph collectors["collectors/ (um por fonte)"]
-    gh[GitHub] & cc[Claude Code] & cx[Codex] & cu[Cursor] & lu[Luma] & li[LinkedIn]
+    gh[GitHub] & cc[Claude Code] & cx[Codex] & cu[Cursor] & lu[Luma] & li[LinkedIn] & act[activity]
   end
-  collectors --> data[".wrapped/data/*.json"] --> build["core/build<br/>métricas + analogias"] --> w[".wrapped/wrapped.json"]
-  w --> theme["core/theme<br/>suas cores, contraste"] & copy["core/copy<br/>refs/themes.json + refs/year.json"]
-  theme & copy --> prep["video/prepare<br/>roteiro + trilha"] --> render["Remotion + three.js"] --> mp4["wrapped.mp4 + wrapped-horizontal.mp4"]
+  collectors --> data["data/*.json"] --> build["core/build<br/>métricas + analogias"] --> w["wrapped.json"]
+  w --> theme["core/theme"] --> story["core/story · plano, roteiro, avatar"] --> prep["video/prepare<br/>roteiro + trilha"] --> render["Remotion + three.js"] --> mp4["wrapped.mp4 + wrapped-horizontal.mp4"]
   prep --> preview["preview.html"]
   mp4 --> html["index.html"]
   mp4 -->|--standalone| portable["wrapped.html"]
@@ -177,13 +191,16 @@ flowchart LR
 ## Desenvolvimento
 
 ```bash
+npm run eval
 npm test            # contraste, limites das frases, fontes das refs, determinismo
 npm run typecheck   # TypeScript estrito nas cenas
-node bin/wrapped.mjs review --scene=0,6   # renderiza só algumas cenas
+node bin/wrapped.mjs review --format=both --scene=0,6   # renderiza só algumas cenas
 node site/brand.mjs                       # regenera logo e banner
 ```
 
 As ilustrações são originais. Filmes, jogos e séries aparecem só como texto, como referência.
+
+O [símbolo oficial da OpenAI](https://openai.com/brand/) identifica o Codex e pertence à OpenAI. GitHub, Claude e Cursor usam traçados do Simple Icons. As marcas pertencem aos respectivos titulares. O projeto é independente.
 
 ## Licença
 

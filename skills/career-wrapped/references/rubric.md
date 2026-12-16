@@ -1,6 +1,8 @@
 # Rubrica da autoavaliação
 
-Abra cada PNG em `review/` e `review-horizontal/` na pasta da execução. Confira também as mesmas cenas no HTML e a origem dos dados por perfil. Um quadro passa quando a resposta é **sim** para todos os itens. Para cada falha, anote a cena, o item e a correção.
+Localize a pasta da execução. Com perfil, ela fica em `.wrapped/profiles/<perfil>/<ano>/`. Sem perfil, use `.wrapped/`. Se houver `--out`, substitua `.wrapped/` pela pasta base indicada.
+
+Abra cada PNG em `review/` e `review-horizontal/` dessa execução. Confira também as mesmas cenas no HTML e a origem dos dados por perfil. Um quadro passa quando a resposta é **sim** para todos os itens. Para cada falha, anote a cena, o item e a correção.
 
 ## Leitura
 1. Todo o texto cabe no quadro, sem corte na borda.
@@ -9,29 +11,40 @@ Abra cada PNG em `review/` e `review-horizontal/` na pasta da execução. Confir
 4. Dá pra entender a cena em 3 segundos, olhando no celular.
 
 ## 3D
-5. A ilustração aparece nítida e não é cortada nas laterais. O esfumado no topo e na base é de propósito, e no túnel de código as linhas que passam pelas bordas também.
+5. A ilustração aparece nítida e não é cortada nas laterais. O esfumado no topo e na base é de propósito.
 6. Nenhum objeto sai preto, invertido ou "do avesso" (normais trocadas).
 7. A ilustração combina com o dado da cena: a cidade mostra os meses, a torre a pilha de A4, o anel as horas, os crachás os eventos.
 
 ## Conteúdo
-8. Os números batem com `.wrapped/wrapped.json` e estão nas cenas certas.
-9. A piada combina com o número e a referência é do ano certo. No modo `free`, todo fato citado está em `refs/<ano>.json`.
+8. Os números batem com o `wrapped.json` da mesma execução e estão nas cenas certas.
+9. O humor combina com o dado. As referências externas têm respaldo em `refs/themes.json` ou `refs/<ano>.json` e respeitam o período.
 10. O tom brinca com a pessoa e nunca debocha dela nem de ninguém.
 
 ## Cor
 11. As cores são as que a pessoa escolheu (ou o preset), e as cenas não ficam todas iguais.
-12. O `review.json` não tem nenhum alerta automático.
+12. Os relatórios `review/review.json` e `review-horizontal/review.json` estão sem alertas. Com `--scene`, cada relatório cobre só as cenas selecionadas.
 
 ## Reprodução e encerramento
 13. O HTML avança sozinho após o play, com as mesmas cenas, transições e trilha dos vídeos. A troca de orientação mantém a posição. Confira o movimento da ilustração em dois instantes da mesma cena. O player final deve reproduzir os MP4 do perfil mesmo sem WebGL 2. Confira o arquivo independente separado dos vídeos quando solicitado. Na prévia sem WebGL 2, os desenhos em SVG também devem se mover.
 14. A classe de RPG do cartão coincide com a revelação e o dado que a justifica está no perfil.
 15. A última cena convida a compartilhar. A prévia no HTML só inclui métricas se a pessoa marcar a opção. Confira sem enviar.
 
+## Storytelling e engajamento
+16. A abertura traz uma pista do perfil e a virada responde a ela com evidência verificável.
+17. Cada cena acrescenta uma pista. A história respeita lacunas, amostras e limites das fontes.
+18. A pergunta final retoma a abertura, convida a uma resposta pessoal e combina com o CTA.
+19. O nome da classe basta para a piada de RPG. O resto soa como uma conversa entre colegas. O convite para compartilhar faz sentido para aquela pessoa, mesmo se ela trabalhar sozinha.
+
+## Avatar e badge
+20. O próprio cliente criou o avatar e o badge para este perfil. O emblema em pixel art remete a uma evidência da história e respeita as preferências da pessoa.
+21. O objeto 3D corresponde à classe. Ele e o emblema são legíveis no cartão final, inclusive em tela pequena. Confira se o desenho, a forma e a cor coincidem nos dois vídeos e no HTML.
+
 ## Como corrigir
 
 | Sintoma | Onde mexer |
 |---|---|
-| Frase longa ou sem graça | `wrapped copy --set chave="..."` (modo free) ou `core/copy.mjs` |
+| Frase longa ou sem graça | Revise o texto e repita `wrapped story --apply=<arquivo>` |
+| Emblema ilegível ou genérico | Redesenhe a grade de `avatar.emblem` ou ajuste `avatar.color`, reaplique o texto completo e revise o cartão nos dois formatos. |
 | Cor ilegível ou monótona | `wrapped theme` com outras cores; a regra de contraste está em `core/theme.mjs` |
 | 3D cortado, escuro ou mal enquadrado | câmera (`Rig`) e posições em `video/src/three.tsx` |
 | Bloco sobrando ou faltando numa cena | `video/prepare.mjs` |

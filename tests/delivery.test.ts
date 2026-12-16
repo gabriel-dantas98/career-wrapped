@@ -39,7 +39,7 @@ describe('personal HTML delivery', () => {
     }
     expect(embedded.scenes).toEqual(linked.scenes);
     expect(embedded.year).toBe(2025);
-    expect(embedded.scenes.at(-1).blocks[0].name).toBe('Bardo das Guildas');
+    expect(embedded.scenes.at(-1).blocks[0].name).toBe('Bardo da Squad');
     expect(JSON.stringify(embedded)).not.toContain('@demo');
     run('prepare', '--pace=fast');
     expect(story('preview.html').clips).toBeUndefined();

@@ -179,8 +179,8 @@ describe('RPG reveal', () => {
       [{ ai: { nightPct: 30, prompts: 100 } }, 'Mago da Madrugada', '30%'],
       [{ ai: { nightPct: 29, prompts: 100 } }, 'Druida dos Prompts', '100 prompts'],
       [{ github: { reviews: 20, prs: 9 } }, 'Paladino do Review', '20 reviews'],
-      [{ luma: { events: 8, hosted: 2 } }, 'Bardo das Guildas', '2 de 8'],
-      [{ linkedin: { posts: 14 } }, 'Cronista da Guilda', '14 publicações'],
+      [{ luma: { events: 8, hosted: 2 } }, 'Bardo da Squad', '2 de 8'],
+      [{ linkedin: { posts: 14 } }, 'Cronista da Squad', '14 publicações'],
       [{ activity: [{ service: 'Linear', count: 13, label: 'tarefas', coverage: 'partial' }] }, 'Explorador de Missões', '13 tarefas (parcial)'],
     ];
     for (const [profile, name, proof] of cases) {

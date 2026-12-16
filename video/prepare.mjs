@@ -8,6 +8,7 @@ import { config } from '../core/lib.mjs';
 import { nf, compact, MONTHS } from '../core/analogies.mjs';
 import { loadTheme, sceneColors, makeTheme } from '../core/theme.mjs';
 import { lines, compactCount } from '../core/copy.mjs';
+import { avatarFor } from '../core/avatar.mjs';
 import { character } from '../core/classes.mjs';
 import { narrative } from '../core/narratives.mjs';
 import { writePreview } from './delivery.mjs';
@@ -56,8 +57,9 @@ export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
       ...(bd ? [{ t: 'sub', text: `Recorde em ${bd.date.split('-').reverse().slice(0, 2).join('/')}: ${bd.count} contribuições num dia só.`, at: 9 }] : []),
     ] });
 
-    if (g.topRepos.length) scene({ tone: 'vivid', kicker: 'No repeat', bars: 2, blocks: [
-      { t: 'h1', text: 'Repos com mais PRs', at: 0 },
+    if (g.topRepos.length || g.reviews) scene({ tone: 'vivid', kicker: 'Revisões e projetos', bars: 2, blocks: [
+      { t: 'art', kind: 'review', height: 520, data: {}, at: 0 },
+      { t: 'h1', text: g.topRepos.length ? 'Repos com mais PRs' : 'De olho no código', at: 0 },
       { t: 'rows', rows: g.topRepos.map((r, i) => ({ a: String(i + 1), b: r.name, c: `${r.prs} PRs` })), at: 1 },
       { t: 'sub', text: `${nf(g.reviews)} reviews no ano.`, at: 5 },
     ] });
@@ -85,7 +87,7 @@ export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
     const parts = t?.parts ?? [];
     const band = ['claude', 'codex', 'cursor'].filter((k) => sourcesOk.includes(k));
     scene({ tone: 'vivid', kicker: band.map((k) => TOOL_NAMES[k]).join(' · '), bars: 3, blocks: [
-      { t: 'h1', text: band.length === 1 ? 'Sua ferramenta de IA no ano.' : L['band.h1'], size: 'lg', at: 0 },
+      { t: 'h1', text: band.length === 1 && !theme.story ? 'Sua ferramenta de IA no ano.' : L['band.h1'], size: 'lg', at: 0 },
       { t: 'art', kind: 'totems', height: 600, data: { tools: band }, at: 3 },
       { t: 'lines', items: [
         ...parts.slice().sort((x, y) => y.pct - x.pct).map(p => `${p.name} · ${p.pct}% dos tokens medidos`),
@@ -141,7 +143,7 @@ export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
   if (m.linkedin) {
     scene({ tone: 'light', kicker: 'LinkedIn', bars: 3, blocks: [
       { t: 'count', to: m.linkedin.newConnections, prefix: '+', unit: 'conexões', at: 0 },
-      { t: 'h1', text: 'Seu ano no LinkedIn.', at: 3 },
+      { t: 'h1', text: L['linkedin.h1'] ?? 'Seu ano no LinkedIn.', at: 3 },
       { t: 'facts', items: [
         ...(m.linkedin.posts != null ? [{ v: nf(m.linkedin.posts), l: 'posts publicados' }] : []),
         ...(m.linkedin.recommendationsReceived != null ? [{ v: nf(m.linkedin.recommendationsReceived), l: 'recomendações recebidas' }] : []),
@@ -156,10 +158,10 @@ export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
     ] });
   }
 
-  if (story?.extra && (sourcesOk.length <= 2 || m.insights?.length)) {
-    scene({ tone: 'vivid', kicker: m.insights?.length ? story.extra.label : story.title, bars: 3, blocks: [
+  if (L['turn.h1'] || (story?.extra && (sourcesOk.length <= 2 || m.insights?.length))) {
+    scene({ tone: 'vivid', kicker: L['turn.h1'] ? 'A virada' : m.insights?.length ? story.extra.label : story.title, bars: 3, blocks: [
       { t: 'pre', text: 'Nos registros disponíveis', at: 0 },
-      { t: 'h1', text: story.extra.text, at: 2 },
+      { t: 'h1', text: L['turn.h1'] ?? story.extra.text, at: 2 },
     ] });
   }
 
@@ -185,9 +187,9 @@ export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
     m.luma ? { s: 'Eventos', v: `${m.luma.events} crachás`, l: `${m.luma.hosted} no palco` } : t && { s: 'Pilha A4', v: t.stackText, l: t.heightCompare },
   ].filter(Boolean).slice(0, 6);
   scene({ tone: 'light', kicker: 'Seu resumo', bars: 4, blocks: [
-    { t: 'card', label: `Career Wrapped ${m.year}`, name: persona.name, who: g?.login ? `@${g.login}` : '', cells, at: 0 },
+    { t: 'card', label: `Career Wrapped ${m.year}`, name: persona.name, avatar: avatarFor(m, theme), who: g?.login ? `@${g.login}` : '', cells, at: 0 },
     ...sub('summary.sub', 6),
-    { t: 'pre', text: 'Compartilhe sua classe com a guilda!', at: 8 },
+    { t: 'pre', text: L['share.pre'] ?? 'Compartilhe com a squad.', at: 8 },
   ] });
 
   let start = 0;

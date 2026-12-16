@@ -1,4 +1,4 @@
-// The jokes. Modes, picked in theme.json:
+// Fallback copy for direct CLI use without an editorial plan. Modes in theme.json:
 //   geek2026 — references from refs/<year>.json, each line computed from the person's numbers;
 //   classic  — timeless analogies (Harry Potter, Guerra e Paz, Torre Eiffel);
 //   free     — the agent writes its own lines into theme.json `copy`; anything missing falls back to geek2026.
@@ -6,13 +6,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { compileStory, LIMITS } from './story.mjs';
 import { narrative } from './narratives.mjs';
 import themes from '../refs/themes.json' with { type: 'json' };
 import { nf, compact, linesAnalogy, MONTH_NAMES } from './analogies.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const COPY_KEYS = ['intro.h1', 'intro.sub', 'github.h1', 'contrib.h1', 'factory.h1', 'repos.sub', 'band.h1', 'prompts.sub', 'tokens.h1', 'tokens.sub', 'a4.h1', 'luma.h1', 'luma.sub', 'quote.sub', 'archetype.pre', 'summary.sub'];
-export const LIMITS = { h1: 92, sub: 110, pre: 60 };
+export { LIMITS };
 
 export function loadRefs(year) {
   const f = join(here, '..', 'refs', `${year}.json`);
@@ -65,8 +66,6 @@ function geek(m, R) {
   };
   return {
     ...base,
-    'intro.h1': R.strangerthings ? 'Seu ano teve mais plot twist que o final de Stranger Things.' : base['intro.h1'],
-    'intro.sub': 'Aperta o play. Sem spoiler, prometo.',
     'github.h1': g && gta ? `Dá ${nf(g.perBusinessDay, 1)} por dia útil. Ninguém aqui esperou ${gta.waitYears} anos por um lançamento.` : base['github.h1'],
     'contrib.h1': g && peakRef && peakLine[peakRef.id] ? `${cap(MONTH_NAMES[g.peakMonth])} foi seu pico. ${peakLine[peakRef.id]}` : base['contrib.h1'],
     'factory.h1': g && odyssey ? `Dá ${nf(g.linesAdded / odyssey.verses, g.linesAdded / odyssey.verses < 10 ? 1 : 0)} Odisseias de Homero em versos. O Nolan só filmou uma.` : base['factory.h1'],
@@ -99,8 +98,9 @@ function themed(m, pack) {
   return base;
 }
 
-/** Lines for every copy key. Lines the agent saved with `wrapped copy --set` win in any mode, if they fit. */
+/** A model-authored story must validate in full. Only manual mode uses fallback lines. */
 export function lines(m, theme, story = narrative(m, theme?.variant)) {
+  if (theme?.story) return compileStory(m, theme, theme.story);
   const R = loadRefs(m.year);
   const mode = theme?.refs ?? 'geek';
   const out = Object.hasOwn(themes, mode) ? themed(m, themes[mode]) : mode === 'classic' ? classic(m) : geek(m, R);
@@ -112,6 +112,10 @@ export function lines(m, theme, story = narrative(m, theme?.variant)) {
       const lead = story.intro + ' ' + story.detail + '.';
       out['intro.sub'] = lead.length <= LIMITS.sub ? lead : story.detail + '.';
     }
+  }
+  if (!Object.hasOwn(themes, mode)) {
+    out['intro.h1'] = story?.intro ?? 'O que ficou registrado no seu ano?';
+    out['intro.sub'] = story ? story.detail + '.' : m.activity?.[0]?.service;
   }
   if (m.github && m.github.linesAdded < 50) out['factory.h1'] = 'Até uma linha muda o resultado.';
   if (m.ai?.nightPct == null) out['prompts.sub'] = null;

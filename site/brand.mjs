@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Generates the logo, the README banner and the social preview as plain SVG, so the art stays
-// reproducible and editable. Run: node site/brand.mjs  →  assets/logo.svg, assets/banner.svg, assets/social.svg
+// Generates the logo, the README banner and the social preview from SVG, so the art stays
+// reproducible and editable. Run: node site/brand.mjs  →  assets/logo.svg, assets/banner.svg, assets/social.png
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -80,5 +81,6 @@ const logo = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" v
 mkdirSync(join(root, 'assets'), { recursive: true });
 writeFileSync(join(root, 'assets', 'logo.svg'), logo);
 writeFileSync(join(root, 'assets', 'banner.svg'), hero(1280, 640));
-writeFileSync(join(root, 'assets', 'social.svg'), hero(1280, 640));
-console.log('assets/logo.svg, assets/banner.svg, assets/social.svg');
+// The README and the social preview share one source of truth.
+execFileSync('inkscape', [join(root, 'assets', 'banner.svg'), '--export-filename=' + join(root, 'assets', 'social.png')]);
+console.log('assets/logo.svg, assets/banner.svg, assets/social.png');

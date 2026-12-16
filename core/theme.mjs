@@ -131,10 +131,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (cfg.args.name) theme.name = cfg.args.name;
   if (!cfg.args.show) {
     theme.copy = prev.copy ?? {};
+    theme.story = prev.story;
     theme.variant = cfg.args.variant ?? prev.variant;
     if (cfg.args.colors && !theme.colors.length) { console.error('Não entendi as cores. Use hex (#FF2E88) ou nomes (rosa, roxo, ciano).'); process.exit(1); }
     mkdirSync(cfg.outDir, { recursive: true });
-    writeFileSync(file, JSON.stringify(theme, null, 2) + '\n');
+    writeFileSync(file, JSON.stringify(theme, null, 2) + '\n', { mode: 0o600 });
   }
   console.log(`tema "${theme.name}": ${theme.colors.join(' ')} · referências: ${theme.refs}`);
   for (const tone of ['dark', 'vivid', 'light']) {
