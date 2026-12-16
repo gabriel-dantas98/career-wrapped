@@ -9,6 +9,7 @@
 import themes from '../refs/themes.json' with { type: 'json' };
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { checkSoundtrack } from './soundtracks.mjs';
 import { config } from './lib.mjs';
 
 export const PRESETS = {
@@ -131,7 +132,7 @@ export function sceneColors(theme, i, tone = 'dark') {
   return { bg, fg, accent, label, display, panel, panelLabel, decorOpacity, palette };
 }
 
-export function makeTheme({ colors, preset, refs = 'geek2026', name } = {}) {
+export function makeTheme({ colors, preset, refs = 'geek2026', name, soundtrack = 'auto' } = {}) {
   const parsed = (colors ? String(colors).split(/[,\s]+/).filter(Boolean).map(parseColor).filter(Boolean) : []);
   const fromPreset = PRESETS[preset]?.colors;
   const cs = parsed.length ? parsed : fromPreset ?? PRESETS.oceano.colors;
@@ -143,6 +144,7 @@ export function makeTheme({ colors, preset, refs = 'geek2026', name } = {}) {
     colors: filled,
     ink: shade(filled[0], 0.06, 0.5),
     refs: REF_MODES.includes(refs) ? refs : 'geek2026',
+    soundtrack: checkSoundtrack(soundtrack),
     copy: {},
   };
 }
@@ -163,6 +165,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (cfg.args.refs) theme.refs = cfg.args.refs;
   if (cfg.args.name) theme.name = cfg.args.name;
   if (!cfg.args.show) {
+    theme.soundtrack = checkSoundtrack(cfg.args.soundtrack ?? prev.soundtrack ?? 'auto');
     theme.copy = prev.copy ?? {};
     theme.story = prev.story;
     theme.variant = cfg.args.variant ?? prev.variant;
@@ -170,7 +173,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     mkdirSync(cfg.outDir, { recursive: true });
     writeFileSync(file, JSON.stringify(theme, null, 2) + '\n', { mode: 0o600 });
   }
-  console.log(`tema "${theme.name}": ${theme.colors.join(' ')} · referências: ${theme.refs}`);
+  console.log(`tema "${theme.name}": ${theme.colors.join(' ')} · referências: ${theme.refs} · trilha: ${theme.soundtrack}`);
   for (const tone of ['dark', 'vivid', 'light']) {
     const c = sceneColors(theme, 0, tone);
     console.log(`  ${tone} · fundo ${c.bg} · cartão ${c.panel}`);

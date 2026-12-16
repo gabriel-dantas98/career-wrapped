@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { runInNewContext } from 'node:vm';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { soundtracks, selectSoundtrack } from '../core/soundtracks.mjs';
+import { stories } from '../core/stories.mjs';
+import { makeTheme } from '../core/theme.mjs';
+import { buildScript } from '../video/prepare.mjs';
+import { renderKey } from '../video/delivery.mjs';
+import { synth } from '../video/music.mjs';
+
+const demo = JSON.parse(readFileSync(join(__dirname, '../examples/demo.json'), 'utf8'));
+const names = Object.keys(soundtracks);
+
+describe('soundtracks', () => {
+  it('selects from profile aggregates without relying on prompt contents or pace', () => {
+    const picks = Array.from({ length: 100 }, (_, i) =>
+      selectSoundtrack({ year: 2026, ai: { prompts: i } }, makeTheme()));
+    expect(new Set(picks)).toEqual(new Set(names));
+    const other = { ...demo, ai: { ...demo.ai, topPrompt: null } };
+    expect(buildScript(other, makeTheme(), 'fast').soundtrack).toBe(buildScript(demo).soundtrack);
+    for (const value of ['nope', 'toString', '', ['lofi']]) {
+      expect(() => makeTheme({ soundtrack: value })).toThrow(/--soundtrack/);
+    }
+  });
+
+  it('keeps the same visuals and invalidates cached media when only the score changes', () => {
+    const scripts = names.map(soundtrack => buildScript(demo, makeTheme({ soundtrack })));
+    expect(scripts.map(s => s.soundtrack)).toEqual(names);
+    expect(new Set(scripts.map(s => renderKey(s, 'demo'))).size).toBe(names.length);
+    for (const script of scripts) expect(script.scenes).toEqual(scripts[0].scenes);
+  });
+
+  it('opens each arrangement with different audio', () => {
+    const hashes = names.map(name => createHash('sha256').update(synth(2, [0], name)).digest('hex'));
+    expect(new Set(hashes).size).toBe(names.length);
+  });
+
+  it.each(names)('matches the stereo %s track in the bundled offline worker', soundtrack => {
+    const html = stories(buildScript(demo), demo.sources);
+    const source = html.split('id="synth">')[1].split('</script>')[0];
+    let output: Buffer;
+    const self = {
+      onmessage: (_event: unknown) => {},
+      postMessage: (buffer: ArrayBuffer) => { output = Buffer.from(buffer); },
+    };
+    runInNewContext(source, { self, TextEncoder, Math });
+    const seconds = 6, starts = [0, 1];
+    const audio = synth(seconds, starts, soundtrack);
+    expect(audio.toString('ascii', 0, 4)).toBe('RIFF');
+    expect(audio.readUInt16LE(22)).toBe(2);
+    expect(audio.readUInt32LE(24)).toBe(44100);
+    expect(audio.length).toBe(44 + seconds * 44100 * 4);
+    expect(audio.equals(synth(seconds, starts, soundtrack))).toBe(true);
+    expect(audio.equals(synth(seconds, [], soundtrack))).toBe(false);
+    self.onmessage({ data: { seconds, starts, soundtrack } });
+    expect(audio.equals(output!)).toBe(true);
+  });
+});

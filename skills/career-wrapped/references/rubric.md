@@ -25,7 +25,7 @@ Abra cada PNG em `review/` e `review-horizontal/` dessa execução. Confira tamb
 12. Os relatórios `review/review.json` e `review-horizontal/review.json` estão sem alertas. Verifique texto e rótulos (7:1), contadores e títulos grandes em destaque (4,5:1) e elementos gráficos (3:1). Confira a leitura no celular, inclusive nos cartões e no resumo final. Com `--scene`, cada relatório cobre só as cenas selecionadas.
 
 ## Reprodução e encerramento
-13. O HTML avança sozinho após o play, com as mesmas cenas, transições e trilha dos vídeos. A troca de orientação mantém a posição. Confira o movimento da ilustração em dois instantes da mesma cena. O player final deve reproduzir os MP4 do perfil mesmo sem WebGL 2. Confira o arquivo independente separado dos vídeos quando solicitado. Na prévia sem WebGL 2, os desenhos em SVG também devem se mover.
+13. O HTML avança sozinho após o play, com as mesmas cenas, transições e trilha dos vídeos. Confira a trilha na transcrição e ouça uma troca de cena nos dois formatos. A troca de orientação mantém a posição. Confira o movimento da ilustração em dois instantes da mesma cena. O player final deve reproduzir os MP4 do perfil mesmo sem WebGL 2. Confira o arquivo independente separado dos vídeos quando solicitado. Na prévia sem WebGL 2, os desenhos em SVG também devem se mover.
 14. A classe de RPG do cartão coincide com a revelação e o dado que a justifica está no perfil.
 15. A última cena convida a compartilhar. A prévia no HTML só inclui métricas se a pessoa marcar a opção. Confira sem enviar.
 

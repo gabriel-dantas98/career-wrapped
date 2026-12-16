@@ -81,7 +81,7 @@ function useTrack(enabled: boolean) {
       worker.terminate();
     };
     worker.onerror = () => { worker.terminate(); setUrl(''); };
-    worker.postMessage({ seconds: durationInFrames / fps, starts: scenes.map(s => s.from / script.barFrames) });
+    worker.postMessage({ soundtrack: script.soundtrack, seconds: durationInFrames / fps, starts: scenes.map(s => s.from / script.barFrames) });
     return () => {
       worker.terminate();
       URL.revokeObjectURL(source);

@@ -1,3 +1,5 @@
+import { arrange } from './grooves.mjs';
+
 export const BPM = 120;
 const SR = 44100;
 
@@ -18,9 +20,10 @@ function rng(seed) {
 
 /**
  * @param {number} seconds total length
- * @param {number[]} dropBars bars where a scene starts (gets a crash + riser before it)
+ * @param {number[]} dropBars bars where a scene starts
+ * @param {string} soundtrack resolved arrangement, shared by the offline player and video
  */
-export function waveform(seconds, dropBars = []) {
+export function waveform(seconds, dropBars = [], soundtrack = 'synthpop') {
   const n = Math.ceil(seconds * SR);
   const L = new Float32Array(n), R = new Float32Array(n);
   const beat = 60 / BPM, bar = beat * 4, step = beat / 4;
@@ -31,6 +34,13 @@ export function waveform(seconds, dropBars = []) {
   const add = (buf, i, v) => { if (i >= 0 && i < n) buf[i] += v; };
   const both = (i, v, pan = 0) => { add(L, i, v * (1 - pan)); add(R, i, v * (1 + pan)); };
 
+  const context = { sr: SR, bar, totalBars, drops, noise, both, midi };
+  if (soundtrack === 'synthpop') synthpop(context, step);
+  else arrange(soundtrack, context);
+  return encode(L, R, beat);
+}
+
+function synthpop({ bar, totalBars, drops, noise, both }, step) {
   for (let b = 0; b < totalBars; b++) {
     const t0 = b * bar;
     const chord = CHORDS[b % 4];
@@ -62,9 +72,8 @@ export function waveform(seconds, dropBars = []) {
       if ((full || outro) ? onBeat : s % 8 === 0) {
         for (let k = 0; k < 0.35 * SR; k++) {
           const t = k / SR;
-          const f = 45 + 110 * Math.exp(-t * 28);
           const ph = 2 * Math.PI * (45 * t + (110 / 28) * (1 - Math.exp(-t * 28)));
-          both(iS + k, Math.sin(ph) * Math.exp(-t * 9) * 0.55 * (f > 0 ? 1 : 0));
+          both(iS + k, Math.sin(ph) * Math.exp(-t * 9) * 0.55);
         }
       }
       // Clap on 2 and 4.
@@ -121,7 +130,10 @@ export function waveform(seconds, dropBars = []) {
       }
     }
   }
+}
 
+function encode(L, R, beat) {
+  const n = L.length;
   // Sidechain-style pumping on everything but the kick is approximated by a gentle
   // beat-synced gain dip, then soft clip and fades.
   const fadeIn = 0.3 * SR, fadeOut = 2.5 * SR;

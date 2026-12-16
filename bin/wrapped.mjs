@@ -25,8 +25,9 @@ const HELP = `wrapped <comando> [--year=AAAA] [--out=.wrapped] [--profile=nome]
              --luma-ics=<arquivo>  --talks=<URL>  --linkedin-export=<zip>
              Luma com --profile exige --luma-ics ou --talks. LUMA_ICS_URL só vale sem perfil.
   theme      cores e referências: --colors="#ff2e88,roxo,ciano" | --preset=<nome>  --refs=comic|music|cinema|nerd|culture|geek|classic|free
+             --soundtrack=auto|synthpop|lofi|bossa|arcade escolhe a trilha
              --variant=nome alterna o relato sem trocar os dados
-             --list mostra os presets; --show mostra o tema atual com contraste
+             --list mostra presets e trilhas. --show mostra o tema atual com contraste
   story      agregados para o modelo do agente. --plan=plano.json e depois --apply=texto.json
              --clear remove o plano e restaura as frases anteriores
   insights   cruzamentos mensais entre fontes do perfil
@@ -197,7 +198,10 @@ switch (cmd) {
   case 'theme':
     if (rest.includes('--list')) {
       const { PRESETS } = await import('../core/theme.mjs');
+      const { soundtracks } = await import('../core/soundtracks.mjs');
       for (const [k, p] of Object.entries(PRESETS)) console.log(`${k.padEnd(10)} ${p.label}  ${p.colors.join(' ')}`);
+      console.log('Trilhas (--soundtrack=auto por padrão)');
+      for (const [k, label] of Object.entries(soundtracks)) console.log(k.padEnd(10) + ' ' + label);
     } else node('core/theme.mjs');
     break;
   case 'insights': {

@@ -14,7 +14,7 @@ Siga `skills/career-wrapped/SKILL.md`. A skill também é exposta em `.claude/sk
 | `collectors/` | um arquivo por fonte (GitHub, Claude, Codex, Cursor, LinkedIn, Luma e agregados de atividade autorizados); cada um grava `.wrapped/data/<fonte>.json` |
 | `core/` | relatos por perfil, cruzamentos mensais, HTML, métricas e analogias (`build`, `analogies`), tema e contraste (`theme`), frases (`copy`) |
 | `refs/<ano>.json` | referências anuais e temáticas com fontes |
-| `video/` | roteiro (`prepare`), trilha (`music`), render (`render`), autoavaliação (`review`), cenas Remotion + three.js (`src/`) |
+| `video/` | roteiro (`prepare`), trilhas (`music`, `soundtrack`, `grooves`), render (`render`), autoavaliação (`review`), cenas Remotion + three.js (`src/`) |
 | `skills/` | `career-wrapped` (gera) e `verifying-career-wrapped` (testa a skill em outros harnesses) |
 | `examples/demo.json` | números fictícios para testar sem conectar nada |
 | `evals/` | cenários sintéticos, verificações do fluxo e rubrica editorial |
@@ -33,6 +33,7 @@ Siga `skills/career-wrapped/SKILL.md`. A skill também é exposta em `.claude/sk
 - Antes de entregar qualquer alteração do repositório, execute **`npm run eval`**, `npm test` e `npm run typecheck`. O CI também executa os três. Investigue as falhas, corrija e rode de novo. Registre o resultado e a localização do relatório de evals.
 - Para mudanças na skill, no roteiro ou nos evals, execute também **`npm run eval:live`** em ambiente com Codex CLI autenticado. Use só os cenários fictícios. Se a autenticação ou o ambiente impedir a execução, informe o bloqueio e separe os resultados locais da avaliação com modelo. Consulte [evals/README.md](evals/README.md).
 - Para mudanças visuais, rode `wrapped review --format=both --scene=<n>` e abra cada PNG das duas orientações. Se afetar a gravação pública, atualize as mídias com `npm run demo:render` e valide com `npm run demo:site`, `npm run test:player` e `npm run test:exports`.
+- Para mudanças na música, confira a trilha dos vídeos e do player offline. `npm run demo:render` também atualiza as amostras e as formas de onda em `assets/trilhas/`. Para regenerar só as amostras, rode `npm run demo:tracks`.
 - Se mudar a identidade visual, use `npm run brand` com Inkscape para gerar o logo, o banner e a imagem social em PNG.
 - Se o modelo 3D da insígnia mudar, rode `npm run badges` e confira a galeria na landing em tela pequena e grande.
 - Para uma retrospectiva pessoal, siga a skill. Faça a análise, aplique o plano e crie o avatar e o badge em cada cliente antes de exportar. Mantenha dados pessoais fora dos evals.

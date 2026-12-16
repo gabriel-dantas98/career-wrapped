@@ -203,7 +203,9 @@ describe('model-authored story', () => {
       expect(() => run('story', '--apply=texto.json')).toThrow(/uma pergunta/);
       writeFileSync(join(dir, 'texto.json'), JSON.stringify({ planId, copy, avatar }));
       expect(JSON.parse(run('story', '--apply=texto.json'))).toEqual(compileStory(metrics, theme, story));
+      run('theme', '--soundtrack=bossa');
       run('theme', '--preset=oceano');
+      expect(JSON.parse(run('story'))).toMatchObject({ soundtrack: 'bossa', snapshot });
       expect(JSON.parse(readFileSync(join(dir, 'theme.json'), 'utf8')).story.avatar).toEqual(avatar);
       const approved = run('copy', '--show');
       writeFileSync(join(dir, 'texto.json'), JSON.stringify({ planId, copy: {}, avatar }));

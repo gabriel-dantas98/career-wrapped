@@ -21,6 +21,7 @@
 ## What you get
 
 - **Video** in portrait (1080×1920) and landscape (1920×1080), with a synchronized soundtrack. The 14-scene demo lasts 112 seconds, or 84 with `--pace=fast`.
+- **Four original soundtracks.** Listen to [lo-fi](assets/trilhas/lofi.mp3), [bossa](assets/trilhas/bossa.mp3), [arcade](assets/trilhas/arcade.mp3) and [synth-pop](assets/trilhas/synthpop.mp3). Each track is synthesized locally and follows the scene cuts. Add “with a bossa soundtrack” to your prompt to pick one.
 - **Offline HTML** with the same scenes, animation, transitions and soundtrack as the videos. Press play to watch continuously. Use the arrows, swipe or pick a scene to jump ahead.
 - **An RPG class** with a skill and a supporting metric. For example, someone who reviewed more PRs than they opened may unlock Paladino do Review. The first matching rule in [classes.mjs](core/classes.mjs) wins.
 - **Sharing at the end** with a text preview. The message includes the class, year and public project link. Adding the card metrics is optional. Use your device’s share sheet or copy the text.
@@ -57,6 +58,18 @@ node bin/wrapped.mjs export --standalone --out=.wrapped/demo
 
 Run `node bin/wrapped.mjs theme --out=.wrapped/demo --show` to inspect the palette. The theme adjusts colors to keep contrast at or above 7:1 for body text and labels and 4.5:1 for large numbers and headlines. The `review` command checks each scene, including cards and changes in brightness from animated backgrounds. It writes the results to `review/review.json` and `review-horizontal/review.json` in the output folder.
 
+### How do I change the soundtrack?
+
+Automatic selection uses the profile, year, variant and activity counts. The same inputs reproduce the same choice. Different people can get the same track. The selection makes no assumptions about musical taste.
+
+```bash
+node bin/wrapped.mjs theme --list
+node bin/wrapped.mjs theme --out=.wrapped/demo --soundtrack=bossa
+node bin/wrapped.mjs html --out=.wrapped/demo --preview
+```
+
+Choose `lofi`, `bossa`, `arcade`, `synthpop` or `auto`. The theme saves your choice. Run `export` again with the same profile, year and directory to update both videos and the final HTML. The approved script and badge stay intact. The `--refs=music` option controls references in the text and works with any soundtrack.
+
 ### Which file should I open?
 
 | File | How to use it |
@@ -73,7 +86,7 @@ Use `video --format=vertical` or `video --format=horizontal` for a single video.
 
 The [public demo](https://gabriel-dantas98.github.io/career-wrapped/demo.html) uses two full 30 fps MP4s rendered from the fictional data in `examples/demo.json`. The player loads the current orientation and preserves playback position on rotation. If the video fails, the browser animates the script locally. Personal HTML files remain independent of the site.
 
-After changing the demo script, music or composition, run `npm run demo:render` with FFmpeg installed. It regenerates the 720×1280 and 1280×720 videos, manifest and HTML. Commit the landing previews, poster and `site/frames/` images alongside both videos and `site/demo-media.json`. GitHub Pages runs `npm run demo:site` to check the manifest and build the HTML. Use `npm run test:player` with Chrome or set `CHROME_BIN` to your Chromium executable to check animation without WebGL.
+The public demo uses lo-fi. To refresh just the 16-second previews and waveforms, run `npm run demo:tracks` with FFmpeg and commit `assets/trilhas/`. After changing the demo script, music or composition, run `npm run demo:render` with FFmpeg installed. It regenerates the 720×1280 and 1280×720 videos, manifest and HTML. Commit the landing previews, poster and `site/frames/` images alongside both videos and `site/demo-media.json`. GitHub Pages runs `npm run demo:site` to check the manifest and build the HTML. Use `npm run test:player` with Chrome or set `CHROME_BIN` to your Chromium executable to check animation without WebGL.
 
 Use `npm run badges` to generate the six sample badges for the landing page with FFmpeg and the same 3D models as the final card. The personal badge download in the HTML player is a transparent 1024 × 1024 PNG.
 

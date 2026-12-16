@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { waterComparison } from '../core/ai.mjs';
+import { selectSoundtrack } from '../core/soundtracks.mjs';
 import { config } from '../core/lib.mjs';
 import { nf, compact, MONTHS } from '../core/analogies.mjs';
 import { loadTheme, sceneColors, makeTheme } from '../core/theme.mjs';
@@ -212,7 +213,7 @@ export function buildScript(m, theme = makeTheme(), pace = 'relaxed') {
     s.frames = s.bars * BAR_FRAMES;
     start += s.bars;
   }
-  return { fps: FPS, barFrames: BAR_FRAMES, year: m.year, totalBars: start, durationInFrames: start * BAR_FRAMES, music: 'music.wav', theme: { name: theme.name, ink: theme.ink }, scenes };
+  return { fps: FPS, barFrames: BAR_FRAMES, year: m.year, totalBars: start, durationInFrames: start * BAR_FRAMES, music: 'music.wav', soundtrack: selectSoundtrack(m, theme), theme: { name: theme.name, ink: theme.ink }, scenes };
 }
 
 export function prepare(cfg, preview = true) {
@@ -227,9 +228,9 @@ export function prepare(cfg, preview = true) {
   const dir = join(cfg.outDir, 'video');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'props.json'), JSON.stringify(script, null, 2) + '\n');
-  const starts = []; let b = 0; for (const s of script.scenes) { starts.push(b); b += s.bars; }
-  writeFileSync(join(dir, 'music.wav'), synth(script.durationInFrames / FPS, starts));
-  console.log(`roteiro: ${script.scenes.length} cenas, ${script.durationInFrames / FPS}s, tema "${script.theme.name}" → ${dir}`);
+  const starts = script.scenes.map(s => s.from / script.barFrames);
+  writeFileSync(join(dir, 'music.wav'), synth(script.durationInFrames / FPS, starts, script.soundtrack));
+  console.log(`roteiro: ${script.scenes.length} cenas, ${script.durationInFrames / FPS}s, tema "${script.theme.name}", trilha "${script.soundtrack}" → ${dir}`);
   return { script, sources: m.sources };
 }
 
