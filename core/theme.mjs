@@ -149,7 +149,11 @@ export function makeTheme({ colors, preset, refs = 'geek2026', name } = {}) {
 
 export function loadTheme(cfg) {
   const f = join(cfg.outDir, 'theme.json');
-  return existsSync(f) ? { ...makeTheme(), ...JSON.parse(readFileSync(f, 'utf8')) } : makeTheme();
+  if (!existsSync(f)) return makeTheme();
+  const theme = { ...makeTheme(), ...JSON.parse(readFileSync(f, 'utf8')) };
+  // theme.json can be hand-edited; an empty array bypasses CLI validation and crashes prepare/build.
+  if (!theme.colors?.length) theme.colors = makeTheme().colors;
+  return theme;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

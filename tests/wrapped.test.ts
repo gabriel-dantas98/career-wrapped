@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { tokenAnalogies, linesAnalogy, compact } from '../core/analogies.mjs';
-import { makeTheme, sceneColors, sceneContrast, contrast, parseColor, PRESETS } from '../core/theme.mjs';
+import { makeTheme, loadTheme, sceneColors, sceneContrast, contrast, parseColor, PRESETS } from '../core/theme.mjs';
 import { lines, COPY_KEYS, LIMITS, loadRefs } from '../core/copy.mjs';
 import { buildScript, BAR_FRAMES } from '../video/prepare.mjs';
 import { synth } from '../video/music.mjs';
@@ -32,6 +32,14 @@ describe('theme', () => {
     expect(parseColor('#f2a')).toBe('#FF22AA');
     expect(parseColor('roxo')).toBe('#7B2FF7');
     expect(parseColor('nope')).toBeNull();
+  });
+
+  it('falls back when theme.json saves an empty colors array', () => {
+    const out = mkdtempSync(join(tmpdir(), 'wrapped-theme-'));
+    writeFileSync(join(out, 'theme.json'), JSON.stringify({ colors: [], refs: 'geek2026' }));
+    const theme = loadTheme({ outDir: out });
+    expect(theme.colors.length).toBeGreaterThan(0);
+    expect(sceneColors(theme, 0, 'dark').bg).toMatch(/^#/);
   });
 
   it('checks decoration and card backgrounds independently of the base palette', () => {
