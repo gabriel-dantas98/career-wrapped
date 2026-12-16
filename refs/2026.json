@@ -12,6 +12,13 @@
       "sources": ["https://blog.samaltman.com/the-gentle-singularity", "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8"]
     },
     {
+      "id": "saborEnergetico",
+      "title": "Sabor energético",
+      "kind": "meme",
+      "facts": ["A busca por Meme Sabor Energético aparece na categoria Virou meme do levantamento Pesquisas do ano de 2026 do Google no Brasil. A expressão pode virar uma brincadeira com o sabor improvável de uma bebida."],
+      "sources": ["https://trends.withgoogle.com/pt-br/year-in-search/2026/br/"]
+    },
+    {
       "id": "waterContainers",
       "title": "Embalagens no Brasil",
       "kind": "comparison",

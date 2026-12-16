@@ -17,7 +17,7 @@ Abra cada PNG em `review/` e `review-horizontal/` dessa execução. Confira tamb
 
 ## Conteúdo
 8. Os números batem com o `wrapped.json` da mesma execução e estão nas cenas certas.
-9. O humor combina com o dado. As referências externas têm respaldo em `refs/themes.json` ou `refs/<ano>.json` e respeitam o período.
+9. O humor combina com o dado. As referências externas têm respaldo em `refs/themes.json` ou `refs/<ano>.json` e respeitam o período. Uma referência a meme tem contexto brasileiro e evidência no ano retratado, salvo pedido de nostalgia. A graça funciona sem explicar o meme.
 10. O tom brinca com a pessoa e nunca debocha dela nem de ninguém.
 
 ## Cor

@@ -63,6 +63,21 @@ describe('copy', () => {
     }
   });
 
+  it('uses the annual water joke only with the matching time and year', () => {
+    const m = fixture();
+    const theme = makeTheme({ refs: 'cinema' });
+    expect(lines(m, theme)['tokens.h1']).toContain('Água sabor');
+    expect(lines({ ...m, year: 2025 }, theme)['tokens.h1']).not.toContain('Água sabor');
+    m.ai.peakHour = 14;
+    expect(lines(m, theme)['tokens.h1']).not.toContain('durmo cedo');
+    m.ai.prompts = 6216;
+    expect(lines(m, theme)['tokens.sub']).not.toBe('Não deu.');
+    m.ai.prompts = 10000;
+    expect(lines(m, theme)['tokens.sub']).toBe('Não deu.');
+    m.ai.prompts = 157000;
+    expect(lines(m, theme)['tokens.h1']).toContain('galão');
+  });
+
   it('has facts and a source for every 2026 reference', () => {
     const refs = loadRefs(2026);
     expect(refs).not.toBeNull();

@@ -99,6 +99,22 @@ function themed(m, pack) {
   return base;
 }
 
+// The illustration sets up the joke. Only use a topical reference in its own year.
+function waterLines({ unit, full, percent }, hour, refs) {
+  if (unit === 'galao') return ['“Quem acabar troca o galão.”', 'O último gole tá lá até hoje.'];
+  if (unit === 'cocaCola') {
+    if (full === 1 && !percent) return ['“Leva a Coca que eu levo o gelo.”', 'O gelo ficou em casa.'];
+    return ['“Uma de dois litros dá pra todo mundo.”', 'Não deu.'];
+  }
+  if (hour != null && (hour >= 22 || hour < 4)) {
+    const setup = refs?.saborEnergetico ? 'Água sabor “hoje eu durmo cedo”.' : '“Hoje eu durmo cedo.”';
+    return [setup, 'Seu pico de prompts foi às ' + String(hour).padStart(2, '0') + 'h.'];
+  }
+  return full
+    ? ['A latinha é de Monster.', 'O conteúdo é de bebedouro.']
+    : ['Nem encheu a latinha.', 'Dava pra ter usado um copo.'];
+}
+
 /** A model-authored story must validate in full. Only manual mode uses fallback lines. */
 export function lines(m, theme, story = narrative(m, theme?.variant)) {
   if (theme?.story) return compileStory(m, theme, theme.story);
@@ -127,16 +143,12 @@ export function lines(m, theme, story = narrative(m, theme?.variant)) {
   if (m.tokens && m.tokens.total < 100_000_000 && (mode === 'geek' || mode === 'geek2026')) out['tokens.sub'] = null;
   const water = waterScale(m.ai?.prompts);
   if (water) {
-    const jokes = {
-      monster: water.full ? 'A cafeína ficou fora da conta.' : 'A latinha ainda tem vaga.',
-      cocaCola: 'O gás ficou no backlog.',
-      galao: 'O bebedouro pediu reforços.',
-    };
-    const joke = themes[mode]?.water ?? jokes[water.unit];
+    const hour = m.ai.peakHour;
+    const [setup, payoff] = waterLines(water, hour, R);
     if (m.tokens) {
-      out['tokens.h1'] = joke;
-      if (m.tokens.readingText) out['tokens.sub'] = 'Ler tudo levaria ' + m.tokens.readingText + '.';
-    } else if (m.ai.peakHour != null) out['prompts.sub'] = joke;
+      out['tokens.h1'] = setup;
+      out['tokens.sub'] = payoff;
+    } else if (hour != null) out['prompts.sub'] = setup + ' ' + payoff;
   }
   out['quote.sub'] ??= m.ai?.topPrompt ? 'Esse já merecia um atalho no teclado.' : null;
   for (const [k, v] of Object.entries(theme?.copy ?? {})) {
