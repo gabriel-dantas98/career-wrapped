@@ -40,6 +40,7 @@ export type Script = {
   totalBars: number;
   durationInFrames: number;
   music: string;
+  soundtrack?: string;
   theme: { name: string; ink: string };
   scenes: Scene[];
 };

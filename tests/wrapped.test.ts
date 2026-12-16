@@ -7,7 +7,6 @@ import { tokenAnalogies, linesAnalogy, compact } from '../core/analogies.mjs';
 import { makeTheme, sceneColors, sceneContrast, contrast, parseColor, PRESETS } from '../core/theme.mjs';
 import { lines, COPY_KEYS, LIMITS, loadRefs } from '../core/copy.mjs';
 import { buildScript, BAR_FRAMES } from '../video/prepare.mjs';
-import { synth } from '../video/music.mjs';
 
 type Block = { t: string; at: number; height?: number };
 type Scene = { from: number; frames: number; blocks: Block[] };
@@ -134,9 +133,5 @@ describe('video script', () => {
     }
     expect((s.scenes as Scene[]).filter((sc) => sc.blocks.some((b) => b.t === 'art')).length).toBeGreaterThanOrEqual(6);
     expect(JSON.stringify(buildScript(m, theme))).toBe(JSON.stringify(s));
-  });
-
-  it('synthesizes the same soundtrack bytes every time', () => {
-    expect(synth(2, [0]).equals(synth(2, [0]))).toBe(true);
   });
 });

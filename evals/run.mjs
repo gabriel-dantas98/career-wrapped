@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { soundtracks } from '../core/soundtracks.mjs';
 import { makeTheme } from '../core/theme.mjs';
 import { compileStory } from '../core/story.mjs';
 import { buildScript } from '../video/prepare.mjs';
@@ -45,11 +46,13 @@ for (const item of suite) {
     mkdirSync(dest);
     mkdirSync(dir, { recursive: true });
     const metrics = { profile: item.id, year: 2026, ...item.metrics };
-    const theme = makeTheme({ refs: item.refs, preset: item.preset });
+    const theme = makeTheme({ refs: item.refs, preset: item.preset, soundtrack: item.soundtrack });
     write(join(dir, 'wrapped.json'), metrics);
-    write(join(dir, 'theme.json'), theme);
+    // Start on auto so an explicit preference must survive the actual theme command.
+    write(join(dir, 'theme.json'), { ...theme, soundtrack: 'auto' });
     const cli = (...args) => execFileSync(process.execPath, [join(root, 'bin/wrapped.mjs'), ...args,
       '--profile=' + item.id, '--year=2026'], { cwd: work, encoding: 'utf8', stdio: 'pipe' });
+    if (!live && item.soundtrack) cli('theme', '--soundtrack=' + item.soundtrack);
     const input = JSON.parse(cli('story'));
     write(join(dest, 'input.json'), input);
     if (live) {
@@ -78,6 +81,8 @@ for (const item of suite) {
     write(join(dest, 'result.json'), data);
     Object.assign(row.checks, {
       profile: isDeepStrictEqual(JSON.parse(read(join(dir, 'wrapped.json'))), metrics) && saved.refs === item.refs,
+      soundtrack: saved.soundtrack === theme.soundtrack && Object.hasOwn(soundtracks, script.soundtrack) && script.soundtrack === (item.soundtrack ?? input.soundtrack)
+        && html.includes(soundtracks[script.soundtrack]),
       timeline: isDeepStrictEqual(script, buildScript(metrics, { ...theme, story: saved.story })),
       ...storyChecks(item, copy, scenes),
       ...avatarChecks(avatar, scenes.at(-1).blocks[0], emblems),

@@ -4,13 +4,13 @@ A suíte segue o [guia de evals da OpenAI](https://developers.openai.com/blog/ev
 
 | Caso | Evidência esperada |
 |---|---|
-| `agenda` | O palco de maio dá sentido à abertura musical. O emblema de referência é um microfone. |
+| `agenda` | O palco de maio dá sentido à abertura musical. A prévia preserva a trilha de bossa solicitada. O emblema de referência é um microfone. |
 | `coincidencia` | O roteiro associa março a 34 contribuições e 8 novas conexões, sem inferir causa. O emblema mostra dois picos alinhados sobre uma tira de filme. |
 | `parcial` | A virada identifica as 17 tarefas do Linear como um recorte. O emblema é um balão de quadrinhos. |
 
 ## Execução
 
-- `npm run eval` roda a CLI real com planos e textos de referência. Confere a sequência de etapas nas instruções da skill, as evidências na prévia HTML, a classe, o tom e a variação entre perfis. Confere se o objeto 3D corresponde à classe e se o cartão final usa a arte do cliente, valida cores, badges e desenhos de 7×7 pixels e rejeita emblemas repetidos entre casos. Roda offline e dispensa credenciais.
+- `npm run eval` roda a CLI real com planos e textos de referência. Confere a sequência de etapas nas instruções da skill, as evidências na prévia HTML, a trilha resolvida no roteiro e na transcrição, a classe, o tom e a variação entre perfis. Confere se o objeto 3D corresponde à classe e se o cartão final usa a arte do cliente, valida cores, badges e desenhos de 7×7 pixels e rejeita emblemas repetidos entre casos. Roda offline e dispensa credenciais.
 - `npm run eval:live` usa o Codex CLI autenticado, consome tokens e pede ao modelo que escreva os roteiros e crie avatares, badges e emblemas próprios. O runner confere o JSONL de `codex exec --json`, incluindo comandos bem-sucedidos em ordem e tentativas de acessar coletores ou serviços. Para cada caso aprovado nessas verificações, uma segunda execução em modo de leitura aplica [uma rubrica estruturada](rubric.schema.json) aos dados, ao gancho, à virada, ao engajamento e à relação do avatar com a história. Todos os itens precisam passar com evidência. Defina `EVAL_MODEL` para escolher o modelo.
 - Use `npm run eval -- --case=agenda` ou `npm run eval:live -- --case=agenda` para investigar um caso. Rode a suíte completa para detectar aberturas e desfechos repetidos.
 

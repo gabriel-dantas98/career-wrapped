@@ -7,8 +7,8 @@ const linkedin = { status: 'ok', months: series(1, 2, 8) };
 
 export const cases = [
   {
-    id: 'agenda', refs: 'music', preset: 'oceano', expected: 'Bardo da Squad',
-    prompt: 'Minha agenda em forma de disco. Na virada, cite o mês em que fui ao palco. Faça o final conversar com o início.',
+    id: 'agenda', soundtrack: 'bossa', refs: 'music', preset: 'oceano', expected: 'Bardo da Squad',
+    prompt: 'Minha agenda em forma de disco, com trilha de bossa. Na virada, cite o mês em que fui ao palco. Faça o final conversar com o início.',
     metrics: {
       sources: { luma: 'ok' },
       luma: { events: 3, hosted: 1, activeMonths: 3, firstMonth: 1, months: series(0,1,0,0,1,0,0,0,1),

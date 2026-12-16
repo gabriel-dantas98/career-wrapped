@@ -104,9 +104,26 @@
     h2 { font: 700 clamp(30px, 3.6vw, 48px)/1.05 var(--sans); letter-spacing: -.035em; margin: 16px 0 18px; text-wrap: balance; }
     .sub { color: var(--mute); max-width: 56ch; margin: 0; font-size: 17px; }
 
-    .classes { margin:clamp(40px,6vw,80px) 0; }
-    .classes h3 { font-size:clamp(23px,3vw,36px); letter-spacing:-.03em; line-height:1.18; margin:0 0 10px; }
-    .classes .sub { max-width:70ch; }
+    .tracks { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:24px; }
+    .tracks button { padding:18px; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px;
+      background:var(--bg2); border:1px solid var(--line2); color:var(--text); border-radius:14px;
+      font:600 17px var(--sans); text-align:left; cursor:pointer; min-width:0; }
+    .tracks button:hover, .tracks [aria-pressed=true] { border-color:var(--accent); }
+    .tracks svg.i { color:var(--accent); width:20px; height:20px; fill:currentColor; }
+    .tracks time { font:500 13px var(--mono); color:var(--mute); }
+    .tracks button::after { content:""; grid-column:1/-1; height:34px; margin-top:6px;
+      mask:var(--wave) center / 100% 100% no-repeat;
+      background:linear-gradient(to right, var(--accent) var(--played,0%), #858591 var(--played,0%)); }
+    @media (max-width:900px) {
+      .tracks { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+      .tracks button { padding:14px 12px; gap:5px; font-size:15px; }
+      .tracks time { font-size:12px; }
+    }
+    @media (max-width:380px) { .tracks time { display:none; } }
+    #audio-status:not(:empty) { margin-top:10px; }
+    .classes, .soundtracks { margin:clamp(40px,6vw,80px) 0; }
+    .classes h3, .soundtracks h3 { font-size:clamp(23px,3vw,36px); letter-spacing:-.03em; line-height:1.18; margin:0 0 10px; }
+    .classes .sub, .soundtracks .sub { max-width:70ch; }
     .medals { display:grid; grid-template-columns:repeat(6,1fr); gap:clamp(8px,1.8vw,24px); margin:24px 0 0; }
     .medals figure { margin:0; text-align:center; min-width:0; }
     .medals img { display:block; width:100%; max-width:175px; height:auto; margin:auto; filter:drop-shadow(0 9px 14px #0005); }
@@ -230,6 +247,7 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM15 5h3v14h-3z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
     <!-- GitHub, Claude and Cursor paths from Simple Icons -->
     <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
@@ -285,6 +303,17 @@
           <a class="link" href="demo-landscape.mp4">Vídeo horizontal ↗</a>
         </div>
       </div>
+      <div class="soundtracks reveal">
+        <h3 id="trilhas">Ouça as trilhas</h3>
+        <p class="sub">O demo usa lo-fi. Sua retrospectiva ganha uma trilha automaticamente. Se tiver uma favorita, peça pelo nome no prompt.</p>
+        <div class="tracks" role="group" aria-labelledby="trilhas">
+          <button type="button" data-track="lofi">Lo-fi</button>
+          <button type="button" data-track="bossa">Bossa</button>
+          <button type="button" data-track="arcade">Arcade</button>
+          <button type="button" data-track="synthpop">Synth-pop</button>
+        </div>
+        <div id="audio-status" role="status"></div>
+      </div>
       <div class="classes reveal">
         <h3>Qual é a sua classe?</h3>
         <p class="sub">Seu ano dá a pista. Quem subiu ao palco pode ganhar a lira do Bardo. O agente desenha o pequeno emblema na base com um detalhe da sua história. No final, dá para baixar a medalha em PNG.</p>
@@ -315,7 +344,7 @@
         <p class="sub">Você escolhe as fontes. O agente cruza os registros autorizados e procura uma história que só os seus números contam.</p>
         <ol>
           <li><span class="n">01</span><span><b>Diagnóstico.</b> Combina com você quais fontes consultar e por qual canal.</span></li>
-          <li><span class="n">02</span><span><b>Estilo.</b> O agente escolhe cores e referências a partir do seu perfil. Você pode dar o tom se quiser.</span></li>
+          <li><span class="n">02</span><span><b>Estilo.</b> O agente escolhe cores, referências e trilha para o seu perfil. Você pode dar o tom se quiser.</span></li>
           <li><span class="n">03</span><span><b>Roteiro e arte.</b> O agente planeja a história, escreve as cenas e desenha seu emblema em pixel art.</span></li>
           <li><span class="n">04</span><span><b>Autoavaliação.</b> Confere as evidências, revisa as cenas nos dois formatos e ajusta a história.</span></li>
           <li><span class="n">05</span><span><b>Entrega.</b> Dois vídeos e um player em HTML com trilha, navegação e compartilhamento. A reprodução funciona offline.</span></li>
@@ -463,6 +492,48 @@
       new IntersectionObserver(([e]) => { e.isIntersecting ? heroVideo.play().catch(() => {}) : heroVideo.pause(); }).observe(heroVideo);
     }
 
+    // Share one audio element so two excerpts can never play over each other.
+    const sample = new Audio();
+    const audioStatus = document.getElementById('audio-status');
+    let selected;
+    function playing(button, active) {
+      button.setAttribute('aria-pressed', String(active));
+      button.querySelector('use').setAttribute('href', active ? '#i-pause' : '#i-play');
+    }
+    document.querySelectorAll('[data-track]').forEach(button => {
+      const src = 'assets/trilhas/' + button.dataset.track;
+      button.style.setProperty('--wave', 'url(' + src + '.svg)');
+      button.insertAdjacentHTML('afterbegin', '<svg class="i" aria-hidden="true"><use/></svg>');
+      button.insertAdjacentHTML('beforeend', '<time aria-hidden="true" datetime="PT16S">0:16</time>');
+      playing(button, false);
+      button.addEventListener('click', async () => {
+        audioStatus.textContent = '';
+        if (button === selected && !sample.paused) return sample.pause();
+        if (selected !== button) {
+          if (selected) {
+            playing(selected, false);
+            selected.style.removeProperty('--played');
+          }
+          selected = button;
+          sample.src = src + '.mp3';
+        }
+        try { await sample.play(); }
+        catch (err) {
+          if (selected === button && err.name !== 'AbortError') {
+            playing(button, false);
+            audioStatus.textContent = 'Não foi possível tocar a prévia. Tente novamente.';
+          }
+        }
+      });
+    });
+    sample.onplaying = () => playing(selected, true);
+    sample.onpause = () => playing(selected, false);
+    sample.ontimeupdate = () => {
+      if (sample.duration) selected.style.setProperty('--played', (sample.currentTime / sample.duration * 100) + '%');
+    };
+    sample.onended = () => selected.style.removeProperty('--played');
+    window.addEventListener('pagehide', () => sample.pause());
+
     // Scroll story: each item takes over the sticky phone when it crosses the middle of the screen.
     const list = document.getElementById('scenes'), meter = document.getElementById('meter');
     const storyImgs = fill(document.getElementById('story-screen'));
@@ -500,7 +571,7 @@
     const SESSION = [
       ['u', '> testa o demo com dados fictícios'],
       ['', 'node bin/wrapped.mjs demo'],
-      ['', 'node bin/wrapped.mjs theme --preset=synthwave --refs=cinema'],
+      ['', 'node bin/wrapped.mjs theme --preset=synthwave --refs=cinema --soundtrack=lofi'],
       ['', 'node bin/wrapped.mjs story'],
       ['ok', '  Pico de PRs às 22h. De prompts, às 23h.'],
       ['', 'node bin/wrapped.mjs story --plan=.wrapped/plano.json'],

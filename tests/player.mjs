@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
+import { soundtracks } from '../core/soundtracks.mjs';
 import { contrast } from '../core/theme.mjs';
 
 // Test resolved styles after entry animations settle. This catches a faded
@@ -40,12 +41,21 @@ try {
   const demo = readFileSync('site/demo.html', 'utf8');
   const videoFiles = ['demo-portrait.mp4', 'demo-landscape.mp4'];
   let offline = false;
+  const heard = new Set();
   // Give Chromium a same-origin page and byte ranges without opening any network ports.
   await page.route('**/*', async route => {
     const req = route.request();
     const name = new URL(req.url()).pathname.slice(1);
     if (name === 'demo.html') return route.fulfill({ contentType: 'text/html', body: demo });
     if (name === 'index.html') return route.fulfill({ contentType: 'text/html', body: readFileSync('site/index.html') });
+    for (const track of Object.keys(soundtracks)) {
+      if (name === 'assets/trilhas/' + track + '.svg')
+        return route.fulfill({ contentType: 'image/svg+xml', body: readFileSync(name) });
+      if (name === 'assets/trilhas/' + track + '.mp3') {
+        heard.add(track);
+        return route.fulfill({ contentType: 'audio/mpeg', body: readFileSync(name) });
+      }
+    }
     if (offline || !videoFiles.includes(name)) return route.abort();
     const mp4 = readFileSync('site/' + name);
     const range = req.headers().range?.match(/^bytes=(\d+)-(\d*)$/);
@@ -100,6 +110,8 @@ try {
   offline = true;
   await page.reload();
   await page.waitForSelector('[data-art="totems"]');
+  await page.waitForFunction(() => [...document.querySelectorAll('audio')].some(a => a.currentSrc.startsWith('blob:') && a.readyState >= 1));
+  assert.ok((await page.locator('#transcript').textContent()).includes(soundtracks[story.soundtrack]));
   await play.click();
   await page.waitForFunction(() => document.querySelector('input[type=range]').valueAsNumber > 40);
   const mark = page.locator('[data-art="totems"] path').first();
@@ -128,10 +140,23 @@ try {
   for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     await checkText(page.locator('.scenes .n, .scenes h3, .scenes p, .note, .prompt pre, footer span'));
+    await checkText(page.locator('.tracks button, .tracks time'));
     await checkText(page.locator('#prompt-text, .prompt-box button, .tabs button, .term .bar span'));
   }
+  assert.equal(heard.size, 0, 'Music should only load on request');
+  for (const track of Object.keys(soundtracks)) {
+    const button = page.locator('[data-track="' + track + '"]');
+    await button.click();
+    await page.waitForFunction(name => {
+      const active = document.querySelectorAll('.tracks [aria-pressed=true]');
+      return active.length === 1 && active[0].dataset.track === name && parseFloat(active[0].style.getPropertyValue('--played')) > 0;
+    }, track);
+  }
+  assert.equal(heard.size, Object.keys(soundtracks).length);
+  await page.locator('.tracks [aria-pressed=true]').click();
+  await page.waitForSelector('.tracks [aria-pressed=true]', { state: 'detached' });
   assert.deepEqual(errors, []);
-  console.log('Animation, rotation, chapter navigation, share, offline illustrations and text contrast passed.');
+  console.log('Animation, rotation, chapter navigation, share, offline illustrations, soundtracks and text contrast passed.');
 } finally {
   await browser.close();
 }
