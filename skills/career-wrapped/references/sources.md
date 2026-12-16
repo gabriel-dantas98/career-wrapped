@@ -28,5 +28,10 @@
 - O export não traz impressões de posts.
 
 ## Luma (`collectors/luma.mjs`)
-- Lê o iCal do Luma: arquivo (`--luma-ics=<arquivo>`) ou o link de assinatura em `LUMA_ICS_URL`. O link funciona como senha: fica só na variável de ambiente, nunca no chat nem em arquivo versionado.
-- O iCal não diz se a pessoa palestrou. Use `--talks=<URL>` com uma página pública de palestras (cruza por nome e data) ou `--luma-hosted="Evento A|Evento B"`.
+- Com `--profile`, use o arquivo local `--luma-ics=<arquivo>`, a página pública `--talks=<URL>` ou ambos. O perfil ignora as variáveis de ambiente para evitar misturar contas.
+- Sem perfil, a CLI também lê o link de assinatura em `LUMA_ICS_URL` e a página de palestras em `TALKS_URL`. O link de assinatura funciona como senha. Mantenha-o fora do chat, da linha de comando e de arquivos versionados.
+- O iCal não diz se a pessoa palestrou. Com `--talks=<URL>`, o coletor associa a palestra ao primeiro evento com a mesma data ou com palavras correspondentes no nome. Confira possíveis confusões entre eventos no mesmo dia ou com nomes parecidos. Para marcar eventos pelo nome, use `--luma-hosted="Evento A|Evento B"`.
+
+## Atividade adicional (`collectors/activity.mjs`)
+- Após a [confirmação da pessoa](consent.md), importe o resumo local com `--profile`, `--year`, `--sources=activity` e `--activity-file=<arquivo>`. O perfil e o ano do arquivo precisam coincidir com os da coleta.
+- O arquivo aceita até três métricas no total. A combinação de serviço e rótulo deve ser única. Cada contagem precisa ser inteira e não negativa. Só valores positivos geram cenas. Preserve a indicação de cobertura parcial quando houver lacunas.

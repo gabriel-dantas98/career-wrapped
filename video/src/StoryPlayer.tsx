@@ -8,7 +8,29 @@ import { Share } from './Share';
 import './story.css';
 
 type Story = Script & { clips?: { portrait: string; landscape: string } };
-const script: Story = JSON.parse(document.getElementById('story')!.textContent!);
+const payload = document.getElementById('story')!;
+const script: Story = JSON.parse(payload.textContent!);
+
+// Blob URLs support seeking in local files without passing a multi-megabyte URL
+// through the player on every frame. Decode each embedded orientation once.
+function unpack(source: string) {
+  const prefix = 'data:video/mp4;base64,';
+  if (!source.startsWith(prefix)) return source;
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  for (let i = prefix.length; i < source.length; i += 65536) {
+    const binary = atob(source.slice(i, i + 65536));
+    const bytes = new Uint8Array(binary.length);
+    for (let j = 0; j < bytes.length; j++) bytes[j] = binary.charCodeAt(j);
+    chunks.push(bytes);
+  }
+  return URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
+}
+
+if (script.clips?.portrait.startsWith('data:')) {
+  payload.remove();
+  script.clips.portrait = unpack(script.clips.portrait);
+  script.clips.landscape = unpack(script.clips.landscape);
+}
 const { scenes, fps, durationInFrames } = script;
 const card = scenes.at(-1)?.blocks.find(b => b.t === 'card');
 const landscape = matchMedia('(orientation: landscape)');
@@ -69,7 +91,7 @@ function useTrack(enabled: boolean) {
   return url;
 }
 
-// Only the public demo has rendered clips. Personal stories run their own composition offline.
+// The demo and finished exports share playback. Previews and unavailable media use the live composition.
 function Playback({ clip, music, onFailure }: { clip: string; music: string; onFailure: () => void }) {
   if (!clip) return <Wrapped {...script} music={music} />;
   return <Html5Video src={clip} playsInline pauseWhenBuffering onError={onFailure}

@@ -24,7 +24,9 @@
 - **Offline HTML** with the same scenes, animation, transitions and soundtrack as the videos. Press play to watch continuously. Use the arrows, swipe or pick a scene to jump ahead.
 - **An RPG class** with a skill and a supporting metric. For example, someone who reviewed more PRs than they opened may unlock Paladino do Review. The first matching rule in [classes.mjs](core/classes.mjs) wins.
 - **Sharing at the end** with a text preview. The message includes the class, year and public project link. Adding the card metrics is optional. Use your device’s share sheet or copy the text.
-- **Story selection** uses available data, with 12 perspectives including reviews, events and posts. `insights` compares unique peaks in the same year with at least three shared active months. Coincidences do not establish cause. Results can repeat. Change the variation with `theme --variant=encore`.
+- **An agent-written story.** Your client's model reads approved aggregates, chooses a discovery and writes a hook, a payoff and a closing question.
+- **Class badge.** Your class sets the 3D symbol on your card, such as a crescent moon for the Mage or a lyre for the Bard. You can pick the frame, color and motif. The agent in your client draws a 7×7 pixel emblem tied to your story. The artwork appears on both videos and the HTML card. Choose **Baixar badge em PNG** in the HTML share dialog to save the illustration without a name or metrics.
+- **12 CLI perspectives.** Without an agent the CLI picks lines and artwork deterministically from the profile. Text can repeat. Use `theme --variant=encore` to vary it. The `insights` command compares unique peaks across at least three shared active months. Coincidence alone does not imply cause.
 - **References** include comics (`comic`), music (`music`), film and TV (`cinema`), science and computing (`nerd`), history and culture (`culture`), annual references (`geek`), classic analogies (`classic`) or your own lines (`free`).
 
 ## Requirements
@@ -47,18 +49,32 @@ cd career-wrapped
 npm ci
 node bin/wrapped.mjs demo --out=.wrapped/demo
 node bin/wrapped.mjs theme --out=.wrapped/demo --preset=synthwave --refs=music
-node bin/wrapped.mjs html --out=.wrapped/demo
+node bin/wrapped.mjs html --preview --out=.wrapped/demo
 node bin/wrapped.mjs review --out=.wrapped/demo --format=both
-node bin/wrapped.mjs export --out=.wrapped/demo
+node bin/wrapped.mjs export --standalone --out=.wrapped/demo
 ```
 
-The outputs are `wrapped.mp4`, `wrapped-horizontal.mp4` and `index.html`. Use `video --format=vertical` or `video --format=horizontal` for one video. Refresh HTML after editing your theme or copy.
+### Which file should I open?
 
-Open `index.html` in a modern browser. The player adapts to screen orientation, includes fonts and synthesizes the music locally. With WebGL 2, the player renders 3D illustrations. Without it, animated SVG illustrations follow the same profile data and timing. A transcript follows the controls.
+| File | How to use it |
+|---|---|
+| `index.html` | Open it in a browser alongside `wrapped.mp4` and `wrapped-horizontal.mp4`. Move all three files together. |
+| `wrapped.html` | With `--standalone`, this additional file includes both videos and works on its own. Embedding the MP4s as base64 increases file size. |
+| `preview.html` | A quick preview from `collect`, `prepare`, `review` or `html --preview`. Plays the composition locally with WebGL 2 or SVG. |
+
+`wrapped html` and `wrapped export` render the user's videos and build the same player as the demo. The first run can take several minutes. The player follows screen orientation, keeps the playback position on rotation and preserves the 3D animation even without WebGL. If an MP4 fails to load, the player uses the local animated composition. A transcript follows the controls.
+
+To package a standalone file after export, run `wrapped html --standalone` with the same profile, year, directory and pace. The CLI verifies the timeline and both files before reusing them. Pass `--force` to render again. Review the contents before sharing. The standalone file contains the entire recap, including the transcript.
+
+Use `video --format=vertical` or `video --format=horizontal` for a single video. If a complete export already exists, the individual video goes into `video/`. Clips made with `--frames` use the `preview` prefix to preserve the final player.
 
 The [public demo](https://gabriel-dantas98.github.io/career-wrapped/demo.html) uses two full 30 fps MP4s rendered from the fictional data in `examples/demo.json`. The player loads the current orientation and preserves playback position on rotation. If the video fails, the browser animates the script locally. Personal HTML files remain independent of the site.
 
-After changing the demo script, music or composition, run `npm run demo:render` with FFmpeg installed. It regenerates the 720×1280 and 1280×720 videos, manifest and HTML. Commit both MP4s and `site/demo-media.json`. GitHub Pages runs `npm run demo:site` to check the manifest and build the HTML. Use `npm run test:player` with Chrome or set `CHROME_BIN` to your Chromium executable to check animation without WebGL.
+After changing the demo script, music or composition, run `npm run demo:render` with FFmpeg installed. It regenerates the 720×1280 and 1280×720 videos, manifest and HTML. Commit the landing previews, poster and `site/frames/` images alongside both videos and `site/demo-media.json`. GitHub Pages runs `npm run demo:site` to check the manifest and build the HTML. Use `npm run test:player` with Chrome or set `CHROME_BIN` to your Chromium executable to check animation without WebGL.
+
+Use `npm run badges` to generate the six sample badges for the landing page with FFmpeg and the same 3D models as the final card. The personal badge download in the HTML player is a transparent 1024 × 1024 PNG.
+
+The public recording uses the copy and artwork in [recording.mjs](examples/recording.mjs). Rendering also updates the 14 landing frames, the poster and both opening clips. Commit the refreshed media in `site/`.
 
 ### Personal profiles
 
@@ -83,13 +99,27 @@ Files go to `.wrapped/profiles/ana/2025/`. A profile separates files but does no
 | linkedin | `--linkedin-export` |
 | activity | `--activity-file` |
 
+### From collection to personal story
+
+The example above runs the CLI alone. When you use the skill, the model in your client follows the [storytelling guide](skills/career-wrapped/references/storytelling.md) between theme selection and export. No additional API key is needed. The initial brief provides aggregates and coverage while omitting prompt text, project names and event lists.
+
+```bash
+node bin/wrapped.mjs story --profile=ana --year=2025
+node bin/wrapped.mjs story --profile=ana --year=2025 --plan=.wrapped/profiles/ana/2025/plano.json
+node bin/wrapped.mjs story --profile=ana --year=2025 --apply=.wrapped/profiles/ana/2025/texto.json
+node bin/wrapped.mjs review --profile=ana --year=2025 --format=both
+node bin/wrapped.mjs export --profile=ana --year=2025 --standalone
+```
+
+The agent creates both JSON files in the private directory. The plan records the idea and its evidence. The text uses placeholders like `{github.reviews}` for the CLI to insert values and includes the avatar and emblem design. The CLI rejects plans for other profiles and blocks exports while a plan is incomplete. Rebuild the plan after changing the reference pack or variant. Use `story --clear` to restore automatic mode. Editorial review is still needed to check the meaning of comparisons.
+
 ### Optional connectors
 
 The [consent guide](skills/career-wrapped/references/consent.md) covers MCP, browser and desktop access. Each account, time range, metric and access method needs explicit permission. The CLI only imports a confirmed local summary through `--sources=activity`. It cannot verify consent or ownership. No personal activity is needed for the demo.
 
 ## Connectors
 
-Each source is one file in [`collectors/`](collectors/). A missing source breaks nothing: its scene is dropped or shows "not connected yet". `node bin/wrapped.mjs doctor` shows what your machine already has.
+The [collectors](collectors/) supply the recap with data for the selected period. The CLI skips unavailable sources and stops if none have data. Run `node bin/wrapped.mjs doctor` to check local installations and GitHub login status.
 
 | Source | Becomes | Reads from | How to connect | Status |
 |---|---|---|---|---|
@@ -97,35 +127,28 @@ Each source is one file in [`collectors/`](collectors/). A missing source breaks
 | **Claude Code** | tokens, prompts, peak hour, most repeated prompt | `~/.claude` (local) | nothing | ✅ |
 | **Codex** | tokens, threads, prompts | `~/.codex` (local, read-only) | nothing | ✅ |
 | **Cursor** | AI-written lines | Cursor's local database | nothing | ✅ |
-| **Luma** | events of the year, talks | Luma iCal | `LUMA_ICS_URL` in your shell, or `--luma-ics=<file>` | ✅ |
+| **Luma** | events of the year, talks | Luma iCal | Use `--luma-ics=<file>` for a local calendar. `LUMA_ICS_URL` works only without `--profile`. | ✅ |
 | **Talks** | which events you spoke at | your public talks page | `--talks=<URL>` | ✅ |
 | **LinkedIn** | new connections, posts, recommendations | official data export (zip) | LinkedIn › Data privacy › Get a copy | ✅ (export takes up to 24 h) |
+| **Additional activity** | up to three confirmed metrics | [local summary](skills/career-wrapped/references/consent.md) | `--profile`, `--sources=activity` and `--activity-file=<file>` | ✅ |
 | Gemini CLI, Copilot, GitLab, Slack… | — | — | — | 💡 PRs welcome |
 
 Each collector's details and limits are in [`sources.md`](skills/career-wrapped/references/sources.md).
 
 ### Writing a collector
 
-A collector is a Node script that writes `.wrapped/data/<source>.json`:
+1. Create `collectors/<source>.mjs`. Use `config()` and `writeSource()` from [core/lib.mjs](core/lib.mjs) to save the source, profile, year and metrics in `data/<source>.json` under the run directory. Use `missing()` to explain how to connect an unavailable source.
+2. Add the source to the help text, source selection and profile input checks in [bin/wrapped.mjs](bin/wrapped.mjs). Every entry in `COLLECTORS` also runs by default without a profile. Follow the `activity` example for imports that require explicit selection.
+3. Load the source in [core/build.mjs](core/build.mjs) and compute the aggregates for `wrapped.json`. Expose only authorized evidence to the agent in [core/story.mjs](core/story.mjs). Build the scene in [video/prepare.mjs](video/prepare.mjs).
+4. Test with fictional data, including a missing source and different profiles. Document coverage in [sources.md](skills/career-wrapped/references/sources.md).
 
-```json
-{ "source": "gitlab", "status": "ok", "year": 2026, "...": "your metrics" }
-```
+## Clients and evals
 
-When the source is unavailable, it writes `"status": "missing"` plus a `"howTo"` that explains how to connect it. `core/build.mjs` then merges everything into `.wrapped/wrapped.json`.
+Claude Code, Codex and Cursor discover the skill in `.claude/skills/`, `.agents/skills/` and `.cursor/skills/`. Other clients can follow `AGENTS.md`. The CLI computes metrics and renders the script written by the model. Collectors and browser access depend on environment permissions.
 
-## Harnesses
+Run `npm run eval` before delivering changes. CI also runs these [evals](evals/README.md) with three fictional profiles. For model evaluation, run `npm run eval:live` with an authenticated Codex CLI. This consumes tokens, records JSONL traces and uses a separate read-only grader with a structured rubric. Results live under `.wrapped/evals/`.
 
-The heavy lifting lives in a plain Node CLI. The agent only asks questions, runs commands and reviews the frames, so any harness that reads `AGENTS.md` or [Agent Skills](https://agentskills.io) works.
-
-| Harness | Skill found via | Local connectors | Verified (demo, up to self-review) |
-|---|---|---|---|
-| Claude Code (CLI, desktop) | `.claude/skills/` | all | ✅ 7/7 in 2m15s; looked at all 14 frames and fixed one line |
-| Cursor (IDE, `cursor-agent`) | `.cursor/skills/`, `AGENTS.md` | all | ✅ 7/7 in 1m50s |
-| Codex CLI and app | `.agents/skills/`, `AGENTS.md` | all | ⚠️ 4/7: the default `workspace-write` sandbox blocks headless Chrome, so no frames. Allow it for rendering |
-| Claude Code on the web, Codex cloud | `AGENTS.md` | **demo only** for sure; GitHub if `gh` is logged in there | not verified |
-
-The [`verifying-career-wrapped`](skills/verifying-career-wrapped/SKILL.md) skill runs the whole flow, unattended, in each CLI and compares the results:
+The [cross-client check](skills/verifying-career-wrapped/SKILL.md) runs the demo in each installed, authenticated CLI through frame review in both orientations. It skips the final export.
 
 ```bash
 node bin/verify-harness.mjs --harness=claude,codex,cursor
@@ -133,15 +156,18 @@ node bin/verify-harness.mjs --harness=claude,codex,cursor
 
 ## How it works
 
+Output paths in the diagram are relative to the run directory, which defaults to `.wrapped/` or `.wrapped/profiles/<profile>/<year>/`.
+
 ```mermaid
 flowchart LR
   subgraph collectors["collectors/ (one per source)"]
-    gh[GitHub] & cc[Claude Code] & cx[Codex] & cu[Cursor] & lu[Luma] & li[LinkedIn]
+    gh[GitHub] & cc[Claude Code] & cx[Codex] & cu[Cursor] & lu[Luma] & li[LinkedIn] & act[activity]
   end
-  collectors --> data[".wrapped/data/*.json"] --> build["core/build<br/>metrics + analogies"] --> w[".wrapped/wrapped.json"]
-  w --> theme["core/theme<br/>your colors, contrast"] & copy["core/copy<br/>refs/themes.json + refs/year.json"]
-  theme & copy --> prep["video/prepare<br/>script + soundtrack"] --> render["Remotion + three.js"] --> mp4["wrapped.mp4 + wrapped-horizontal.mp4"]
-  prep --> html["core/stories → index.html"]
+  collectors --> data["data/*.json"] --> build["core/build<br/>metrics + analogies"] --> w["wrapped.json"]
+  w --> theme["core/theme"] --> story["core/story · plan, script, avatar"] --> prep["video/prepare<br/>script + soundtrack"] --> render["Remotion + three.js"] --> mp4["wrapped.mp4 + wrapped-horizontal.mp4"]
+  prep --> preview["preview.html"]
+  mp4 --> html["index.html"]
+  mp4 -->|--standalone| portable["wrapped.html"]
   render --> review["video/review<br/>1 frame per scene"] -->|agent reviews and fixes| prep
 ```
 
@@ -155,12 +181,15 @@ flowchart LR
 ## Development
 
 ```bash
+npm run eval
 npm test            # contrast, copy limits, sourced refs, determinism
 npm run typecheck   # strict TypeScript for the scenes
 node site/brand.mjs # regenerate logo and banner
 ```
 
 Illustrations are original. Films, games and shows appear as text references only.
+
+The [official OpenAI Blossom](https://openai.com/brand/) identifies Codex and belongs to OpenAI. GitHub, Claude and Cursor use paths from Simple Icons. All brands belong to their respective owners. This is an independent project.
 
 ## License
 

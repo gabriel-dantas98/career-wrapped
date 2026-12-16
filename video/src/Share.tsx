@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Avatar, downloadBadge } from './Avatar';
 import type { Block } from './types';
 
 const site = 'https://gabriel-dantas98.github.io/career-wrapped/';
@@ -9,7 +10,7 @@ export function Share({ card, pause }: { card: Extract<Block, { t: 'card' }>; pa
   const [message, setMessage] = useState('');
   const [includeStats, setIncludeStats] = useState(false);
   const stats = includeStats ? card.cells.map(c => c.s + ' · ' + c.v + ' (' + c.l + ')').join('\n') + '\n\n' : '';
-  const text = 'Desbloqueei a classe ' + card.name + ' no ' + card.label + '!\n\n' + stats + 'Qual é a sua classe? ' + site;
+  const text = 'Minha classe no ' + card.label + ' é ' + card.name + '.\n\n' + stats + 'Qual é a sua classe? ' + site;
 
   async function copy() {
     try {
@@ -42,6 +43,13 @@ export function Share({ card, pause }: { card: Extract<Block, { t: 'card' }>; pa
     </button>
     <dialog ref={dialog} aria-labelledby="share-title" onClose={() => setIncludeStats(false)}>
       <h2 id="share-title">Compartilhar minha retrospectiva</h2>
+      {card.avatar && <div className="badge">
+        <div className="badge-preview"><Avatar design={card.avatar} frame={94} size={140} /></div>
+        <div>
+          <strong>{card.name}</strong>
+          <button onClick={() => downloadBadge(card.avatar!)}>Baixar badge em PNG</button>
+        </div>
+      </div>}
       <p>Confira o texto. O link leva ao Career Wrapped. Seu arquivo fica neste dispositivo.</p>
       <textarea aria-label="Texto para compartilhar" readOnly ref={preview} value={text} />
       <label><input type="checkbox" checked={includeStats} onChange={e => {

@@ -72,12 +72,5 @@ export function perBusinessDay(count, year, now = new Date()) {
   return days ? count / days : 0;
 }
 
-export function hourPersona(hour) {
-  if (hour >= 22 || hour <= 3) return { label: 'fuso da coruja', joke: 'Seu código acorda quando a cidade dorme.' };
-  if (hour <= 8) return { label: 'turno do galo', joke: 'Commit antes do café. Respeito.' };
-  if (hour <= 17) return { label: 'horário comercial', joke: 'Um ser humano funcional. Raro por aqui.' };
-  return { label: 'pós-expediente', joke: 'O expediente acaba. O terminal, não.' };
-}
-
 export const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 export const MONTH_NAMES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];

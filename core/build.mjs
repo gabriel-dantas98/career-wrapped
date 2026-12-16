@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Reads .wrapped/data/*.json, computes the stories deterministically and writes
-// .wrapped/wrapped.json (the numbers) and .wrapped/index.html (the stories).
+// .wrapped/wrapped.json (the numbers) and .wrapped/preview.html (live preview).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { config } from './lib.mjs';
 import { character } from './classes.mjs';
 import { insights } from './insights.mjs';
-import { stories } from './stories.mjs';
+import { writePreview } from '../video/delivery.mjs';
 import { buildScript } from '../video/prepare.mjs';
 import { loadTheme } from './theme.mjs';
 import { tokenAnalogies, perBusinessDay, REF } from './analogies.mjs';
@@ -77,7 +77,7 @@ if (ok('claude') || ok('codex') || ok('cursor')) {
   const night = [22, 23, 0, 1, 2, 3].reduce((a, h) => a + promptHours[h], 0);
   const top = [cl.prompts?.top, cx.prompts?.top].filter(Boolean).sort((a, b) => b.count - a.count)[0] ?? null;
   m.ai = {
-    prompts,
+    prompts, claudeMonths: cl.prompts?.months, codexMonths: cx.prompts?.months,
     claudePrompts: cl.prompts?.total ?? 0, claudeDays: cl.prompts?.activeDays ?? 0, claudeProjects: cl.prompts?.projects ?? 0,
     codexThreads: cx.threads ?? 0, codexProjects: cx.projects ?? 0,
     cursorAdded: cu.scoredCommits?.added, cursorCommits: cu.scoredCommits?.commits, cursorLines: cu.aiLines ?? 0, cursorAiPct: ok('cursor') ? pct(cu.scoredCommits?.aiAdded ?? 0, cu.scoredCommits?.added ?? 0) : null,
@@ -88,7 +88,17 @@ if (ok('claude') || ok('codex') || ok('cursor')) {
   };
 }
 
-if (ok('luma')) m.luma = { activeMonths: src.luma.months?.filter(Boolean).length, firstMonth: src.luma.months?.findIndex(Boolean), events: src.luma.events.length, hosted: src.luma.hostedCount, list: [...src.luma.events.filter((e) => e.hosted), ...src.luma.events.filter((e) => !e.hosted).reverse()].slice(0, 4).sort((a, b) => a.date.localeCompare(b.date)) };
+if (ok('luma')) {
+  const { months, events, hostedCount } = src.luma;
+  const hosted = events.filter(e => e.hosted);
+  const hostedMonths = Array(12).fill(0);
+  for (const event of hosted) hostedMonths[Number(event.date.slice(5, 7)) - 1]++;
+  m.luma = {
+    months, hostedMonths, activeMonths: months?.filter(Boolean).length, firstMonth: months?.findIndex(Boolean),
+    events: events.length, hosted: hostedCount,
+    list: [...hosted, ...events.filter(e => !e.hosted).reverse()].slice(0, 4).sort((a, b) => a.date.localeCompare(b.date)),
+  };
+}
 if (ok('linkedin')) m.linkedin = { ...src.linkedin, buses: src.linkedin.newConnections / REF.busSeats };
 
 m.persona = character(m);
@@ -97,5 +107,4 @@ m.insights = insights(src);
 writeFileSync(join(cfg.outDir, 'wrapped.json'), JSON.stringify(m, null, 2) + '\n');
 
 const script = buildScript(m, loadTheme(cfg), cfg.args.pace);
-writeFileSync(join(cfg.outDir, 'index.html'), stories(script, m.sources));
-console.log(`[build] ${script.scenes.length} cenas → ${join(cfg.outDir, 'index.html')}`);
+writePreview(cfg.outDir, script, m.sources);

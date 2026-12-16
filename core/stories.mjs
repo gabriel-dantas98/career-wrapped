@@ -17,10 +17,6 @@ function block(b) {
       return '<details><summary>Valores do gráfico</summary>' +
         values.map((n, i) => row(b.data.labels?.[i] ?? i + 'h', nf(n))).join('') + '</details>';
     }
-    case 'bars': return b.values.map((n, i) => row(b.labels[i], nf(n))).join('');
-    case 'split': return b.parts.map(p => row(p.name, nf(p.pct) + '%')).join('');
-    case 'heights': return b.bars.map(bar => row(bar.name, bar.label)).join('');
-    case 'clock': return row(b.label, b.hour + 'h');
     case 'year': return `<strong>${esc(b.text)}</strong>`;
     case 'count': return `<strong>${esc(b.prefix)}${nf(b.to, b.decimals)} <small>${esc(b.unit)}</small></strong>`;
     case 'h1': return `<h2>${esc(b.text)}</h2>`;

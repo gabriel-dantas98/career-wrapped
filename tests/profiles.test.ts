@@ -12,7 +12,7 @@ import { makeTheme } from '../core/theme.mjs';
 
 // Check both representations of the personal data, excluding the static player runtime.
 function storyContent(dir: string) {
-  const html = readFileSync(join(dir, 'index.html'), 'utf8');
+  const html = readFileSync(join(dir, 'preview.html'), 'utf8');
   const transcript = html.split('<details id="transcript">')[1].split('<script type="application/json"')[0];
   const payload = html.split('id="story">')[1].split('</script>')[0];
   expect(payload.includes('<')).toBe(false);
@@ -83,7 +83,7 @@ describe('isolated annual profiles', () => {
     }
     writeFileSync(join(data, 'cursor.json'), JSON.stringify(source));
     build();
-    run('html', '--profile=cursor');
+    run('html', '--profile=cursor', '--preview');
     const html = storyContent(dir('cursor'));
     expect(html).toContain('714');
     expect(html).not.toMatch(/Pico às|<h1>Prompts|undefined|NaN/);
@@ -179,8 +179,8 @@ describe('RPG reveal', () => {
       [{ ai: { nightPct: 30, prompts: 100 } }, 'Mago da Madrugada', '30%'],
       [{ ai: { nightPct: 29, prompts: 100 } }, 'Druida dos Prompts', '100 prompts'],
       [{ github: { reviews: 20, prs: 9 } }, 'Paladino do Review', '20 reviews'],
-      [{ luma: { events: 8, hosted: 2 } }, 'Bardo das Guildas', '2 de 8'],
-      [{ linkedin: { posts: 14 } }, 'Cronista da Guilda', '14 publicações'],
+      [{ luma: { events: 8, hosted: 2 } }, 'Bardo da Squad', '2 de 8'],
+      [{ linkedin: { posts: 14 } }, 'Cronista da Squad', '14 publicações'],
       [{ activity: [{ service: 'Linear', count: 13, label: 'tarefas', coverage: 'partial' }] }, 'Explorador de Missões', '13 tarefas (parcial)'],
     ];
     for (const [profile, name, proof] of cases) {
@@ -195,7 +195,7 @@ describe('RPG reveal', () => {
     const { run, out } = sandbox();
     run('demo', '--year=2026');
     run('prepare', '--year=2026', '--pace=fast');
-    const html = readFileSync(join(out, 'index.html'), 'utf8');
+    const html = readFileSync(join(out, 'preview.html'), 'utf8');
     const data = JSON.parse(html.split('id="story">')[1].split('</script>')[0]);
     expect(data).toEqual(JSON.parse(readFileSync(join(out, 'video/props.json'), 'utf8')));
     expect(data.durationInFrames).toBe(84 * 30);

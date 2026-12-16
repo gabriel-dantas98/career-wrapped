@@ -1,6 +1,6 @@
 // Shared helpers for the Career Wrapped collectors. Node >= 22, no dependencies.
 import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join } from 'node:path';
 import { homedir } from 'node:os';
 
 export const HOME = homedir();
@@ -93,5 +93,3 @@ export function topPrompt(prompts) {
   const [top] = topEntries(counts, 1);
   return top && top.count >= 3 ? { text: top.key, count: top.count } : null;
 }
-
-export function ensureDir(p) { mkdirSync(dirname(p), { recursive: true }); }
