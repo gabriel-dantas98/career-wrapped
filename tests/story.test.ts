@@ -45,6 +45,7 @@ describe('editorial brief', () => {
     const input = brief(fixture, theme);
     expect(JSON.stringify(input)).not.toMatch(/private-|T17:58/);
     expect(input.facts).toMatchObject({ 'ai.topPromptCount': 12, 'github.maio': 220, 'activity.0': 19 });
+    expect(input.water).toEqual({ unit: 'monster', full: 1, percent: 36 });
     expect(input.coverage.cursor.from).toBe('2026-11-04');
     expect(input.activity[0].coverage).toBe('partial');
     expect(input.slots['linkedin.h1']).toBeUndefined();
@@ -57,6 +58,7 @@ describe('editorial brief', () => {
     };
     const input = brief(cursor, theme);
     expect(input.facts).toEqual({ 'ai.cursorLines': 7 });
+    expect(input.water).toBeUndefined();
     expect(input.hours).toBeUndefined();
     expect(input.slots['prompts.sub']).toBeUndefined();
     expect(() => brief({ ...metrics, sources: { linkedin: 'missing' } }, theme)).toThrow(/Fonte/);

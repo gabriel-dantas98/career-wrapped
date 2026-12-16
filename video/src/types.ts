@@ -1,10 +1,11 @@
+export type Water = { unit: 'monster' | 'cocaCola' | 'galao'; full: number; percent: number };
 export type Block =
   | { t: 'year'; text: string; at: number }
   | { t: 'pre' | 'sub'; text: string; at: number }
   | { t: 'h1'; text: string; size?: 'lg' | 'xl'; at: number }
   | { t: 'count'; to: number; decimals?: number; prefix?: string; unit: string; at: number }
   | { t: 'chips' | 'lines'; items: string[]; at: number }
-  | { t: 'facts'; items: { v: string; l: string; reference?: string }[]; at: number }
+  | { t: 'facts'; items: { v: string; l: string; reference?: string; water?: Water }[]; at: number }
   | { t: 'rows'; rows: { a: string; b: string; c: string }[]; at: number }
   | { t: 'quote'; text: string; at: number }
   | { t: 'orb'; at: number }

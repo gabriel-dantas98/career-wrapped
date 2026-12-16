@@ -21,6 +21,7 @@
 
 - O ranking soma os tokens pelo identificador do modelo nas duas fontes. Claude Code registra o modelo por resposta e Codex por conversa criada no período. Trocas dentro da conversa podem ficar invisíveis. O total inclui cache e registros sem modelo. Empates aparecem sem escolher um vencedor. Coletas antigas sem volumes por modelo precisam de nova coleta autorizada para esse ranking.
 - Cada prompt no histórico equivale, só para comparação, a uma consulta média ao ChatGPT. A [estimativa de junho de 2025](https://blog.samaltman.com/the-gentle-singularity) é de 0,000085 galão americano por consulta, cerca de 0,00032 L. A publicação não detalha a metodologia. A relação entre um prompt e as chamadas do agente varia. Não há medição do gasto real de água do perfil. Sem prompts registrados, omita a comparação.
+- A ilustração compara esse volume com [latinhas de Monster de 473 mL](https://www.zaffari.com.br/energetico-monster-energy-lata-473ml-1049206/p), [garrafas de Coca-Cola de 2 L](https://www.supernosso.com/refrigerante-coca-cola-original-garrafa-2l/p) a partir de 2 L e [galões de água de 20 L](https://www.supernosso.com/10205-agua-mineral-inga-galao-retornavel-20l/p) a partir de 20 L. A fração é calculada antes de arredondar os litros exibidos.
 - Por padrão, só ficam os agregados. `collect --show-prompts` também guarda a frase repetida elegível de cada fonte e permite a exibição do destaque no HTML e nos vídeos.
 
 ## Cursor (`collectors/cursor.mjs`)

@@ -85,6 +85,12 @@ try {
     await picker.selectOption(String(index));
     await page.waitForSelector(`svg[data-art="${art.kind}"]`);
   }
+  const tokens = story.scenes.findIndex(s => s.kicker === 'Tokens');
+  await picker.selectOption(String(tokens));
+  const water = page.locator('svg[data-water="monster"]');
+  await water.waitFor();
+  assert.equal(await water.locator('clipPath').count(), 2, 'Expected a full can and a partial can');
+  assert.ok((await water.boundingBox()).width > 50);
   assert.deepEqual(errors, []);
   console.log('Animation, rotation, chapter navigation, share and offline illustrations passed.');
 } finally {

@@ -125,6 +125,20 @@ describe('isolated annual profiles', () => {
     expect(read('legacy').tokens).toMatchObject({ total: 42, leader: null });
   }, 15_000);
 
+  it('selects containers before rounding liters and carries the same fraction into the artwork', () => {
+    expect(waterComparison(1)?.l).toContain('Menos de 1% de uma latinha de Monster (473 mL)');
+    expect(waterComparison(2000)?.water).toEqual({ unit: 'monster', full: 1, percent: 36 });
+    expect(waterComparison(6215)?.water.unit).toBe('monster');
+    expect(waterComparison(6216)?.water).toEqual({ unit: 'cocaCola', full: 1, percent: 0 });
+    expect(waterComparison(10000)?.l).toContain('1 garrafa de Coca-Cola de 2 L e 61% da próxima');
+    expect(waterComparison(62158)?.water.unit).toBe('cocaCola');
+    expect(waterComparison(62159)?.water).toEqual({ unit: 'galao', full: 1, percent: 0 });
+    expect(waterComparison(157000)?.l).toContain('2 galões de água de 20 L e 53% do próximo');
+    for (const prompts of [1, 1470, 6215, 6216, 62158, 62159]) {
+      expect(waterComparison(prompts)?.l).not.toMatch(/\b(?:100|0)%/);
+    }
+  });
+
   it('handles ties, unknown models, missing prompt histories and prompt-only coverage', () => {
     expect(modelLeader([{ status: 'ok', modelTokens: [['auto', 4], ['<synthetic>', 8], ['unknown', 9]] }])).toBeNull();
     const leader = modelLeader([
@@ -139,6 +153,8 @@ describe('isolated annual profiles', () => {
     expect(JSON.stringify(onlyTokens)).not.toContain('L de água');
     const onlyPrompts = buildScript({ sources, year: 2025, ai: { prompts: 2000 } });
     expect(JSON.stringify(onlyPrompts)).toContain('≈ 0,64 L de água');
+    const promptScene = onlyPrompts.scenes.find((s: { kicker: string }) => s.kicker === 'Prompts');
+    expect(promptScene.blocks.at(-1).items[0].water).toEqual({ unit: 'monster', full: 1, percent: 36 });
     expect(JSON.stringify(onlyPrompts)).not.toContain('Mais usado por tokens');
     expect(waterComparison(1)?.v).toBe('≈ 0,00032 L de água');
     for (const invalid of [0, -1, 1.5, NaN]) expect(waterComparison(invalid)).toBeNull();

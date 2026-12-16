@@ -8,6 +8,7 @@ import {
   useCurrentFrame, useVideoConfig,
 } from 'remotion';
 import type { Block, Scene, Script } from './types';
+import { WaterArt } from './WaterArt';
 import { Avatar } from './Avatar';
 import { Art, Depth } from './three';
 
@@ -251,9 +252,12 @@ function Facts({ b, scene }: { b: Extract<Block, { t: 'facts' }>; scene: Scene }
     <div style={{ display: 'grid', gridTemplateColumns: b.items.length === 2 ? '1fr 1fr' : '1fr', gap: 22 }}>
       {b.items.map((it, i) => (
         <Enter key={i} at={b.at} delay={i * 5}>
-          <div style={{ background: dark ? 'rgba(255,255,255,0.08)' : '#FFFFFF', border: `2px solid ${dark ? 'rgba(255,255,255,0.16)' : 'transparent'}`, borderRadius: 32, padding: '30px 34px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <span style={{ fontFamily: HEAD, fontWeight: 700, fontSize: it.v.length > 22 ? 46 : 64, overflowWrap: 'anywhere', color: scene.accent, lineHeight: 1 }}>{it.v}</span>
-            <span style={{ fontFamily: BODY, fontSize: 34, lineHeight: 1.3, opacity: 0.85 }}>{it.l}</span>
+          <div style={{ background: dark ? 'rgba(255,255,255,0.08)' : '#FFFFFF', border: `2px solid ${dark ? 'rgba(255,255,255,0.16)' : 'transparent'}`, borderRadius: 32, padding: '30px 34px', display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <span style={{ fontFamily: HEAD, fontWeight: 700, fontSize: it.water ? 52 : it.v.length > 22 ? 46 : 64, overflowWrap: 'anywhere', color: scene.accent, lineHeight: 1 }}>{it.v}</span>
+              <span style={{ fontFamily: BODY, fontSize: it.water ? 32 : 34, lineHeight: 1.3, opacity: 0.85 }}>{it.l}</span>
+            </div>
+            {it.water && <WaterArt water={it.water} start={b.at * BEAT}/>}
           </div>
         </Enter>
       ))}

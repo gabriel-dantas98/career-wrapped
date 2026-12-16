@@ -6,6 +6,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { waterScale } from './ai.mjs';
 import { compileStory, LIMITS } from './story.mjs';
 import { narrative } from './narratives.mjs';
 import themes from '../refs/themes.json' with { type: 'json' };
@@ -124,9 +125,14 @@ export function lines(m, theme, story = narrative(m, theme?.variant)) {
     out['tokens.sub'] = m.tokens.readingText;
   }
   if (m.tokens && m.tokens.total < 100_000_000 && (mode === 'geek' || mode === 'geek2026')) out['tokens.sub'] = null;
-  if (m.ai?.prompts) {
-    const jokes = ['O café do plantão ficou fora da conta.', 'A garrafinha da mesa pediu anonimato.', 'A caneca do café pediu revisão da conta.'];
-    const joke = themes[mode]?.water ?? jokes[m.ai.prompts % jokes.length];
+  const water = waterScale(m.ai?.prompts);
+  if (water) {
+    const jokes = {
+      monster: water.full ? 'A cafeína ficou fora da conta.' : 'A latinha ainda tem vaga.',
+      cocaCola: 'O gás ficou no backlog.',
+      galao: 'O bebedouro pediu reforços.',
+    };
+    const joke = themes[mode]?.water ?? jokes[water.unit];
     if (m.tokens) {
       out['tokens.h1'] = joke;
       if (m.tokens.readingText) out['tokens.sub'] = 'Ler tudo levaria ' + m.tokens.readingText + '.';

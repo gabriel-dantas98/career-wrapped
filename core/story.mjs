@@ -1,6 +1,7 @@
 // The harness writes the story. Expose only aggregate evidence and the slots
 // supported by this profile, never raw prompts, repositories or calendar entries.
 import { createHash } from 'node:crypto';
+import { waterComparison } from './ai.mjs';
 import { MONTH_NAMES, nf } from './analogies.mjs';
 import { profileArt, validateAvatar } from './avatar.mjs';
 
@@ -87,6 +88,7 @@ export function brief(m, theme) {
     year: m.year, refs: theme.refs, colors: theme.colors, variant: theme.variant,
     sources: Object.keys(m.sources).filter(k => m.sources[k] === 'ok'),
     facts, hours, activity, insights: m.insights,
+    water: promptsMeasured ? waterComparison(m.ai?.prompts)?.water : undefined,
     coverage: {
       capped: m.github?.capped,
       claudeFrom: ok('claude') ? day(m.tokens?.claudeCoverageFrom) : undefined,

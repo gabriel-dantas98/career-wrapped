@@ -28,10 +28,32 @@ export function modelLeader(sources) {
 // A logged human prompt is not a count of model calls or a water meter.
 export const waterReference = references.refs.find(r => r.id === 'chatgptWater');
 const { gallonsPerQuery, litersPerGallon } = waterReference.anchors;
-export function waterComparison(prompts) {
+const capacities = references.refs.find(r => r.id === 'waterContainers').anchors;
+const containers = {
+  monster: ['latinha', 'latinhas', `de Monster (${capacities.monster * 1000} mL)`, 'da próxima'],
+  cocaCola: ['garrafa', 'garrafas', `de Coca-Cola de ${capacities.cocaCola} L`, 'da próxima'],
+  galao: ['galão', 'galões', `de água de ${capacities.galao} L`, 'do próximo'],
+};
+
+export function waterScale(prompts) {
   if (!Number.isSafeInteger(prompts) || prompts < 1) return null;
   const liters = prompts * gallonsPerQuery * litersPerGallon;
+  const unit = liters >= capacities.galao ? 'galao' : liters >= capacities.cocaCola ? 'cocaCola' : 'monster';
+  // Round once in hundredths of the container, before formatting liters for display.
+  const hundredths = Math.round(liters / capacities[unit] * 100);
+  return { liters, unit, full: Math.floor(hundredths / 100), percent: hundredths % 100 };
+}
+
+export function waterComparison(prompts) {
+  const scale = waterScale(prompts);
+  if (!scale) return null;
+  const { liters, unit, full, percent } = scale;
+  const [singular, plural, label, next] = containers[unit];
+  const name = (full > 1 ? plural : singular) + ' ' + label;
+  const amount = full
+    ? nf(full) + ' ' + name + (percent ? ' e ' + percent + '% ' + next : '')
+    : (percent || 'Menos de 1') + '% de uma ' + name;
   const rounded = nf(Number(liters.toPrecision(2)), 5);
   const subject = prompts === 1 ? 'esse prompt fosse uma consulta média' : 'os ' + nf(prompts) + ' prompts fossem consultas médias';
-  return { reference: waterReference.id, v: '≈ ' + rounded + ' L de água', l: 'Se ' + subject + ' ao ChatGPT (2025).' };
+  return { reference: waterReference.id, water: { unit, full, percent }, v: '≈ ' + rounded + ' L de água', l: amount + ', se ' + subject + ' ao ChatGPT (2025).' };
 }
