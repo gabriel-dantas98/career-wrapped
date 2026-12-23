@@ -14,6 +14,7 @@ const node = (file, args = rest) => execFileSync(process.execPath, ['--no-warnin
 const COLLECTORS = ['github', 'claude', 'codex', 'cursor', 'linkedin', 'luma'];
 
 const HELP = `wrapped <comando> [--year=AAAA] [--out=.wrapped] [--profile=nome]
+Sem --year, usa o ano atual; em janeiro, o ano que acabou de terminar.
 
   doctor     o que já dá pra coletar nesta máquina (fontes, login, variáveis)
   demo       usa números fictícios (examples/demo.json) no lugar do collect: testa sem conectar nada
@@ -37,6 +38,7 @@ const HELP = `wrapped <comando> [--year=AAAA] [--out=.wrapped] [--profile=nome]
              --preview cria só preview.html, sem renderizar vídeos
   prepare    HTML, roteiro e trilha. Ritmo de prepare, video e review: --pace=relaxed|fast
   video      --format=vertical|horizontal|both  --frames=0-90  --still=<frame>
+             --short faz o corte de 30 s (.wrapped/wrapped-30s.mp4)
   export     gera HTML e os dois vídeos. --standalone cria também wrapped.html
              --force refaz os dois vídeos. --frames gera apenas clipes preview*.mp4
   review     um quadro por cena + checagens automáticas (.wrapped/review/)  --scene=0,3

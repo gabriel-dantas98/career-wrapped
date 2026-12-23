@@ -15,6 +15,15 @@ export type Block =
 export type ArtKind = 'review' | 'totems' | 'city' | 'tower' | 'ring' | 'badges' | 'crystal' | 'slabs';
 export type ArtBlock = { t: 'art'; kind: ArtKind; height: number; data: Record<string, unknown>; at: number };
 
+/** stage.tsx draws arrival, avenue and reveal; worlds.tsx draws the rest. */
+export type Stage = {
+  kind: 'arrival' | 'avenue' | 'reveal' | 'branches' | 'podium' | 'tunnel' | 'crates' | 'band' | 'clock' | 'echo' | 'coins' | 'paper' | 'badges' | 'network';
+  data: Record<string, unknown>;
+  /** pinned to the highlight of the 3D, from beat `labelAt` (default 5) */
+  label?: string;
+  labelAt?: number;
+};
+
 export type Scene = {
   bg: string;
   fg: string;
@@ -31,6 +40,17 @@ export type Scene = {
   from: number;
   frames: number;
   blocks: Block[];
+  /** full-frame 3D behind the text; without WebGL the scene falls back to its art block */
+  stage?: Stage;
+  /** bottom: all text in the lower part. split: up to the count on top, the rest at the bottom.
+   *  cover: like split, and the 3D dims when the facts arrive */
+  layout?: 'bottom' | 'split' | 'cover';
+  /** what the soundtrack plays here (MOODS in video/composer.mjs) */
+  mood?: string;
+  /** beats when the music stops and when it slams back in */
+  break?: [number, number];
+  /** extra beats the review photographs, besides the settled frame */
+  shots?: number[];
 };
 
 export type Script = {

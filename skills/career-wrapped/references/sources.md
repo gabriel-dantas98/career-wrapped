@@ -9,7 +9,7 @@
 
 ## Claude Code (`collectors/claude.mjs`)
 - Tokens: cada resposta da API em `~/.claude/projects/**/*.jsonl` conta uma vez (dedupe por `requestId`). Soma input, cache write, cache read e output.
-- O Claude Code apaga transcrições antigas; `tokens.coverage.from` diz desde quando há dados. Tokens anteriores não voltam.
+- O Claude Code apaga transcrições antigas; `tokens.coverage.from` diz desde quando há dados. Tokens anteriores não voltam. Se há prompts mais antigos que a primeira transcrição, o total é parcial: `tokens.claudePartialFrom` guarda a data e o vídeo e os stories avisam.
 - Prompts: `~/.claude/history.jsonl` cobre bem mais tempo que as transcrições.
 - Conversas no claude.ai não entram: o export do claude.ai não traz contagem de tokens.
 

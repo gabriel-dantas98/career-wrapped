@@ -1,6 +1,6 @@
 // Pick only stories supported by this snapshot. No shared state, prompt text or raw IDs in output.
 import { createHash } from 'node:crypto';
-import { MONTH_NAMES, nf } from './analogies.mjs';
+import { MONTH_NAMES, nf, plural } from './analogies.mjs';
 
 const packs = {
   reviews: ['O outro lado do código', 'O que você viu antes do merge?', 'Entre uma mudança e outra, um segundo olhar.', 'Também existe autoria em uma boa revisão.'],
@@ -19,22 +19,22 @@ const packs = {
 
 export function narrative(m, variant = '') {
   const choices = [];
-  const add = (key, value, label) => {
-    if (Number.isFinite(value) && value > 0) choices.push({ key, value, label });
+  const add = (key, value, label, one) => {
+    if (Number.isFinite(value) && value > 0) choices.push({ key, value, label: plural(value, one, label) });
   };
-  add('reviews', m.github?.reviews, 'reviews no GitHub');
-  add('repos', m.github?.reposCreated, 'novos repositórios');
-  add('git', m.github?.contributions, 'contribuições no GitHub');
-  add('prompts', m.ai?.prompts, 'prompts registrados');
-  add('cursor', m.ai?.cursorLines, 'linhas de IA no Cursor');
-  add('cursor', !m.ai?.cursorLines && m.ai?.cursorCommits, 'commits avaliados pelo Cursor');
-  add('tokens', m.tokens?.total, 'tokens registrados');
-  add('threads', m.ai?.codexThreads, 'conversas no Codex');
-  add('talks', m.luma?.hosted, 'eventos com participação no palco');
-  add('agenda', m.luma?.events, 'eventos no calendário');
-  add('network', m.linkedin?.newConnections, 'conexões novas no LinkedIn');
-  add('posts', m.linkedin?.posts, 'publicações no LinkedIn');
-  add('mentions', m.linkedin?.recommendationsReceived, 'recomendações recebidas');
+  add('reviews', m.github?.reviews, 'reviews no GitHub', 'review no GitHub');
+  add('repos', m.github?.reposCreated, 'novos repositórios', 'novo repositório');
+  add('git', m.github?.contributions, 'contribuições no GitHub', 'contribuição no GitHub');
+  add('prompts', m.ai?.prompts, 'prompts registrados', 'prompt registrado');
+  add('cursor', m.ai?.cursorLines, 'linhas de IA no Cursor', 'linha de IA no Cursor');
+  add('cursor', !m.ai?.cursorLines && m.ai?.cursorCommits, 'commits avaliados pelo Cursor', 'commit avaliado pelo Cursor');
+  add('tokens', m.tokens?.total, 'tokens registrados', 'token registrado');
+  add('threads', m.ai?.codexThreads, 'conversas no Codex', 'conversa no Codex');
+  add('talks', m.luma?.hosted, 'eventos com participação no palco', 'evento com participação no palco');
+  add('agenda', m.luma?.events, 'eventos no calendário', 'evento no calendário');
+  add('network', m.linkedin?.newConnections, 'conexões novas no LinkedIn', 'conexão nova no LinkedIn');
+  add('posts', m.linkedin?.posts, 'publicações no LinkedIn', 'publicação no LinkedIn');
+  add('mentions', m.linkedin?.recommendationsReceived, 'recomendações recebidas', 'recomendação recebida');
   if (!choices.length) return null;
 
   const seed = JSON.stringify([m.profile, m.github?.login, m.year, choices, m.ai?.peakHour, variant]);

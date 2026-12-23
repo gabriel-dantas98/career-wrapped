@@ -10,7 +10,7 @@ import { waterScale } from './ai.mjs';
 import { compileStory, LIMITS } from './story.mjs';
 import { narrative } from './narratives.mjs';
 import themes from '../refs/themes.json' with { type: 'json' };
-import { nf, compact, linesAnalogy, MONTH_NAMES } from './analogies.mjs';
+import { nf, compact, linesAnalogy, plural, prRate, nightLine, lumaLine, NIGHT_OWL_PCT, MONTH_NAMES } from './analogies.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const COPY_KEYS = ['intro.h1', 'intro.sub', 'github.h1', 'contrib.h1', 'factory.h1', 'repos.sub', 'band.h1', 'prompts.sub', 'tokens.h1', 'tokens.sub', 'a4.h1', 'luma.h1', 'luma.sub', 'quote.sub', 'archetype.pre', 'summary.sub'];
@@ -25,21 +25,24 @@ export function loadRefs(year) {
 
 const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
 
+/** AI tools that showed up this year: one is a duo, two or more are a band. */
+const bandSize = (m) => ['claude', 'codex', 'cursor'].filter((k) => m.sources?.[k] === 'ok').length;
+
 function classic(m) {
   const g = m.github, t = m.tokens, a = m.ai;
   return {
     'intro.h1': 'Seu ano teve mais episódios que série coreana.',
     'intro.sub': 'Aumenta o som. Bora maratonar.',
-    'github.h1': g && `Dá ${nf(g.perBusinessDay, 1)} por dia útil. ${g.perBusinessDay >= 1 ? 'Mais pontual que o café.' : 'Com folga pro café.'}`,
+    'github.h1': g && `Dá ${prRate(g.perBusinessDay)}. ${g.perBusinessDay >= 1 ? 'Mais pontual que o café.' : 'Com folga pro café.'}`,
     'contrib.h1': g?.peakMonth != null && `${cap(MONTH_NAMES[g.peakMonth])}: o mês em que o gráfico virou prédio.`,
     'factory.h1': g && `Impresso, dá ${linesAnalogy(g.linesAdded)}. Com menos personagens e mais TODO.`,
-    'repos.sub': g && `${g.reposTiny} ainda quase vazios: ideias hibernando.`,
-    'band.h1': 'Você não programou sozinho. Montou uma banda.',
-    'prompts.sub': a && `${a.nightPct}% dos prompts entre 22h e 4h.`,
+    'repos.sub': g?.reposCreated > 0 ? (g.reposTiny ? `${g.reposTiny} ainda quase ${plural(g.reposTiny, 'vazio: ideia', 'vazios: ideias')} hibernando.` : 'Nenhum ficou vazio na gaveta.') : null,
+    'band.h1': bandSize(m) > 1 ? 'Você não programou sozinho. Montou uma banda.' : 'Você não programou sozinho. Formou uma dupla.',
+    'prompts.sub': a && nightLine(a.nightPct),
     'tokens.h1': t && `Isso dá ${t.harryPotterText}. Só que com mais stack trace.`,
     'tokens.sub': t && `${cap(t.readingText)}, nem pra dormir, pra ler tudo.`,
     'a4.h1': t && `Uma pilha de ${t.stackText}. ${cap(t.heightCompare)}.`,
-    'luma.h1': m.luma && (m.luma.hosted > 0 ? `Em ${m.luma.hosted} deles, você tava no palco.` : 'Seu calendário de eventos no ano.'),
+    'luma.h1': m.luma && lumaLine(m.luma),
     'luma.sub': null,
     'archetype.pre': 'Com base nos seus registros…',
     'summary.sub': 'Montado no seu computador, com os seus números.',
@@ -53,6 +56,8 @@ function geek(m, R) {
   const byMonth = Object.values(R).filter((r) => r.month).reduce((acc, r) => ((acc[r.month] ??= r), acc), {});
   const peakRef = g?.peakMonth != null ? byMonth[g.peakMonth + 1] : null;
   const odyssey = R.odyssey?.anchors, gta = R.gta6?.anchors, sls = R.artemis2?.anchors?.slsHeightM, aranha = R.spiderman?.anchors?.grossBillionUsd;
+  const odysseys = g && odyssey ? g.linesAdded / odyssey.verses : 0;
+  const boxOffices = t && aranha ? t.total / (aranha * 1e9) : 0;
   const rockets = t && sls ? Math.floor(t.stackM / sls) : 0;
   const peakLine = {
     gta6: 'Seu gráfico de commits entrou no modo GTA VI.',
@@ -67,16 +72,16 @@ function geek(m, R) {
   };
   return {
     ...base,
-    'github.h1': g && gta ? `Dá ${nf(g.perBusinessDay, 1)} por dia útil. Ninguém aqui esperou ${gta.waitYears} anos por um lançamento.` : base['github.h1'],
+    'github.h1': g && gta ? `Dá ${prRate(g.perBusinessDay)}. Ninguém aqui esperou ${gta.waitYears} anos por um lançamento.` : base['github.h1'],
     'contrib.h1': g && peakRef && peakLine[peakRef.id] ? `${cap(MONTH_NAMES[g.peakMonth])} foi seu pico. ${peakLine[peakRef.id]}` : base['contrib.h1'],
-    'factory.h1': g && odyssey ? `Dá ${nf(g.linesAdded / odyssey.verses, g.linesAdded / odyssey.verses < 10 ? 1 : 0)} Odisseias de Homero em versos. O Nolan só filmou uma.` : base['factory.h1'],
-    'repos.sub': g && `${g.reposTiny} ainda quase vazios. Spin-offs em pré-produção.`,
-    'band.h1': R.doomsday ? 'Seu crossover do ano. Os Vingadores só se juntaram em dezembro.' : base['band.h1'],
-    'prompts.sub': a && (gta ? `${a.nightPct}% entre 22h e 4h. O terminal em modo noturno.` : base['prompts.sub']),
+    'factory.h1': odysseys >= 2 ? `Dá ${nf(odysseys, odysseys < 10 ? 1 : 0)} Odisseias de Homero em versos. O Nolan só filmou uma.` : base['factory.h1'],
+    'repos.sub': g?.reposCreated > 0 && g.reposTiny ? `${g.reposTiny} ainda quase ${plural(g.reposTiny, 'vazio. Spin-off', 'vazios. Spin-offs')} em pré-produção.` : base['repos.sub'],
+    'band.h1': R.doomsday && bandSize(m) > 1 ? 'Seu crossover do ano. Os Vingadores só se juntaram em dezembro.' : base['band.h1'],
+    'prompts.sub': a && (gta && a.nightPct >= NIGHT_OWL_PCT ? `${a.nightPct}% entre 22h e 4h. O terminal em modo noturno.` : base['prompts.sub']),
     'tokens.h1': t && R.frieren ? `${cap(t.readingText)}. Pra Frieren, um piscar de olhos.` : base['tokens.h1'],
-    'tokens.sub': t && aranha ? `Se cada token fosse um dólar: ${nf(t.total / (aranha * 1e9), 1)} bilheterias do Homem-Aranha: Um Novo Dia.` : base['tokens.sub'],
+    'tokens.sub': boxOffices >= 0.1 ? `Se cada token fosse um dólar: ${nf(boxOffices, 1)} ${boxOffices < 2 ? 'bilheteria' : 'bilheterias'} do Homem-Aranha: Um Novo Dia.` : base['tokens.sub'],
     'a4.h1': t && rockets >= 1 ? `Uma pilha de ${t.stackText}. ${rockets === 1 ? 'Mais alta que o foguete' : `${rockets} foguetes`} da Artemis II${rockets === 1 ? '' : ', um em cima do outro'}.` : base['a4.h1'],
-    'luma.sub': m.luma && R.doomsday && m.luma.hosted > 0 ? 'Mais turnê que elenco de Vingadores divulgando filme.' : null,
+    'luma.sub': m.luma && R.doomsday && m.luma.hosted > 1 ? 'Mais turnê que elenco de Vingadores divulgando filme.' : null,
   };
 }
 
@@ -89,8 +94,13 @@ function themed(m, pack) {
     night: m.ai?.nightPct,
     reading: m.tokens && cap(m.tokens.readingText),
   };
+  // A pack line only stays when the number backs it up. Otherwise the checked base line does the job.
+  const holds = {
+    'github.h1': m.github?.perBusinessDay >= 0.5, 'repos.sub': m.github?.reposCreated > 0 && m.github.reposTiny > 1,
+    'band.h1': bandSize(m) > 1, 'prompts.sub': m.ai?.nightPct >= NIGHT_OWL_PCT, 'luma.sub': m.luma?.events > 1,
+  };
   for (const key of COPY_KEYS) {
-    if (!pack[key]) continue;
+    if (!pack[key] || holds[key] === false) continue;
     if (key === 'quote.sub' && !m.ai?.topPrompt) continue;
     if (key === 'luma.sub' && !m.luma) continue;
     if (base[key] == null && key !== 'quote.sub' && key !== 'luma.sub') continue;

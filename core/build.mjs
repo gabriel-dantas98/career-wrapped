@@ -53,6 +53,15 @@ if (ok('github')) {
   };
 }
 
+// Prompts older than the oldest transcript mean Claude Code already deleted part of the year's tokens.
+// Someone who only started using it mid-year has no such prompts, so their total is complete.
+function claudePartialFrom() {
+  const from = src.claude.tokens?.coverage?.from, first = src.claude.prompts?.firstAt;
+  if (!ok('claude') || !from || !first || new Date(from) - new Date(first) < 3 * 864e5) return null;
+  const d = new Date(from);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 const tokenParts = [];
 if (ok('claude')) tokenParts.push({ name: 'Claude', tokens: src.claude.tokens.total });
 if (ok('codex')) tokenParts.push({ name: 'Codex', tokens: src.codex.tokens.total });
@@ -65,6 +74,7 @@ if (totalTokens) {
     biggestSession: Math.max(src.claude.tokens?.biggestSession ?? 0, src.codex.tokens?.biggestThread ?? 0),
     claudeCacheReadPct: ok('claude') ? pct(src.claude.tokens.cacheRead, src.claude.tokens.total) : null,
     claudeOutput: src.claude.tokens?.output ?? 0,
+    claudePartialFrom: claudePartialFrom(),
     claudeCoverageFrom: src.claude.tokens?.coverage?.from ?? null,
     ...tokenAnalogies(totalTokens),
   };

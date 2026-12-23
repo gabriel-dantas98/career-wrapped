@@ -9,6 +9,8 @@
     "skipLibCheck": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
+    "allowJs": true,
+    "checkJs": false,
     "noEmit": true
   },
   "include": ["src"]

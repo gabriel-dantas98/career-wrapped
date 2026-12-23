@@ -20,8 +20,8 @@
 
 ## What you get
 
-- **Video** in portrait (1080×1920) and landscape (1920×1080), with a synchronized soundtrack. The 14-scene demo lasts 112 seconds, or 84 with `--pace=fast`.
-- **Four original soundtracks.** Listen to [lo-fi](assets/trilhas/lofi.mp3), [bossa](assets/trilhas/bossa.mp3), [arcade](assets/trilhas/arcade.mp3) and [synth-pop](assets/trilhas/synthpop.mp3). Each track is synthesized locally and follows the scene cuts. Add “with a bossa soundtrack” to your prompt to pick one.
+- **Video** in portrait (1080×1920) and landscape (1920×1080), with a synchronized soundtrack. The 14-scene demo lasts 112 seconds, or 84 with `--pace=fast`. Almost every scene is a full-frame 3D world drawn from your data: a city of months, a podium of repos, a rain of tokens. `wrapped video --short` makes a **30-second cut** for social media.
+- **Four original soundtracks.** Listen to [lo-fi](assets/trilhas/lofi.mp3), [bossa](assets/trilhas/bossa.mp3), [arcade](assets/trilhas/arcade.mp3) and [synth-pop](assets/trilhas/synthpop.mp3). Each track is synthesized locally and follows the script: it marks numbers as they land, stops before the class reveal and returns on the impact. All four play at the same loudness (−14 LUFS). Add “with a bossa soundtrack” to your prompt to pick one.
 - **Offline HTML** with the same scenes, animation, transitions and soundtrack as the videos. Press play to watch continuously. Use the arrows, swipe or pick a scene to jump ahead.
 - **An RPG class** with a skill and a supporting metric. For example, someone who reviewed more PRs than they opened may unlock Paladino do Review. The first matching rule in [classes.mjs](core/classes.mjs) wins.
 - **Sharing at the end** with a text preview. The message includes the class, year and public project link. Adding the card metrics is optional. Use your device’s share sheet or copy the text.
@@ -82,7 +82,7 @@ Choose `lofi`, `bossa`, `arcade`, `synthpop` or `auto`. The theme saves your cho
 
 To package a standalone file after export, run `wrapped html --standalone` with the same profile, year, directory and pace. The CLI verifies the timeline and both files before reusing them. Pass `--force` to render again. Review the contents before sharing. The standalone file contains the entire recap, including the transcript.
 
-Use `video --format=vertical` or `video --format=horizontal` for a single video. If a complete export already exists, the individual video goes into `video/`. Clips made with `--frames` use the `preview` prefix to preserve the final player.
+Use `video --format=vertical` or `video --format=horizontal` for a single video. With `--short`, the 30-second cut goes to `wrapped-30s.mp4` and the full player stays as it is. If a complete export already exists, the individual video goes into `video/`. Clips made with `--frames` use the `preview` prefix to preserve the final player.
 
 The [public demo](https://gabriel-dantas98.github.io/career-wrapped/demo.html) uses two full 30 fps MP4s rendered from the fictional data in `examples/demo.json`. The player loads the current orientation and preserves playback position on rotation. If the video fails, the browser animates the script locally. Personal HTML files remain independent of the site.
 

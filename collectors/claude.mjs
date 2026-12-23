@@ -49,10 +49,12 @@ const promptHours = hourHistogram();
 const promptMonths = monthHistogram();
 const projects = new Map();
 const days = new Set();
+let firstPrompt = null;
 readJsonl(join(root, 'history.jsonl'), (row) => {
   const ts = new Date(row.timestamp);
   if (!inRange(ts, cfg) || typeof row.display !== 'string') return;
   prompts?.push(row.display);
+  if (!firstPrompt || ts < firstPrompt) firstPrompt = ts;
   promptHours[ts.getHours()]++;
   promptMonths[ts.getMonth()]++;
   days.add(ts.toDateString());
@@ -67,6 +69,6 @@ writeSource(cfg, 'claude', {
     coverage: { from: firstLog?.toISOString() ?? null, to: lastLog?.toISOString() ?? null,
       note: 'O Claude Code apaga transcrições antigas; tokens cobrem só o que ainda está em disco.' } },
   modelTokens: [...modelTokens],
-  prompts: { total: promptCount, activeDays: days.size, projects: projects.size, hours: promptHours, months: promptMonths, top: prompts ? topPrompt(prompts) : null },
+  prompts: { total: promptCount, firstAt: firstPrompt?.toISOString() ?? null, activeDays: days.size, projects: projects.size, hours: promptHours, months: promptMonths, top: prompts ? topPrompt(prompts) : null },
   tokenHours,
 });

@@ -10,12 +10,13 @@ import { bundle } from '@remotion/bundler';
 import { renderStill, selectComposition } from '@remotion/renderer';
 import { formats, target } from './formats.mjs';
 import { config } from '../core/lib.mjs';
+import { videoDir as directory } from './prepare.mjs';
 import { contrastLimits, contrastNames, sceneContrast } from '../core/theme.mjs';
 import { LIMITS } from '../core/copy.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = config();
-const videoDir = join(cfg.outDir, 'video');
+const videoDir = directory(cfg);
 const propsFile = join(videoDir, 'props.json');
 // Always rebuild the script first, so a review never shows stale copy or colors.
 execFileSync(process.execPath, ['--no-warnings', join(root, 'video', 'prepare.mjs'), ...process.argv.slice(2)], { stdio: ['ignore', 'ignore', 'inherit'] });
@@ -45,7 +46,7 @@ console.log('Empacotando o vídeo...');
 const serveUrl = await bundle({ entryPoint: join(root, 'video', 'src', 'index.ts'), publicDir: videoDir });
 for (const format of formats(cfg.args.format)) {
   const { id, suffix } = target(format);
-  const out = join(cfg.outDir, `review${suffix}`);
+  const out = join(cfg.outDir, `review${cfg.args.short ? '-30s' : ''}${suffix}`);
   // A partial review (--scene) keeps the other scenes' frames; a full review starts clean.
   if (cfg.args.scene === undefined) rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
@@ -58,8 +59,15 @@ for (const format of formats(cfg.args.format)) {
     const frame = s.from + s.frames - 8;
     const image = join(out, `${String(i).padStart(2, '0')}-${slug(s.kicker)}.png`);
     await renderStill({ serveUrl, composition, frame, output: image, inputProps: script, chromiumOptions: { gl: 'angle' }, logLevel: 'error' });
+    // Moving scenes also get mid-flight frames: NN-<scene>--<beat>.png
+    const shots = [];
+    for (const beat of s.shots ?? []) {
+      const shot = image.replace(/\.png$/, `--${beat}.png`);
+      await renderStill({ serveUrl, composition, frame: s.from + Math.round(beat * 15), output: shot, inputProps: script, chromiumOptions: { gl: 'angle' }, logLevel: 'error' });
+      shots.push(shot);
+    }
     const checks = autoChecks(s);
-    scenes.push({ index: i, kicker: s.kicker, frame, image, ...checks });
+    scenes.push({ index: i, kicker: s.kicker, frame, image, shots, ...checks });
     console.log(`${String(i).padStart(2, '0')} ${s.kicker.padEnd(26)} ${checks.issues.length ? '⚠ ' + checks.issues.join('; ') : 'ok'}`);
   }
 
@@ -73,3 +81,4 @@ for (const format of formats(cfg.args.format)) {
   writeFileSync(join(out, 'review.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(`revisão: ${scenes.length} quadros, ${report.autoIssues} alertas automáticos → ${out}`);
 }
+rmSync(serveUrl, { recursive: true, force: true }); // ~70 MB per run otherwise

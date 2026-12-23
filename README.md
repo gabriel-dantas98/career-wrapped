@@ -20,8 +20,8 @@
 
 ## O que sai
 
-- **Vídeo vertical** (1080×1920) e **horizontal** (1920×1080) com trilha sincronizada. O demo de 14 cenas dura 112 segundos, ou 84 com `--pace=fast`.
-- **Quatro trilhas originais.** Ouça [lo-fi](assets/trilhas/lofi.mp3), [bossa](assets/trilhas/bossa.mp3), [arcade](assets/trilhas/arcade.mp3) e [synth-pop](assets/trilhas/synthpop.mp3). A música é sintetizada localmente e acompanha os cortes das cenas. Para escolher, inclua “com trilha de bossa” no pedido.
+- **Vídeo vertical** (1080×1920) e **horizontal** (1920×1080) com trilha sincronizada. O demo de 14 cenas dura 112 segundos, ou 84 com `--pace=fast`. Quase toda cena é um mundo 3D em tela cheia desenhado com o seu dado: a cidade dos meses, o pódio dos repos, a chuva de tokens. `wrapped video --short` faz um **corte de 30 segundos** para redes sociais.
+- **Quatro trilhas originais.** Ouça [lo-fi](assets/trilhas/lofi.mp3), [bossa](assets/trilhas/bossa.mp3), [arcade](assets/trilhas/arcade.mp3) e [synth-pop](assets/trilhas/synthpop.mp3). A música é sintetizada localmente e segue o roteiro: marca os números que caem, para antes da revelação da classe e volta no impacto. As quatro saem no mesmo volume (−14 LUFS). Para escolher, inclua “com trilha de bossa” no pedido.
 - **HTML offline** com as mesmas cenas, animações, transições e trilha dos vídeos. Aperte play para assistir de uma vez. Use setas, toque ou o seletor para pular para outra cena.
 - **Uma classe de RPG** com habilidade e evidência. Por exemplo, quem fez mais reviews do que abriu PRs pode virar Paladino do Review. As regras em [classes.mjs](core/classes.mjs) usam a primeira condição atendida pelo perfil.
 - **Compartilhamento no final** com prévia do texto. A mensagem inclui a classe, o ano e o link público do projeto. Os números do cartão são opcionais. Você escolhe o destino pelo sistema ou copia a mensagem.
@@ -82,7 +82,7 @@ Use `lofi`, `bossa`, `arcade`, `synthpop` ou `auto`. A escolha fica salva no tem
 
 Para criar o arquivo independente depois da exportação, rode `wrapped html --standalone` com o mesmo perfil, ano, pasta e ritmo. A CLI verifica o roteiro e os dois vídeos antes de reutilizá-los. Para renderizar de novo, use `--force`. Confira o conteúdo antes de compartilhar. O arquivo independente inclui a retrospectiva inteira, inclusive o texto do roteiro.
 
-Use `video --format=vertical` ou `video --format=horizontal` para um vídeo. Se já houver uma exportação completa, o vídeo avulso vai para `video/`. Recortes com `--frames` usam o prefixo `preview` para preservar o player final.
+Use `video --format=vertical` ou `video --format=horizontal` para um vídeo. Com `--short`, o corte de 30 segundos vai para `wrapped-30s.mp4` e o player completo continua como está. Se já houver uma exportação completa, o vídeo avulso vai para `video/`. Recortes com `--frames` usam o prefixo `preview` para preservar o player final.
 
 O [demo do site](https://gabriel-dantas98.github.io/career-wrapped/demo.html) usa dois MP4 completos a 30 fps com os dados fictícios de `examples/demo.json`. O player carrega a orientação da tela e preserva a posição ao girar. Se o vídeo não carregar, o navegador anima o roteiro localmente. Os arquivos pessoais continuam independentes do site.
 

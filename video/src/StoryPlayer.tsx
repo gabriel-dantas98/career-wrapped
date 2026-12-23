@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } fr
 import { createRoot } from 'react-dom/client';
 import { Wrapped } from './Wrapped';
 import type { Script } from './types';
+import { musicScore } from '../score.mjs';
 import { Share } from './Share';
 import './story.css';
 
@@ -81,7 +82,7 @@ function useTrack(enabled: boolean) {
       worker.terminate();
     };
     worker.onerror = () => { worker.terminate(); setUrl(''); };
-    worker.postMessage({ soundtrack: script.soundtrack, seconds: durationInFrames / fps, starts: scenes.map(s => s.from / script.barFrames) });
+    worker.postMessage({ soundtrack: script.soundtrack, seconds: durationInFrames / fps, score: musicScore(script) });
     return () => {
       worker.terminate();
       URL.revokeObjectURL(source);

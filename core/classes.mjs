@@ -1,5 +1,5 @@
 // Rules are ordered. Explain the winning class with the same measured metric used to select it.
-import { nf } from './analogies.mjs';
+import { NIGHT_OWL_PCT, nf, plural } from './analogies.mjs';
 
 export function character(m) {
   return classify(m).persona;
@@ -10,10 +10,10 @@ export function character(m) {
 export function classify(m) {
   const { github: g, ai, linkedin, luma, tokens } = m;
   const award = (kind, name, skill, proof) => ({ kind, persona: { name, skill, traits: [proof] } });
-  if (ai?.nightPct >= 30 && ai.prompts > 0)
+  if (ai?.nightPct >= NIGHT_OWL_PCT && ai.prompts > 0)
     return award('moon', 'Mago da Madrugada', 'Uma parte das suas perguntas veio à noite.', `${ai.nightPct}% dos prompts entre 22h e 4h`);
   if (luma?.hosted > 0)
-    return award('lyre', 'Bardo da Squad', 'Você levou a conversa para o palco.', `No palco em ${nf(luma.hosted)} de ${nf(luma.events)} eventos`);
+    return award('lyre', 'Bardo da Squad', 'Você levou a conversa para o palco.', `No palco em ${nf(luma.hosted)} de ${nf(luma.events)} ${plural(luma.events, 'evento', 'eventos')}`);
   if (g?.reviews > 0 && g.reviews > g.prs)
     return award('shield', 'Paladino do Review', 'Ergue um escudo antes do merge.', `${nf(g.reviews)} reviews · ${nf(g.prs)} PRs abertos`);
   if (g?.fridayMerges >= 20)
@@ -23,7 +23,7 @@ export function classify(m) {
   if (tokens?.total >= 1e9)
     return award('prism', 'Arquimago dos Tokens', 'Expande o grimório a cada conversa.', `${nf(tokens.total)} tokens registrados`);
   if (linkedin?.newConnections && luma?.events)
-    return award('compass', 'Embaixador da Comunidade', 'Entre eventos e conversas, sua rede cresceu.', `${nf(luma.events)} eventos · ${nf(linkedin.newConnections)} conexões`);
+    return award('compass', 'Embaixador da Comunidade', 'Entre eventos e conversas, sua rede cresceu.', `${nf(luma.events)} ${plural(luma.events, 'evento', 'eventos')} · ${nf(linkedin.newConnections)} ${plural(linkedin.newConnections, 'conexão', 'conexões')}`);
   if (g?.prs > 0)
     return award('shield', 'Ferreiro de PRs', 'Forja mudanças na bigorna do Git.', `${nf(g.prs)} PRs abertos`);
   if (g?.contributions > 0)
@@ -37,7 +37,7 @@ export function classify(m) {
     return award('quill', 'Escriba Arcano', 'Organiza pergaminhos de contexto.', tokens?.total
       ? `${nf(tokens.total)} tokens registrados` : `${nf(ai.codexThreads)} conversas no Codex`);
   if (luma?.events)
-    return award('compass', 'Patrulheiro de Eventos', 'Descobre missões no mapa da agenda.', `${nf(luma.events)} eventos no calendário`);
+    return award('compass', 'Patrulheiro de Eventos', 'Descobre missões no mapa da agenda.', `${nf(luma.events)} ${plural(luma.events, 'evento', 'eventos')} no calendário`);
   if (linkedin?.posts)
     return award('quill', 'Cronista da Squad', 'Você levou suas ideias para o feed.', `${nf(linkedin.posts)} publicações no LinkedIn`);
   if (linkedin?.newConnections || linkedin?.recommendationsReceived)

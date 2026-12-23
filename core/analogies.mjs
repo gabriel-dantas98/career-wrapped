@@ -24,6 +24,9 @@ const HEIGHTS = [
 
 export const nf = (n, d = 0) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(n);
 
+/** Portuguese count agreement: 1 PR, 0 PRs, 2 PRs. */
+export const plural = (n, one, many) => (n === 1 ? one : many);
+
 export function compact(n) {
   if (n >= 1e9) return { v: nf(n / 1e9, n >= 1e10 ? 0 : 2), unit: n === 1e9 ? 'bilhão' : 'bilhões' };
   if (n >= 1e6) return { v: nf(n / 1e6, n >= 1e7 ? 0 : 1), unit: n === 1e6 ? 'milhão' : 'milhões' };
@@ -38,8 +41,8 @@ export function tokenAnalogies(tokens) {
   const minutes = words / REF.readingWpm;
   const years = minutes / 60 / 24 / 365;
   const days = minutes / 60 / 24;
-  const duration = years >= 1 ? nf(years, years < 10 ? 1 : 0) + ' anos'
-    : days >= 1 ? nf(days, 1) + ' dias'
+  const duration = years >= 1 ? nf(years, years < 10 ? 1 : 0) + (years < 1.95 ? ' ano' : ' anos')
+    : days >= 1 ? nf(days, 1) + (days < 1.95 ? ' dia' : ' dias')
     : minutes >= 60 ? nf(minutes / 60, 1) + ' h'
     : minutes >= 1 ? nf(minutes) + ' min' : 'menos de um minuto';
   const beaten = HEIGHTS.filter((h) => h.m <= stackM);
@@ -49,11 +52,12 @@ export function tokenAnalogies(tokens) {
   return {
     words,
     harryPotter: hp,
-    harryPotterText: hp >= 1 ? `${nf(hp)} sagas inteiras de Harry Potter` : `${nf(hp * 7, 1)} livros de Harry Potter`,
+    harryPotterText: hp >= 1.5 ? `${nf(hp)} sagas inteiras de Harry Potter` : hp >= 1 ? 'uma saga inteira de Harry Potter'
+      : hp * 7 >= 1.95 ? `${nf(hp * 7, 1)} livros de Harry Potter` : hp * 7 >= 1 ? 'um livro de Harry Potter' : 'menos de um livro de Harry Potter',
     bibles: words / REF.bibleWords,
     readingText: duration + ' lendo sem parar',
     stackM,
-    stackText: stackM >= 1000 ? `${nf(stackM / 1000, 1)} km` : stackM < 1 ? `${nf(Math.ceil(sheets))} folhas` : `${nf(stackM, stackM < 10 ? 1 : 0)} m`,
+    stackText: stackM >= 1000 ? `${nf(stackM / 1000, 1)} km` : stackM < 1 ? `${nf(Math.ceil(sheets))} ${plural(Math.ceil(sheets), 'folha', 'folhas')}` : `${nf(stackM, stackM < 10 ? 1 : 0)} m`,
     heightCompare: top ? (times >= 2 ? `${nf(Math.floor(times))}× ${top.name}` : `mais alta que ${top.name}`) : 'menos de 1,75 m',
     bars: [...HEIGHTS.filter((h) => h.m <= stackM).slice(-2), { name: 'sua pilha de A4', m: stackM }],
   };
@@ -62,8 +66,49 @@ export function tokenAnalogies(tokens) {
 export function linesAnalogy(lines) {
   const pages = lines / REF.linesPerPage;
   const wp = pages / REF.warAndPeacePages;
-  return wp >= 1 ? `${nf(wp, wp < 10 ? 1 : 0)} Guerra e Paz` : `${nf(pages)} páginas de livro`;
+  return wp >= 1 ? `${nf(wp, wp < 10 ? 1 : 0)} Guerra e Paz` : pages >= 1.5 ? `${nf(pages)} páginas de livro` : 'uma página de livro';
 }
+
+// ---------- lines that depend on the number ----------
+// Every joke that makes a claim about the person checks the number first.
+
+export const NIGHT_OWL_PCT = 30;
+
+export function prRate(perDay) {
+  return perDay >= 0.1 ? `${nf(perDay, 1)} por dia útil` : `1 a cada ${nf(1 / Math.max(perDay, 1 / 366))} dias úteis`;
+}
+
+export const reviewsCount = (n) => `${nf(n)} ${plural(n, 'review', 'reviews')} no ano.`;
+
+export function reviewsLine(g) {
+  if (!g.reviews) return 'Nenhuma review. O porteiro tirou o ano sabático.';
+  const n = `${nf(g.reviews)} ${plural(g.reviews, 'review', 'reviews')}.`;
+  if (g.prs > 0 && g.reviews < g.prs / 20) return `${n} O porteiro tirou o ano sabático.`;
+  return g.reviews > g.prs ? `${n} Você leu mais PR do que abriu.` : `${n} O porteiro bateu ponto.`;
+}
+
+export function medianPrNote(lines) {
+  if (lines <= 400) return 'no seu PR típico. Review civilizada';
+  return lines <= 1500 ? 'no seu PR típico. Review com pausa pro café' : 'no seu PR típico. Review com índice e capítulos';
+}
+
+export function nightLine(pct) {
+  if (pct < 1) return 'Quase nada entre 22h e 4h. Sono em dia.';
+  return pct < 10 ? `Só ${pct}% dos prompts entre 22h e 4h. Sono em dia.` : `${pct}% dos prompts entre 22h e 4h.`;
+}
+
+/** The calendar proves the invite, not the presence, so without a talk the line stays neutral. */
+export function lumaLine(l) {
+  if (!l.hosted) return 'Seu calendário de eventos no ano.';
+  if (l.hosted === l.events) return l.events === 1 ? 'E você tava no palco.' : 'Em todos, você tava no palco.';
+  return `Em ${l.hosted} deles, você tava no palco.`;
+}
+
+export const linkedinLine = (l) => (!l.newConnections ? 'Seu ano no LinkedIn.'
+  : l.newConnections >= REF.busSeats ? 'Sua rede cresceu tipo grupo da família em dezembro.' : 'Rede enxuta. Dá pra lembrar o nome de todo mundo.');
+
+/** "17/06" when Claude transcripts from before that day were already deleted, else null. */
+export const claudeSince = (t) => (t?.claudePartialFrom ? t.claudePartialFrom.split('-').reverse().slice(0, 2).join('/') : null);
 
 export function perBusinessDay(count, year, now = new Date()) {
   const end = now.getFullYear() === year ? now : new Date(year, 11, 31);

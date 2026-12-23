@@ -122,13 +122,16 @@ export function sceneColors(theme, i, tone = 'dark') {
     bg = fromHsl(h, sat, clamp(lightness + (dark ? -k : k) / 100));
   }
   const worst = backdrop(bg, fg, decorOpacity);
-  const accent = ensureContrast(tone === 'vivid' ? shade(other, toHsl(other)[2]) : other, bg, contrastLimits.accent);
+  // Whichever companion stands out more on this background, so a dark one (terminal's graphite)
+  // never becomes a muted accent on a dark scene.
+  const [first, second] = contrast(other, bg) >= contrast(third, bg) ? [other, third] : [third, other];
+  const accent = ensureContrast(tone === 'vivid' ? shade(first, toHsl(first)[2]) : first, bg, tone === 'dark' ? 4.5 : contrastLimits.accent);
   const label = ensureContrast(accent, worst, contrastLimits.label + 0.3);
   const display = ensureContrast(accent, worst, contrastLimits.display + 0.3);
   // Solid tinted panels keep the same contrast regardless of what's moving underneath.
   const panel = dark ? mix(bg, '#FFFFFF', 0.08) : mix(bg, '#FFFFFF', 0.38);
   const panelLabel = ensureContrast(accent, panel, contrastLimits.panelLabel + 0.3);
-  const palette = [accent, ensureContrast(third, bg, 1.8), ensureContrast(shade(base, 0.7), bg, 1.8)];
+  const palette = [accent, ensureContrast(second, bg, 1.8), ensureContrast(shade(base, 0.7), bg, 1.8)];
   return { bg, fg, accent, label, display, panel, panelLabel, decorOpacity, palette };
 }
 

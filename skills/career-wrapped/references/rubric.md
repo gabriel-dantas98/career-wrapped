@@ -2,7 +2,7 @@
 
 Localize a pasta da execução. Com perfil, ela fica em `.wrapped/profiles/<perfil>/<ano>/`. Sem perfil, use `.wrapped/`. Se houver `--out`, substitua `.wrapped/` pela pasta base indicada.
 
-Abra cada PNG em `review/` e `review-horizontal/` dessa execução. Confira também as mesmas cenas no HTML e a origem dos dados por perfil. Um quadro passa quando a resposta é **sim** para todos os itens. Para cada falha, anote a cena, o item e a correção.
+Abra cada PNG em `review/` e `review-horizontal/` dessa execução. Confira também as mesmas cenas no HTML e a origem dos dados por perfil. Cenas com 3D em tela cheia têm também quadros no meio do movimento (`NN-<cena>--<batida>.png`): neles, texto entrando é normal; o que reprova é número cortado, 3D em cima de texto ou quadro vazio. Um quadro passa quando a resposta é **sim** para todos os itens. Para cada falha, anote a cena, o item e a correção.
 
 ## Leitura
 1. Todo o texto cabe no quadro, sem corte na borda.
@@ -11,9 +11,9 @@ Abra cada PNG em `review/` e `review-horizontal/` dessa execução. Confira tamb
 4. Dá pra entender a cena em 3 segundos, olhando no celular.
 
 ## 3D
-5. A ilustração aparece nítida e não é cortada nas laterais. O esfumado no topo e na base é de propósito.
+5. A ilustração aparece nítida e não é cortada nas laterais. O esfumado em volta do texto é de propósito, e no túnel de código as linhas que passam pelas bordas também.
 6. Nenhum objeto sai preto, invertido ou "do avesso" (normais trocadas).
-7. A ilustração combina com o dado da cena: a cidade mostra os meses, a torre a pilha de A4, o anel as horas, os crachás os eventos.
+7. A ilustração combina com o dado da cena: a cidade mostra os meses, a torre a pilha de A4, o anel as horas, os crachás os eventos, o pódio os repos, as caixas os repos novos (as vazadas são os quase vazios), as fichas os tokens. A medalha que sai do cristal é a mesma do cartão final.
 
 ## Conteúdo
 8. Os números batem com o `wrapped.json` da mesma execução e estão nas cenas certas.
@@ -46,5 +46,5 @@ Abra cada PNG em `review/` e `review-horizontal/` dessa execução. Confira tamb
 | Frase longa ou sem graça | Revise o texto e repita `wrapped story --apply=<arquivo>` |
 | Emblema ilegível ou genérico | Redesenhe a grade de `avatar.emblem` ou ajuste `avatar.color`, reaplique o texto completo e revise o cartão nos dois formatos. |
 | Cor ilegível ou monótona | `wrapped theme` com outras cores; a regra de contraste está em `core/theme.mjs` |
-| 3D cortado, escuro ou mal enquadrado | câmera (`Rig`) e posições em `video/src/three.tsx` |
+| 3D cortado, escuro ou mal enquadrado | câmera (`Rig`) e posições em `video/src/worlds.tsx` e `video/src/stage.tsx`; no horizontal, `windowOf` em `stage.tsx` |
 | Bloco sobrando ou faltando numa cena | `video/prepare.mjs` |

@@ -14,7 +14,7 @@ Siga `skills/career-wrapped/SKILL.md`. A skill também é exposta em `.claude/sk
 | `collectors/` | um arquivo por fonte (GitHub, Claude, Codex, Cursor, LinkedIn, Luma e agregados de atividade autorizados); cada um grava `.wrapped/data/<fonte>.json` |
 | `core/` | relatos por perfil, cruzamentos mensais, HTML, métricas e analogias (`build`, `analogies`), tema e contraste (`theme`), frases (`copy`) |
 | `refs/<ano>.json` | referências anuais e temáticas com fontes |
-| `video/` | roteiro (`prepare`), trilhas (`music`, `soundtrack`, `grooves`), render (`render`), autoavaliação (`review`), cenas Remotion + three.js (`src/`) |
+| `video/` | roteiro (`prepare`), trilhas (`score` marca a cena, `composer` toca, `grooves` traz os arranjos, `music` e `soundtrack` gravam), render (`render`), autoavaliação (`review`), cenas Remotion + three.js (`src/`: `stage` e `worlds` são os mundos em tela cheia, `VectorArt` a versão sem WebGL) |
 | `skills/` | `career-wrapped` (gera) e `verifying-career-wrapped` (testa a skill em outros harnesses) |
 | `examples/demo.json` | números fictícios para testar sem conectar nada |
 | `evals/` | cenários sintéticos, verificações do fluxo e rubrica editorial |

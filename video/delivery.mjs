@@ -12,7 +12,7 @@ const manifest = dir => join(dir, 'video', 'renders.json');
 // player controls alone don't require rendering several thousand frames again.
 export function renderKey(script, profile) {
   const hash = createHash('sha256').update(JSON.stringify({ profile, script }));
-  for (const name of ['src/Root.tsx', 'src/Wrapped.tsx', 'src/WaterArt.tsx', 'src/three.tsx', 'src/finishes.ts', 'src/Avatar.tsx', 'src/medal.ts', 'src/medal-render.ts', 'src/ClassIcon.ts', 'src/ReviewDesk.tsx', 'src/blossom.ts', 'music.mjs', 'soundtrack.mjs', 'grooves.mjs']) {
+  for (const name of ['src/Root.tsx', 'src/Wrapped.tsx', 'src/WaterArt.tsx', 'src/three.tsx', 'src/kit.tsx', 'src/stage.tsx', 'src/worlds.tsx', 'src/finishes.ts', 'src/Avatar.tsx', 'src/medal.ts', 'src/medal-render.ts', 'src/ClassIcon.ts', 'src/ReviewDesk.tsx', 'src/blossom.ts', 'music.mjs', 'soundtrack.mjs', 'composer.mjs', 'score.mjs', 'grooves.mjs']) {
     hash.update(readFileSync(new URL(name, import.meta.url)));
   }
   return hash.digest('hex');

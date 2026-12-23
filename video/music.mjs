@@ -6,8 +6,9 @@ import { writeFileSync } from 'node:fs';
 import { waveform } from './soundtrack.mjs';
 export { BPM } from './soundtrack.mjs';
 
-export function synth(seconds, dropBars = [], soundtrack) {
-  return Buffer.from(waveform(seconds, dropBars, soundtrack).buffer);
+/** Same arguments as waveform(): the track name and, for a real script, its musicScore(). */
+export function synth(seconds, starts = [], soundtrack, score) {
+  return Buffer.from(waveform(seconds, starts, soundtrack, score).buffer);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
