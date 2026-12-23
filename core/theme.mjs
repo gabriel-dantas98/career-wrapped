@@ -95,7 +95,7 @@ export function sceneColors(theme, i, tone = 'dark') {
   // Accent: whichever of the other two colors stands out more on this background, so a dark
   // companion (e.g. terminal's graphite) never becomes a muted accent on a dark scene.
   const [first, second] = contrast(other, bg) >= contrast(third, bg) ? [other, third] : [third, other];
-  const accent = ensureContrast(tone === 'vivid' ? shade(first, toHsl(first)[2]) : first, bg, 3);
+  const accent = ensureContrast(tone === 'vivid' ? shade(first, toHsl(first)[2]) : first, bg, tone === 'dark' ? 4.5 : 3);
   const palette = [accent, ensureContrast(second, bg, 1.8), ensureContrast(shade(base, 0.7), bg, 1.8)];
   return { bg, fg, accent, palette };
 }

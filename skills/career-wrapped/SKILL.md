@@ -5,7 +5,7 @@ description: Use when someone wants a Spotify Wrapped-style recap of their year 
 
 # Career Wrapped
 
-Transforma o ano de quem programa num vídeo vertical 3D com trilha própria (1080×1920, ~80 s) e em stories HTML. A CLI roda na máquina da pessoa e grava tudo em `.wrapped/`; não tem servidor próprio. O que você lê e mostra no chat passa pelo provedor do seu harness, então mostre números, não dados brutos.
+Transforma o ano de quem programa num vídeo vertical 3D com trilha própria (1080×1920, ~70 s) e em stories HTML. A CLI roda na máquina da pessoa e grava tudo em `.wrapped/`; não tem servidor próprio. O que você lê e mostra no chat passa pelo provedor do seu harness, então mostre números, não dados brutos.
 
 ## Onde está a CLI
 
@@ -37,7 +37,7 @@ Daqui pra frente, `wrapped` = `node <raiz>/bin/wrapped.mjs`. Rode da pasta onde 
    - Abra **cada** PNG e avalie contra `references/rubric.md`.
    - Corrija, rode `wrapped review --scene=<n,...>` nas cenas mexidas e repita até passar, no máximo 3 rodadas.
    - Se o harness não lê imagens, fique com o `review.json` e diga que a checagem visual não foi feita.
-7. `wrapped video` gera `.wrapped/wrapped.mp4`. Entregue:
+7. `wrapped video` gera `.wrapped/wrapped.mp4`. Para redes sociais, `wrapped video --short` gera também um corte de 30 s em `.wrapped/wrapped-30s.mp4`. Entregue:
    - o caminho do vídeo;
    - as cenas;
    - as fontes que ficaram de fora;

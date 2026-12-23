@@ -25,6 +25,7 @@ Sem --year, usa o ano atual; em janeiro, o ano que acabou de terminar.
   copy       frases do vídeo: --show lista chaves e limites; --set chave="texto" (modo free)
   prepare    só o roteiro + trilha (.wrapped/video/props.json, music.wav)
   video      roteiro + trilha + render (.wrapped/wrapped.mp4)  --frames=0-90  --still=<frame>
+             --short faz o corte de 30 s (.wrapped/wrapped-30s.mp4)
   review     um quadro por cena + checagens automáticas (.wrapped/review/)  --scene=0,3
   all        collect → video → review
 `;

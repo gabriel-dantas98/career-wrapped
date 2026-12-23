@@ -20,7 +20,7 @@
 
 ## What you get
 
-- **A 1080×1920 video, about 80 s long**, with 14 scenes: contributions, PRs, tokens, prompts, events and an archetype. Each scene has a 3D illustration (three.js), and the soundtrack is synthesized on the spot to match the scenes.
+- **A 1080×1920 video, about 70 s long**, with up to 15 scenes, plus a **30-second cut** with `--short`. Each scene is a full-frame 3D world (three.js) drawn from your own data: a city of months, a podium of repos, a rain of tokens. The soundtrack is composed on the spot and follows the script.
 - **HTML stories** with the same numbers.
 - **Your colors.** The agent asks for your favorite colors and keeps the text readable (7:1 contrast).
 - **References of the year.** You pick the tone of the jokes:

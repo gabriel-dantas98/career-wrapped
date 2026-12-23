@@ -6,8 +6,7 @@ import type { Script } from './types';
 // --props=.wrapped/video/props.json from render.mjs.
 const demo: Script = {
   fps: 30, barFrames: 60, year: 2026, totalBars: 3, durationInFrames: 180, music: '', theme: { name: 'demo', ink: '#0A0F24' },
-  scenes: [{ bg: '#2340FF', fg: '#F2F7FF', accent: '#7FE3D0', palette: ['#7FE3D0', '#4B32E0', '#DDF1FF'], kicker: 'Career Wrapped', bars: 3, from: 0, frames: 180, blocks: [
-    { t: 'art', kind: 'totems', height: 760, data: { tools: ['github', 'claude', 'codex', 'cursor', 'luma'] }, at: 0 },
+  scenes: [{ bg: '#2340FF', fg: '#F2F7FF', accent: '#7FE3D0', palette: ['#7FE3D0', '#4B32E0', '#DDF1FF'], kicker: 'Career Wrapped', bars: 3, from: 0, frames: 180, layout: 'bottom', stage: { kind: 'arrival', data: { tools: ['github', 'claude', 'codex', 'cursor', 'luma'] } }, blocks: [
     { t: 'year', text: '2026', at: 1 },
     { t: 'h1', text: 'Rode wrapped video para ver os seus números.', at: 4 },
   ] }],

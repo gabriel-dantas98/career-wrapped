@@ -8,11 +8,12 @@ import {
   useCurrentFrame, useVideoConfig,
 } from 'remotion';
 import type { Block, Scene, Script } from './types';
-import { Art, Depth } from './three';
+import { Stage } from './stage';
 
 const BEAT = 15; // 120 BPM at 30 fps
 const HEAD = "'Space Grotesk', sans-serif";
 const BODY = "Inter, sans-serif";
+const LAND = 45; // a rolling number settles 3 beats in; the soundtrack lands with it
 const REVEAL = 14; // frames of the circle wipe between scenes
 /** true when a color is light (relative luminance > 0.5) */
 const isLight = (hex: string) => {
@@ -53,18 +54,15 @@ export const Wrapped = (script: Script) => {
 
 function SceneView({ scene, index, total, year, first }: { scene: Scene; index: number; total: number; year: number; first: boolean }) {
   const f = useCurrentFrame();
-  const { fps } = useVideoConfig();
   const reveal = first ? 1 : interpolate(f, [0, REVEAL], [0, 1], { extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic) });
-  const pulse = pulseAt(f);
-  const drift = f / fps;
+  const enter = first ? 'cut' : scene.enter ?? 'iris';
   return (
-    <AbsoluteFill style={{ background: scene.bg, color: scene.fg, clipPath: reveal < 1 ? `circle(${reveal * 120}% at 50% 55%)` : undefined, overflow: 'hidden' }}>
-      {scene.blocks.some((b) => b.t === 'art') ? null : <Depth scene={scene} />}
-      {/* background decor */}
-      <div style={{ position: 'absolute', width: 900, height: 900, borderRadius: '50%', background: scene.accent, opacity: 0.1, left: -420 + Math.sin(drift * 0.7) * 60, top: 1250 + Math.cos(drift * 0.5) * 50, transform: `scale(${1 + pulse * 0.03})` }} />
-      <div style={{ position: 'absolute', width: 620, height: 620, borderRadius: '50%', border: `4px solid ${scene.accent}`, opacity: 0.16 + pulse * 0.1, right: -260 + Math.cos(drift * 0.6) * 40, top: -180 + Math.sin(drift * 0.8) * 40, transform: `scale(${1 + pulse * 0.05})` }} />
-      <div style={{ position: 'absolute', width: 260, height: 260, borderRadius: '50%', background: scene.accent, opacity: 0.12, right: 120 + Math.sin(drift) * 30, bottom: 260 + Math.cos(drift * 1.3) * 30 }} />
-
+    <AbsoluteFill style={{ background: scene.bg, color: scene.fg, overflow: 'hidden',
+      clipPath: enter === 'iris' && reveal < 1 ? `circle(${reveal * 120}% at 50% 55%)` : undefined,
+      ...(enter === 'zoom' && reveal < 1 ? { transform: `scale(${1.7 - reveal * 0.7})`, opacity: Math.min(1, reveal * 1.6) } : null),
+      ...(enter === 'whip' && reveal < 1 ? { transform: `translateX(${(1 - reveal) * 100}%) skewX(${Math.sin(reveal * Math.PI) * -9}deg)` } : null),
+      ...(enter === 'rise' && reveal < 1 ? { transform: `translateY(${(1 - reveal) * 100}%)` } : null) }}>
+      <Stage scene={scene} />
       <div style={{ position: 'absolute', inset: 0, padding: '84px 88px 120px', display: 'flex', flexDirection: 'column', gap: 38 }}>
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(${total}, 1fr)`, gap: 8 }}>
           {Array.from({ length: total }, (_, i) => {
@@ -79,11 +77,32 @@ function SceneView({ scene, index, total, year, first }: { scene: Scene; index: 
         <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: BODY, fontWeight: 600, fontSize: 30, letterSpacing: '0.14em', textTransform: 'uppercase', color: scene.accent }}>
           <span>{scene.kicker}</span><span>{year}</span>
         </div>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 44 }}>
-          {scene.blocks.map((b, i) => <BlockView key={i} b={b} scene={scene} />)}
+        <div style={{ flex: 1, position: 'relative' }}>
+          <Column scene={scene} blocks={scene.blocks.filter((b) => b.out === undefined)} />
+          {scene.blocks.some((b) => b.out !== undefined) ? <Column scene={scene} blocks={scene.blocks.filter((b) => b.out !== undefined)} /> : null}
         </div>
       </div>
     </AbsoluteFill>
+  );
+}
+
+/** Blocks with `out` get their own overlaid column, so leaving never pushes the ones that stay. */
+function Column({ scene, blocks }: { scene: Scene; blocks: Block[] }) {
+  const f = useCurrentFrame();
+  const out = Math.max(...blocks.map((b) => b.out ?? Infinity));
+  const gone = Number.isFinite(out) ? interpolate(f, [out * BEAT - 7, out * BEAT], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.in(Easing.cubic) }) : 0;
+  if (gone >= 1) return null;
+  const justify = scene.layout === 'split' && blocks.length > 1 ? 'space-between' : scene.layout ? 'flex-end' : 'center';
+  const [head, ...tail] = blocks;
+  return (
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: justify, gap: 44, paddingBottom: scene.layout ? 70 : 0, opacity: 1 - gone, transform: gone ? `translateY(${-90 * gone}px)` : undefined }}>
+      {scene.layout === 'split' ? (
+        <>
+          <BlockView b={head} scene={scene} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 34 }}>{tail.map((b, i) => <BlockView key={i} b={b} scene={scene} />)}</div>
+        </>
+      ) : blocks.map((b, i) => <BlockView key={i} b={b} scene={scene} />)}
+    </div>
   );
 }
 
@@ -134,7 +153,6 @@ function BlockView({ b, scene }: { b: Block; scene: Scene }) {
     case 'quote': return <Quote b={b} scene={scene} />;
     case 'orb': return <Orb at={b.at} scene={scene} />;
     case 'card': return <Card b={b} scene={scene} />;
-    case 'art': return <Art b={b} scene={scene} />;
   }
 }
 
@@ -153,10 +171,11 @@ function Digit({ d, at, i }: { d: string; at: number; i: number }) {
 
 function Count({ b, scene }: { b: Extract<Block, { t: 'count' }>; scene: Scene }) {
   const { p, local, frame } = useEnter(b.at);
-  const prog = interpolate(local, [0, 42], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.exp) });
-  const landed = local >= 42;
+  const prog = interpolate(local, [0, LAND], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.exp) });
+  const landed = local >= LAND;
   const pop = landed ? 1 + 0.05 * pulseAt(frame) : 1;
-  const big = b.unit.length > 14 ? 220 : 270;
+  const chars = nf(b.to, b.decimals ?? 0).length + (b.prefix?.length ?? 0);
+  const big = b.hero ? Math.min(560, 1500 / Math.max(1, chars)) : Math.min(b.unit.length > 14 ? 220 : 270, 1600 / chars); // long numbers shrink to the frame
   return (
     <div style={{ opacity: Math.min(1, p * 1.5), transform: `translateY(${(1 - p) * 60}px)` }}>
       <div style={{ fontFamily: HEAD, fontWeight: 700, fontSize: big, lineHeight: 0.92, letterSpacing: '-0.05em', color: scene.accent, transform: `scale(${pop})`, transformOrigin: 'left bottom', fontVariantNumeric: 'tabular-nums' }}>
@@ -286,7 +305,7 @@ function Clock({ b, scene }: { b: Extract<Block, { t: 'clock' }>; scene: Scene }
 
 function Quote({ b, scene }: { b: Extract<Block, { t: 'quote' }>; scene: Scene }) {
   const { local, frame } = useEnter(b.at);
-  const shown = Math.max(0, Math.min(b.text.length, Math.floor(local / 3)));
+  const shown = Math.max(0, Math.min(b.text.length, Math.floor(local / b.step)));
   const cursor = Math.floor(frame / 8) % 2 === 0;
   return (
     <div style={{ background: '#FFFFFF', borderRadius: 44, padding: '60px 56px', boxShadow: '0 30px 80px rgba(11,27,77,0.15)' }}>
@@ -314,7 +333,7 @@ function Orb({ at, scene }: { at: number; scene: Scene }) {
 }
 
 function Card({ b, scene }: { b: Extract<Block, { t: 'card' }>; scene: Scene }) {
-  const ink = scene.fg, paper = scene.bg, hi = scene.accent, alt = scene.palette[1] ?? scene.accent;
+  const ink = scene.fg, paper = scene.bg, { hi, alt } = b;
   const { p, frame } = useEnter(b.at);
   const tilt = (1 - p) * 10 + Math.sin(frame / 20) * 0.6;
   return (

@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { tokenAnalogies, linesAnalogy, compact } from '../core/analogies.mjs';
 import { makeTheme, sceneColors, contrast, parseColor, PRESETS } from '../core/theme.mjs';
 import { lines, COPY_KEYS, LIMITS, loadRefs } from '../core/copy.mjs';
-import { buildScript, BAR_FRAMES } from '../video/prepare.mjs';
-import { synth } from '../video/music.mjs';
+import { buildScript, musicScore, BAR_FRAMES } from '../video/prepare.mjs';
+import { synth, compose, loudness } from '../video/music.mjs';
 import { defaultYear } from '../core/lib.mjs';
 
 type Block = { t: string; at: number; height?: number };
@@ -102,16 +102,35 @@ describe('video script', () => {
     for (const sc of s.scenes as Scene[]) {
       expect(sc.from % BAR_FRAMES).toBe(0);
       for (const b of sc.blocks) expect(b.at * 15).toBeLessThan(sc.frames);
-      const artHeight = sc.blocks.filter((b) => b.t === 'art').reduce((h, b) => h + (b.height ?? 0), 0);
-      expect(artHeight).toBeLessThanOrEqual(1000);
+      expect(sc.stage?.kind, sc.kicker).toBeTruthy();
     }
-    expect((s.scenes as Scene[]).filter((sc) => sc.blocks.some((b) => b.t === 'art')).length).toBeGreaterThanOrEqual(6);
+    expect(new Set((s.scenes as Scene[]).map((sc) => sc.stage.kind)).size).toBe(s.scenes.length);
+    expect(s.durationInFrames / s.fps).toBeLessThanOrEqual(72);
     expect(JSON.stringify(buildScript(m, theme))).toBe(JSON.stringify(s));
   });
 
   it('synthesizes the same soundtrack bytes every time', () => {
-    expect(synth(2, [0]).equals(synth(2, [0]))).toBe(true);
+    expect(synth(4).equals(synth(4))).toBe(true);
   });
+
+  it('scores the picture: covers every bar, hushes before the reveal, hits the loudness target', () => {
+    const s = buildScript(fixture(), makeTheme());
+    const score = musicScore(s);
+    expect(score.sections.reduce((n: number, x: any) => n + x.bars, 0)).toBe(s.totalBars);
+    for (const x of s.scenes as any[]) expect(x.mood, x.kicker).toBeTruthy();
+    const seconds = s.durationInFrames / s.fps;
+    for (const c of score.cues) expect(c.t).toBeLessThan(seconds);
+    const { L, R } = compose(seconds, score);
+    const rms = (from: number, to: number) => { let e = 0; const a = Math.round(from * 48000), z = Math.round(to * 48000); for (let i = a; i < z; i++) e += L[i] ** 2; return 10 * Math.log10(e / (z - a)); };
+    const [b] = score.breaks;
+    // Two heartbeats sound inside the silence, so look at its quietest 100 ms.
+    const quietest = Math.min(...Array.from({ length: Math.floor((b.to - b.from) * 10) }, (_, i) => rms(b.from + i / 10, b.from + (i + 1) / 10)));
+    expect(rms(b.to, b.to + 0.5) - quietest).toBeGreaterThan(15);
+    expect(loudness(L, R)).toBeGreaterThan(-15.5);
+    expect(loudness(L, R)).toBeLessThan(-12.5);
+    expect(L.reduce((m: number, v: number) => Math.max(m, Math.abs(v)), 0)).toBeLessThanOrEqual(0.9);
+    expect(L.some(Number.isNaN)).toBe(false);
+  }, 60_000);
 });
 
 // Profiles far from the demo: each joke has to survive the numbers of whoever runs it.
@@ -128,6 +147,9 @@ describe('profiles', () => {
   };
 
   it.each(Object.keys(profiles))('%s: no zero counts, broken plurals or glitches', (name) => {
+    const cut = buildScript(profiles[name], makeTheme(), { short: true });
+    expect(cut.durationInFrames / cut.fps).toBeLessThanOrEqual(30);
+    expect(cut.scenes.at(-1)!.stage.kind).toBe('party');
     for (const refs of ['geek', 'classic']) {
       const m = profiles[name];
       const text = themed(m, refs);

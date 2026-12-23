@@ -20,7 +20,7 @@
 
 ## O que sai
 
-- **Vídeo 1080×1920 de cerca de 80 s** em 14 cenas: contribuições, PRs, tokens, prompts, eventos, arquétipo. Cada uma tem uma ilustração 3D (three.js) e a trilha é sintetizada na hora, no ritmo das cenas.
+- **Vídeo 1080×1920 de cerca de 70 s** em até 15 cenas, e um **corte de 30 s** com `--short`. Cada cena é um mundo 3D em tela cheia (three.js) desenhado com o seu dado: a cidade dos meses, o pódio dos repos, a chuva de tokens. A trilha é composta na hora e acompanha o roteiro.
 - **Stories HTML** com os mesmos números, para abrir no navegador.
 - **Suas cores.** O agente pergunta suas cores favoritas e garante contraste legível (texto 7:1).
 - **Referências do ano.** Você escolhe o tom das piadas:

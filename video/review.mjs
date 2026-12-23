@@ -28,7 +28,7 @@ mkdirSync(out, { recursive: true });
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const only = cfg.args.scene !== undefined ? new Set(String(cfg.args.scene).split(',').map(Number)) : null;
 
-/** Checks that need no eyes: contrast, copy length, blocks timed inside the scene, 3D height budget. */
+/** Checks that need no eyes: contrast, copy length, blocks timed inside the scene. */
 function autoChecks(s) {
   const issues = [];
   const fg = contrast(s.fg, s.bg), ac = contrast(s.accent, s.bg);
@@ -39,8 +39,6 @@ function autoChecks(s) {
     if (limit && b.text && b.text.length > limit) issues.push(`${b.t} com ${b.text.length} caracteres (máx ${limit}): "${b.text.slice(0, 40)}…"`);
     if (b.at * 15 >= s.frames - 20) issues.push(`bloco ${b.t} entra tarde demais (batida ${b.at})`);
   }
-  const art = s.blocks.filter((b) => b.t === 'art').reduce((a, b) => a + b.height, 0);
-  if (art > 1000) issues.push(`3D ocupa ${art}px de altura (máx 1000)`);
   return { contrast: { fg: +fg.toFixed(2), accent: +ac.toFixed(2) }, issues };
 }
 
@@ -54,8 +52,15 @@ for (const [i, s] of script.scenes.entries()) {
   const frame = s.from + s.frames - 8;
   const image = join(out, `${String(i).padStart(2, '0')}-${slug(s.kicker)}.png`);
   await renderStill({ serveUrl, composition, frame, output: image, inputProps: script, chromiumOptions: { gl: 'angle' }, logLevel: 'error' });
+  // Moving scenes also get mid-flight frames: NN-<scene>--<beat>.png
+  const shots = [];
+  for (const beat of s.shots ?? []) {
+    const shot = image.replace(/\.png$/, `--${beat}.png`);
+    await renderStill({ serveUrl, composition, frame: s.from + Math.round(beat * 15), output: shot, inputProps: script, chromiumOptions: { gl: 'angle' }, logLevel: 'error' });
+    shots.push(shot);
+  }
   const checks = autoChecks(s);
-  scenes.push({ index: i, kicker: s.kicker, frame, image, ...checks });
+  scenes.push({ index: i, kicker: s.kicker, frame, image, shots, ...checks });
   console.log(`${String(i).padStart(2, '0')} ${s.kicker.padEnd(26)} ${checks.issues.length ? '⚠ ' + checks.issues.join('; ') : 'ok'}`);
 }
 
@@ -67,4 +72,5 @@ const report = {
   scenes,
 };
 writeFileSync(join(out, 'review.json'), JSON.stringify(report, null, 2) + '\n');
+rmSync(serveUrl, { recursive: true, force: true }); // ~70 MB per run otherwise
 console.log(`revisão: ${scenes.length} quadros, ${report.autoIssues} alertas automáticos → ${out}`);
