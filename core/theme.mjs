@@ -92,8 +92,11 @@ export function sceneColors(theme, i, tone = 'dark') {
   fg = ensureContrast(fg, bg, 7);
   // fg already at white/black: move the background instead.
   for (let k = 0; contrast(fg, bg) < 7 && k < 30; k++) { const [h, sat, l] = toHsl(bg); bg = fromHsl(h, sat, clamp(luminance(fg) > 0.5 ? l - 0.02 : l + 0.02)); }
-  const accent = ensureContrast(tone === 'vivid' ? shade(other, toHsl(other)[2]) : other, bg, 3);
-  const palette = [accent, ensureContrast(third, bg, 1.8), ensureContrast(shade(base, 0.7), bg, 1.8)];
+  // Accent: whichever of the other two colors stands out more on this background, so a dark
+  // companion (e.g. terminal's graphite) never becomes a muted accent on a dark scene.
+  const [first, second] = contrast(other, bg) >= contrast(third, bg) ? [other, third] : [third, other];
+  const accent = ensureContrast(tone === 'vivid' ? shade(first, toHsl(first)[2]) : first, bg, 3);
+  const palette = [accent, ensureContrast(second, bg, 1.8), ensureContrast(shade(base, 0.7), bg, 1.8)];
   return { bg, fg, accent, palette };
 }
 

@@ -14,6 +14,7 @@ const node = (file, args = rest) => execFileSync(process.execPath, ['--no-warnin
 const COLLECTORS = ['github', 'claude', 'codex', 'cursor', 'linkedin', 'luma'];
 
 const HELP = `wrapped <comando> [--year=2026] [--out=.wrapped]
+Sem --year, usa o ano atual; em janeiro, o ano que acabou de terminar.
 
   doctor     o que já dá pra coletar nesta máquina (fontes, login, variáveis)
   demo       usa números fictícios (examples/demo.json) no lugar do collect: testa sem conectar nada

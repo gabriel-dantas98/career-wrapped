@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { config } from './lib.mjs';
-import { nf, compact, tokenAnalogies, linesAnalogy, perBusinessDay, hourPersona, MONTHS, MONTH_NAMES, REF } from './analogies.mjs';
+import { nf, compact, tokenAnalogies, linesAnalogy, perBusinessDay, hourPersona, plural, prRate, isSoloist, reviewsLine, fridayNote, medianPrNote, lumaLine, linkedinLine, claudeSince, partialTokensNote, NIGHT_OWL_PCT, MONTHS, MONTH_NAMES, REF } from './analogies.mjs';
 
 const cfg = config();
 const showPrivate = cfg.args['show-private'] === true;
@@ -40,6 +40,15 @@ if (ok('github')) {
   };
 }
 
+// Prompts older than the oldest transcript mean Claude Code already deleted part of the year's tokens.
+// Someone who only started using it mid-year has no such prompts, so their total is complete.
+function claudePartialFrom() {
+  const from = src.claude.tokens?.coverage?.from, first = src.claude.prompts?.firstAt;
+  if (!ok('claude') || !from || !first || new Date(from) - new Date(first) < 3 * 864e5) return null;
+  const d = new Date(from);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 const tokenParts = [];
 if (ok('claude')) tokenParts.push({ name: 'Claude', tokens: src.claude.tokens.total });
 if (ok('codex')) tokenParts.push({ name: 'Codex', tokens: src.codex.tokens.total });
@@ -51,6 +60,7 @@ if (totalTokens) {
     biggestSession: Math.max(src.claude.tokens?.biggestSession ?? 0, src.codex.tokens?.biggestThread ?? 0),
     claudeCacheReadPct: ok('claude') ? pct(src.claude.tokens.cacheRead, src.claude.tokens.total) : null,
     claudeOutput: src.claude.tokens?.output ?? 0,
+    claudePartialFrom: claudePartialFrom(),
     claudeCoverageFrom: src.claude.tokens?.coverage?.from ?? null,
     ...tokenAnalogies(totalTokens),
   };
@@ -75,7 +85,6 @@ if (ok('claude') || ok('codex') || ok('cursor')) {
 }
 
 if (ok('luma')) m.luma = { events: src.luma.events.length, hosted: src.luma.hostedCount, list: [...src.luma.events.filter((e) => e.hosted), ...src.luma.events.filter((e) => !e.hosted).reverse()].slice(0, 4).sort((a, b) => a.date.localeCompare(b.date)) };
-const lumaLine = (l) => (l.hosted > 0 ? `Em ${l.hosted} deles, você tava no palco.` : 'Teve gente que te viu de corpo inteiro. Não só da webcam pra cima.');
 if (ok('linkedin')) m.linkedin = { ...src.linkedin, buses: src.linkedin.newConnections / REF.busSeats };
 
 // Archetype: fixed rules, first match wins for the noun, then adjectives.
@@ -86,14 +95,14 @@ function archetype() {
   else if (m.github && m.github.reposCreated >= 12) noun = 'O Colecionador de Repos';
   else if (m.github && m.github.prs >= 200) noun = 'A Fábrica de PRs';
   let adj = '';
-  if (m.ai && m.ai.nightPct >= 30) adj = 'da Madrugada';
+  if (m.ai && m.ai.nightPct >= NIGHT_OWL_PCT) adj = 'da Madrugada';
   else if (m.github && m.github.fridayMerges >= 20) adj = 'Sem Medo de Sexta';
-  if (m.github) traits.push(m.github.reviews < m.github.prs / 20 ? 'Solista de PR · GitHub' : 'Porteiro de PR · GitHub');
+  if (m.github && (m.github.prs || m.github.reviews)) traits.push(isSoloist(m.github) ? 'Solista de PR · GitHub' : 'Porteiro de PR · GitHub');
   if (m.github?.reposCreated >= 12) traits.push(`${m.github.reposCreated} repos novos · GitHub`);
   if (m.tokens) traits.push(`Líder de banda · ${m.tokens.parts.map((p) => p.name).join(', ')}${ok('cursor') ? ', Cursor' : ''}`);
-  if (m.ai?.nightPct >= 30) traits.push(`${m.ai.nightPct}% dos prompts depois das 22h`);
+  if (m.ai?.nightPct >= NIGHT_OWL_PCT) traits.push(`${m.ai.nightPct}% dos prompts depois das 22h`);
   if (m.github?.fridayMerges >= 20) traits.push(`${m.github.fridayMerges} merges numa sexta`);
-  if (m.luma) traits.push(m.luma.hosted > 0 ? `Mic na mão · Luma` : `${m.luma.events} crachás · Luma`);
+  if (m.luma) traits.push(m.luma.hosted > 0 ? `Mic na mão · Luma` : `${m.luma.events} ${plural(m.luma.events, 'crachá', 'crachás')} · Luma`);
   if (m.linkedin) traits.push(`Thread em público · LinkedIn`);
   return { name: [noun, adj].filter(Boolean).join(' '), traits };
 }
@@ -112,6 +121,8 @@ const big = (v, unit, accent) => `<div class="big"><span class="num" style="colo
 const facts = (items, card, valColor, labelColor) => `<div class="facts">${items.map((f) => `<div class="fact" style="${card}"><span class="fv" style="color:${valColor}">${esc(f.v)}</span><span class="fl" style="color:${labelColor}">${esc(f.l)}</span></div>`).join('')}</div>`;
 const locked = (name, how, reason) => `<div class="locked"><h1>${esc(name)} ainda não conectado</h1><p>${esc(reason ?? '')}</p><p class="how">${esc(how ?? '')}</p></div>`;
 
+const bibles = (t) => t.biggestSession * REF.wordsPerToken / REF.bibleWords;
+
 const stories = [];
 const connected = Object.entries(m.sources).filter(([, s]) => s === 'ok').map(([k]) => ({ github: 'GitHub', claude: 'Claude', codex: 'Codex', cursor: 'Cursor', linkedin: 'LinkedIn', luma: 'Luma' })[k]);
 
@@ -124,24 +135,24 @@ stories.push(shell({ bg: '#2340FF', fg: '#F2F7FF', accent: '#7FE3D0', kicker: 'C
 if (m.github) {
   const g = m.github, max = Math.max(...g.months, 1);
   stories.push(shell({ bg: '#0B1B4D', fg: '#F2F7FF', accent: '#7FE3D0', kicker: 'GitHub', body: `
-    <p class="pre">Você abriu</p>${big(nf(g.prs), 'PRs', '#7FE3D0')}
-    <h1>Dá ${nf(g.perBusinessDay, 1)} por dia útil. ${g.perBusinessDay >= 1 ? 'Mais pontual que o café.' : 'Com folga pro café.'}</h1>
-    <p class="sub">${nf(g.merged)} entraram. ${nf(g.fridayMerges)} delas numa sexta-feira, coragem que não se ensina.</p>
+    ${g.prs ? `<p class="pre">Você abriu</p>${big(nf(g.prs), plural(g.prs, 'PR', 'PRs'), '#7FE3D0')}
+    <h1>Dá ${prRate(g.perBusinessDay)}. ${g.perBusinessDay >= 1 ? 'Mais pontual que o café.' : 'Com folga pro café.'}</h1>
+    ${g.merged ? `<p class="sub">${nf(g.merged)} ${plural(g.merged, 'entrou', 'entraram')}. ${nf(g.fridayMerges)} ${fridayNote(g.fridayMerges)}.</p>` : ''}` : ''}
     <div class="label">Contribuições por mês · ${nf(g.contributions)} no ano</div>
     <div class="bars">${g.months.map((v, i) => `<div class="bar"><div style="height:${Math.round((v / max) * 88)}px;background:${i === g.peakMonth ? '#7FE3D0' : '#2340FF'}"></div><span>${MONTHS[i]}</span></div>`).join('')}</div>
-    <p class="sub">${MONTH_NAMES[g.peakMonth][0].toUpperCase() + MONTH_NAMES[g.peakMonth].slice(1)}: o mês em que o gráfico virou prédio.${g.busiestDay ? ` Recorde em ${g.busiestDay.date.split('-').reverse().slice(0, 2).join('/')}: ${g.busiestDay.count} contribuições num dia.` : ''}</p>
-    <div class="label">Seu top 3 no repeat</div>
-    ${g.topRepos.map((r, i) => `<div class="row"><b>${i + 1}</b><span>${esc(r.name)}</span><em>${r.prs} PRs</em></div>`).join('')}
-    <p class="sub">E ${nf(g.reviews)} reviews. O porteiro tirou o ano sabático.</p>` }));
+    ${g.contributions ? `<p class="sub">${MONTH_NAMES[g.peakMonth][0].toUpperCase() + MONTH_NAMES[g.peakMonth].slice(1)}: o mês em que o gráfico virou prédio.${g.busiestDay ? ` Recorde em ${g.busiestDay.date.split('-').reverse().slice(0, 2).join('/')}: ${g.busiestDay.count} ${plural(g.busiestDay.count, 'contribuição', 'contribuições')} num dia.` : ''}</p>` : ''}
+    ${g.topRepos.length ? `<div class="label">${g.topRepos.length > 1 ? `Seu top ${g.topRepos.length}` : 'Seu repo'} no repeat</div>` : ''}
+    ${g.topRepos.map((r, i) => `<div class="row"><b>${i + 1}</b><span>${esc(r.name)}</span><em>${r.prs} ${plural(r.prs, 'PR', 'PRs')}</em></div>`).join('')}
+    <p class="sub">${reviewsLine(g)}</p>` }));
 
-  stories.push(shell({ bg: '#0E3B43', fg: '#EAFBF7', accent: '#7FE3D0', kicker: 'Fábrica de código', body: `
+  if (g.linesAdded || g.reposCreated) stories.push(shell({ bg: '#0E3B43', fg: '#EAFBF7', accent: '#7FE3D0', kicker: 'Fábrica de código', body: `
     ${big('+' + compact(g.linesAdded).v, compact(g.linesAdded).unit + ' linhas', '#7FE3D0')}
-    <p class="sub">e −${compact(g.linesDeleted).v} ${compact(g.linesDeleted).unit} apagadas. Apagar também é programar.</p>
+    ${g.linesDeleted ? `<p class="sub">e −${compact(g.linesDeleted).v} ${compact(g.linesDeleted).unit} apagadas. Apagar também é programar.</p>` : ''}
     <h1>Impresso, dá ${linesAnalogy(g.linesAdded)}. Com menos personagens e mais <code>TODO</code>.</h1>
-    ${g.hugePrs ? `<p class="sub">Fora ${g.hugePrs} PRs monstro que somam +${compact(g.hugeLines).v} ${compact(g.hugeLines).unit}. Lockfile, dataset ou coragem: a gente nem contou.</p>` : ''}
+    ${g.hugePrs ? `<p class="sub">Fora ${g.hugePrs} ${plural(g.hugePrs, 'PR monstro que soma', 'PRs monstro que somam')} +${compact(g.hugeLines).v} ${compact(g.hugeLines).unit}. Lockfile, dataset ou coragem: a gente nem contou.</p>` : ''}
     ${facts([
-      { v: `${nf(g.reposCreated)} repos`, l: `criados no ano. ${g.reposTiny} ainda quase vazios: ideias hibernando` },
-      { v: g.medianPr != null ? `${nf(g.medianPr)} linhas` : '—', l: 'no seu PR típico (mediana). Tamanho de review civilizada' },
+      ...(g.reposCreated ? [{ v: `${nf(g.reposCreated)} ${plural(g.reposCreated, 'repo', 'repos')}`, l: `no ano. ${g.reposTiny ? `${g.reposTiny} ainda quase ${plural(g.reposTiny, 'vazio: ideia', 'vazios: ideias')} hibernando` : 'Nenhum ficou vazio na gaveta'}` }] : []),
+      ...(g.prs && g.medianPr != null ? [{ v: `${nf(g.medianPr)} ${plural(g.medianPr, 'linha', 'linhas')}`, l: medianPrNote(g.medianPr) }] : []),
       ...g.languages.slice(0, 2).map((l, i) => ({ v: `${l.name} ${l.pct}%`, l: i === 0 ? 'na frente, segundo os commits' : 'no retrovisor' })),
     ], 'border:1.5px solid #3F7A80', '#7FE3D0', '#D3F2EB')}` }));
 }
@@ -152,14 +163,14 @@ if (m.ai) {
   const colors = { Claude: ['#0B1B4D', '#F2F7FF'], Codex: ['#F2F7FF', '#0B1B4D'] };
   const roles = ['vocal', 'guitarra base'];
   stories.push(shell({ bg: '#7FE3D0', fg: '#0B1B4D', accent: '#0B1B4D', kicker: 'Claude · Codex · Cursor', body: `
-    <h1 class="h-lg">Você não programou sozinho. Montou uma banda.</h1>
+    <h1 class="h-lg">Você não programou sozinho. ${['claude', 'codex', 'cursor'].filter(ok).length > 1 ? 'Montou uma banda' : 'Formou uma dupla'}.</h1>
     ${parts.length ? `<div class="split">${parts.map((p) => `<div style="width:${Math.max(p.pct, 8)}%;background:${colors[p.name][0]};color:${colors[p.name][1]}">${p.pct}%</div>`).join('')}</div>
-    <div class="legend">${parts.slice().sort((x, y) => y.pct - x.pct).map((p, i) => `<div><i style="background:${colors[p.name][0]}"></i><b>${p.name}</b> ${roles[i]}: ${p.pct}% dos tokens</div>`).join('')}
+    <div class="legend">${parts.slice().sort((x, y) => y.pct - x.pct).map((p, i) => `<div><i style="background:${colors[p.name][0]}"></i><b>${p.name}</b> ${roles[i]}: ${p.pct}% dos tokens${p.name === 'Claude' && claudeSince(m.tokens) ? ` (desde ${claudeSince(m.tokens)})` : ''}</div>`).join('')}
     ${a.cursorLines ? `<div><i style="background:#2340FF"></i><b>Cursor</b> participação especial: ${nf(a.cursorLines)} linhas escritas por IA</div>` : ''}</div>` : ''}
     ${facts([
-      { v: nf(a.prompts), l: `prompts. ${nf(a.claudeDays ? a.claudePrompts / a.claudeDays : 0)} por dia ativo no Claude Code, mais que idas à geladeira` },
+      { v: nf(a.prompts), l: `${plural(a.prompts, 'prompt', 'prompts')}.${a.claudeDays ? ` ${nf(a.claudePrompts / a.claudeDays)} por dia ativo no Claude Code` : ''}` },
       { v: hh(a.peakHour), l: `horário de pico, no ${hp.label}. ${hp.joke}` },
-      { v: nf(a.codexThreads), l: `threads no Codex, em ${nf(a.codexProjects)} pastas diferentes` },
+      ...(a.codexThreads ? [{ v: nf(a.codexThreads), l: `${plural(a.codexThreads, 'thread', 'threads')} no Codex, em ${nf(a.codexProjects)} ${plural(a.codexProjects, 'pasta', 'pastas diferentes')}` }] : []),
       { v: a.cursorAiPct != null ? `${a.cursorAiPct}%` : nf(a.claudeProjects), l: a.cursorAiPct != null ? 'das linhas nos commits rastreados pelo Cursor vieram de IA' : 'projetos no Claude Code' },
     ], 'background:#0B1B4D', '#7FE3D0', '#D6E2FF')}
     ${a.topPrompt ? `<div class="quote"><div class="label">Seu prompt mais repetido</div><div class="q">“${esc(a.topPrompt.text)}”</div><div>${a.topPrompt.count} vezes. Se funcionou na primeira, por que mudar?</div></div>` : ''}` }));
@@ -169,29 +180,30 @@ if (m.tokens) {
   const t = m.tokens, c = compact(t.total);
   const maxM = Math.max(...t.bars.map((b) => b.m));
   stories.push(shell({ bg: '#2340FF', fg: '#F2F7FF', accent: '#7FE3D0', kicker: 'Tokens', body: `
-    <p class="pre">Você e a banda gastaram</p>${big(c.v, `${c.unit} de tokens`, '#7FE3D0')}
+    <p class="pre">Você e ${['claude', 'codex', 'cursor'].filter(ok).length > 1 ? 'a banda' : 'a IA'} gastaram</p>${big(c.v, c.unit.endsWith('ões') ? `${c.unit} de tokens` : `${c.unit} tokens`.trim(), '#7FE3D0')}
     <h1>Isso dá ${esc(t.harryPotterText)}. Só que com mais stack trace.</h1>
+    ${claudeSince(t) ? `<p class="sub">${partialTokensNote(t)}</p>` : ''}
     <div class="heights">${t.bars.map((b, i) => `<div class="hcol"><div class="hbar" style="height:${Math.max(6, Math.round((b.m / maxM) * 140))}px;background:${i === t.bars.length - 1 ? '#0B1B4D' : '#7FE3D0'}"></div><span>${esc(b.name)}<br><b>${b.m >= 1000 ? nf(b.m / 1000, 1) + ' km' : nf(b.m, b.m < 10 ? 1 : 0) + ' m'}</b></span></div>`).join('')}</div>
     <p class="sub">Tudo impresso em A4: uma pilha de ${esc(t.stackText)}, ${esc(t.heightCompare)}.</p>
     ${facts([
-      { v: t.readingText.split(' ').slice(0, 2).join(' '), l: 'lendo sem parar, nem pra dormir, pra ler tudo isso' },
-      { v: compact(t.biggestSession).v + ' ' + compact(t.biggestSession).unit, l: `na maior sessão. ${nf(t.biggestSession * REF.wordsPerToken / REF.bibleWords)} Bíblias numa conversa só` },
+      { v: t.readingText.replace(' lendo sem parar', ''), l: 'lendo sem parar, nem pra dormir, pra ler tudo isso' },
+      { v: compact(t.biggestSession).v + ' ' + compact(t.biggestSession).unit, l: `na maior sessão.${bibles(t) >= 2 ? ` ${nf(bibles(t))} Bíblias numa conversa só` : ''}` },
       ...(t.claudeCacheReadPct != null ? [{ v: `${t.claudeCacheReadPct}% cache`, l: 'dos tokens do Claude vieram do cache. Reciclagem nota 10' }] : []),
       ...(t.claudeOutput ? [{ v: compact(t.claudeOutput).v + ' ' + compact(t.claudeOutput).unit, l: 'tokens escritos pelo Claude. O resto foi leitura' }] : []),
     ], 'background:#0B1B4D', '#7FE3D0', '#D6E2FF')}` }));
 }
 
 stories.push(m.luma
-  ? shell({ bg: '#4B32E0', fg: '#F4F2FF', accent: '#C9F2FF', kicker: 'Luma', body: `${big(nf(m.luma.events), 'crachás', '#C9F2FF')}
+  ? shell({ bg: '#4B32E0', fg: '#F4F2FF', accent: '#C9F2FF', kicker: 'Luma', body: `${big(nf(m.luma.events), plural(m.luma.events, 'crachá', 'crachás'), '#C9F2FF')}
       <h1>${lumaLine(m.luma)}</h1>
       ${m.luma.list.map((e) => `<div class="ticket"><b>${e.date.slice(8, 10)}/${e.date.slice(5, 7)}</b><span>${esc(e.name)}${e.hosted ? ' · no palco' : ''}</span></div>`).join('')}` })
   : shell({ bg: '#4B32E0', fg: '#F4F2FF', accent: '#C9F2FF', kicker: 'Luma', body: locked('Luma', src.luma.howTo, src.luma.reason) }));
 
 stories.push(m.linkedin
   ? shell({ bg: '#DDF1FF', fg: '#0B1B4D', accent: '#0A66C2', kicker: 'LinkedIn', body: `${big('+' + nf(m.linkedin.newConnections), 'conexões', '#0A66C2')}
-      <h1>Sua rede cresceu tipo grupo da família em dezembro.</h1>
+      <h1>${linkedinLine(m.linkedin)}</h1>
       ${facts([
-        { v: nf(m.linkedin.buses, 1), l: 'ônibus lotados de gente nova' },
+        ...(m.linkedin.buses >= 1 ? [{ v: nf(m.linkedin.buses, 1), l: 'ônibus lotados de gente nova' }] : []),
         { v: nf(m.linkedin.posts), l: 'posts publicados' },
         { v: nf(m.linkedin.recommendationsReceived), l: 'recomendações. Raras como deploy de sexta sem incidente' },
       ], 'background:#FFFFFF', '#0A66C2', '#23336B')}` })
@@ -202,13 +214,15 @@ stories.push(shell({ bg: '#060E2E', fg: '#F2F7FF', accent: '#7FE3D0', kicker: `S
   <p class="pre">Você é</p><h1 class="h-xl">${esc(m.persona.name)}</h1>
   <div class="chips">${m.persona.traits.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` }));
 
+const shortUnit = (n) => ({ bilhões: 'bi', milhões: 'mi' })[compact(n).unit] ?? compact(n).unit;
 const shareCells = [
-  m.github && { s: 'GitHub', v: `${nf(m.github.prs)} PRs`, l: `${nf(m.github.perBusinessDay, 1)} por dia útil` },
-  m.tokens && { s: 'Tokens', v: `${compact(m.tokens.total).v} ${compact(m.tokens.total).unit === 'bilhões' ? 'bi' : 'mi'}`, l: m.tokens.harryPotterText },
-  m.github && { s: 'Linhas', v: `+${compact(m.github.linesAdded).v} ${compact(m.github.linesAdded).unit}`, l: `${linesAnalogy(m.github.linesAdded)} impressos` },
-  m.github && { s: 'Repos', v: `${m.github.reposCreated} novos`, l: `${m.github.reposTiny} hibernando` },
+  m.github?.prs > 0 && { s: 'GitHub', v: `${nf(m.github.prs)} ${plural(m.github.prs, 'PR', 'PRs')}`, l: prRate(m.github.perBusinessDay) },
+  m.github?.reviews > m.github?.prs && { s: 'Reviews', v: nf(m.github.reviews), l: 'mais do que PRs abertos' },
+  m.tokens && { s: 'Tokens', v: `${compact(m.tokens.total).v} ${shortUnit(m.tokens.total)}`, l: claudeSince(m.tokens) ? `Claude só desde ${claudeSince(m.tokens)}` : m.tokens.harryPotterText },
+  m.github?.linesAdded > 0 && { s: 'Linhas', v: `+${compact(m.github.linesAdded).v} ${compact(m.github.linesAdded).unit}`, l: `${linesAnalogy(m.github.linesAdded)}, no papel` },
+  m.github?.reposCreated > 0 && { s: 'Repos', v: `${m.github.reposCreated} ${plural(m.github.reposCreated, 'novo', 'novos')}`, l: m.github.reposTiny ? `${m.github.reposTiny} hibernando` : 'nenhum vazio' },
   m.ai && { s: 'Prompts', v: nf(m.ai.prompts), l: `pico às ${hh(m.ai.peakHour)}` },
-  m.luma ? { s: 'Luma', v: `${m.luma.events} crachás`, l: `${m.luma.hosted} no palco` } : m.linkedin ? { s: 'LinkedIn', v: `+${nf(m.linkedin.newConnections)}`, l: 'conexões' } : m.tokens && { s: 'Pilha A4', v: m.tokens.stackText, l: m.tokens.heightCompare },
+  m.luma ? { s: 'Luma', v: `${m.luma.events} ${plural(m.luma.events, 'crachá', 'crachás')}`, l: `${m.luma.hosted} no palco` } : m.linkedin ? { s: 'LinkedIn', v: `+${nf(m.linkedin.newConnections)}`, l: 'conexões' } : m.tokens && { s: 'Pilha A4', v: m.tokens.stackText, l: m.tokens.heightCompare },
 ].filter(Boolean);
 stories.push({ bg: '#EEF4FF', fg: '#0B1B4D', html: `<div class="kick" style="color:#3A4A7A"><span>Seu resumo</span><span>${cfg.year}</span></div>
   <div class="card" id="share"><svg aria-hidden="true" viewBox="0 0 160 160" class="corner"><circle cx="80" cy="80" r="78" fill="#7FE3D0"/><circle cx="80" cy="80" r="36" fill="#2340FF"/></svg>

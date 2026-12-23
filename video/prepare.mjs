@@ -5,9 +5,9 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { config } from '../core/lib.mjs';
-import { nf, compact, linesAnalogy, MONTHS, REF } from '../core/analogies.mjs';
+import { nf, compact, linesAnalogy, plural, prRate, reviewsLine, fridayNote, medianPrNote, linkedinLine, claudeSince, partialTokensNote, MONTHS, REF } from '../core/analogies.mjs';
 import { loadTheme, sceneColors, makeTheme } from '../core/theme.mjs';
-import { lines, compactCount } from '../core/copy.mjs';
+import { lines, compactCount, bandSize } from '../core/copy.mjs';
 import { synth, BPM } from './music.mjs';
 
 export const FPS = 30;
@@ -32,44 +32,59 @@ export function buildScript(m, theme = makeTheme()) {
   ] });
 
   const g = m.github;
-  if (g) {
+  // A scene only exists when its number does: nobody wants "0 PRs" in their recap.
+  if (g?.prs > 0) {
     scene({ tone: 'dark', kicker: 'GitHub', bars: 3, blocks: [
       { t: 'pre', text: 'Você abriu', at: 0 },
-      { t: 'count', to: g.prs, unit: 'PRs', at: 1 },
+      { t: 'count', to: g.prs, unit: plural(g.prs, 'PR', 'PRs'), at: 1 },
       { t: 'h1', text: L['github.h1'], at: 5 },
-      { t: 'facts', items: [
-        { v: nf(g.merged), l: 'entraram' },
-        { v: nf(g.fridayMerges), l: 'numa sexta-feira. Coragem que não se ensina' },
-      ], at: 8 },
+      ...(g.merged ? [{ t: 'facts', items: [
+        { v: nf(g.merged), l: plural(g.merged, 'entrou', 'entraram') },
+        { v: nf(g.fridayMerges), l: fridayNote(g.fridayMerges) },
+      ], at: 8 }] : []),
     ] });
+  }
 
+  if (g?.contributions > 0) {
     const bd = g.busiestDay;
     scene({ tone: 'dark', kicker: 'Contribuições', bars: 3, blocks: [
-      { t: 'count', to: g.contributions, unit: 'contribuições', at: 0 },
+      { t: 'count', to: g.contributions, unit: plural(g.contributions, 'contribuição', 'contribuições'), at: 0 },
       { t: 'art', kind: 'city', height: 640, data: { values: g.months, labels: MONTHS, hi: g.peakMonth }, at: 1 },
       { t: 'h1', text: L['contrib.h1'], at: 5 },
-      ...(bd ? [{ t: 'sub', text: `Recorde em ${bd.date.split('-').reverse().slice(0, 2).join('/')}: ${bd.count} contribuições num dia só.`, at: 9 }] : []),
+      ...(bd ? [{ t: 'sub', text: `Recorde em ${bd.date.split('-').reverse().slice(0, 2).join('/')}: ${bd.count} ${plural(bd.count, 'contribuição', 'contribuições')} num dia só.`, at: 9 }] : []),
     ] });
+  }
 
+
+  if (g?.topRepos.length) {
     scene({ tone: 'vivid', kicker: 'No repeat', bars: 2, blocks: [
-      { t: 'h1', text: 'Seu top 3 do ano', at: 0 },
-      { t: 'rows', rows: g.topRepos.map((r, i) => ({ a: String(i + 1), b: r.name, c: `${r.prs} PRs` })), at: 1 },
-      { t: 'sub', text: `E ${nf(g.reviews)} reviews. O porteiro tirou o ano sabático.`, at: 5 },
+      { t: 'h1', text: g.topRepos.length > 1 ? `Seu top ${g.topRepos.length} do ano` : 'Seu repo do ano', at: 0 },
+      { t: 'rows', rows: g.topRepos.map((r, i) => ({ a: String(i + 1), b: r.name, c: `${r.prs} ${plural(r.prs, 'PR', 'PRs')}` })), at: 1 },
+      { t: 'sub', text: reviewsLine(g), at: 5 },
     ] });
+  } else if (g?.reviews > 0) {
+    scene({ tone: 'vivid', kicker: 'Reviews', bars: 2, blocks: [
+      { t: 'count', to: g.reviews, unit: plural(g.reviews, 'review', 'reviews'), at: 0 },
+      { t: 'h1', text: 'Todo PR bom passou por alguém. Às vezes, por você.', at: 3 },
+    ] });
+  }
 
+  if (g?.linesAdded > 0) {
     const la = compactCount(g.linesAdded), ld = compact(g.linesDeleted);
     scene({ tone: 'dark', kicker: 'Fábrica de código', bars: 3, blocks: [
       { t: 'art', kind: 'slabs', height: 520, data: {}, at: 0 },
-      { t: 'count', to: la.to, decimals: la.decimals, prefix: '+', unit: `${la.unit} linhas`, at: 1 },
-      { t: 'sub', text: `e −${ld.v} ${ld.unit} apagadas. Apagar também é programar.`, at: 4 },
+      { t: 'count', to: la.to, decimals: la.decimals, prefix: '+', unit: `${la.unit} ${plural(g.linesAdded, 'linha', 'linhas')}`.trim(), at: 1 },
+      ...(g.linesDeleted ? [{ t: 'sub', text: `e −${[ld.v, ld.unit].filter(Boolean).join(' ')} ${plural(g.linesDeleted, 'apagada', 'apagadas')}. Apagar também é programar.`, at: 4 }] : []),
       { t: 'h1', text: L['factory.h1'], at: 6 },
     ] });
+  }
 
+  if (g?.reposCreated > 0) {
     scene({ tone: 'light', kicker: 'Repos novos', bars: 3, blocks: [
-      { t: 'count', to: g.reposCreated, unit: 'repos criados', at: 0 },
+      { t: 'count', to: g.reposCreated, unit: plural(g.reposCreated, 'repo criado', 'repos criados'), at: 0 },
       ...sub('repos.sub', 3),
       { t: 'facts', items: [
-        ...(g.medianPr != null ? [{ v: `${nf(g.medianPr)} linhas`, l: 'no seu PR típico. Review civilizada' }] : []),
+        ...(g.prs && g.medianPr != null ? [{ v: `${nf(g.medianPr)} ${plural(g.medianPr, 'linha', 'linhas')}`, l: medianPrNote(g.medianPr) }] : []),
         ...g.languages.slice(0, 2).map((l, i) => ({ v: `${l.name} ${l.pct}%`, l: i === 0 ? 'na frente, segundo os commits' : 'no retrovisor' })),
       ], at: 5 },
     ] });
@@ -84,13 +99,13 @@ export function buildScript(m, theme = makeTheme()) {
       { t: 'h1', text: L['band.h1'], size: 'lg', at: 0 },
       { t: 'art', kind: 'totems', height: 600, data: { tools: band }, at: 3 },
       { t: 'lines', items: [
-        ...parts.slice().sort((x, y) => y.pct - x.pct).map((p, i) => `${p.name} ${roles[i] ?? 'no backing vocal'}: ${p.pct}% dos tokens`),
+        ...parts.slice().sort((x, y) => y.pct - x.pct).map((p, i) => `${p.name} ${roles[i] ?? 'no backing vocal'}: ${p.pct}% dos tokens${p.name === 'Claude' && claudeSince(t) ? ` (desde ${claudeSince(t)})` : ''}`),
         ...(a.cursorLines ? [`Cursor, participação especial: ${nf(a.cursorLines)} linhas por IA`] : []),
       ], at: 7 },
     ] });
 
-    scene({ tone: 'dark', kicker: 'Prompts', bars: 3, blocks: [
-      { t: 'count', to: a.prompts, unit: 'prompts', at: 0 },
+    if (a.prompts > 0) scene({ tone: 'dark', kicker: 'Prompts', bars: 3, blocks: [
+      { t: 'count', to: a.prompts, unit: plural(a.prompts, 'prompt', 'prompts'), at: 0 },
       { t: 'art', kind: 'ring', height: 620, data: { hours: a.hours ?? Array(24).fill(0).map((_, i) => (i === a.peakHour ? 1 : 0)), peak: a.peakHour }, at: 2 },
       { t: 'h1', text: `Pico às ${hh(a.peakHour)}.`, at: 5 },
       ...sub('prompts.sub', 8),
@@ -108,36 +123,37 @@ export function buildScript(m, theme = makeTheme()) {
   if (t) {
     const c = compactCount(t.total);
     scene({ tone: 'vivid', kicker: 'Tokens', bars: 3, blocks: [
-      { t: 'pre', text: 'Você e a banda gastaram', at: 0 },
-      { t: 'count', to: c.to, decimals: c.decimals, unit: `${c.unit} de tokens`, at: 1 },
+      { t: 'pre', text: bandSize(m) > 1 ? 'Você e a banda gastaram' : 'Você e a IA gastaram', at: 0 },
+      { t: 'count', to: c.to, decimals: c.decimals, unit: c.unit.endsWith('ões') ? `${c.unit} de tokens` : `${c.unit} tokens`.trim(), at: 1 },
       { t: 'h1', text: L['tokens.h1'], at: 5 },
-      ...sub('tokens.sub', 9),
+      ...sub('tokens.sub', 8),
+      ...(claudeSince(t) ? [{ t: 'sub', text: partialTokensNote(t), at: 10 }] : []),
     ] });
 
-    const bs = compact(t.biggestSession);
+    const bs = compact(t.biggestSession), bibles = t.biggestSession * REF.wordsPerToken / REF.bibleWords;
     scene({ tone: 'dark', kicker: 'Tudo impresso em A4', bars: 3, blocks: [
       { t: 'art', kind: 'tower', height: 900, data: { stackM: t.stackM, unitM: 98 }, at: 0 },
       { t: 'h1', text: L['a4.h1'], at: 5 },
-      { t: 'sub', text: `A maior sessão sozinha: ${bs.v} ${bs.unit} de tokens, ${nf(t.biggestSession * REF.wordsPerToken / REF.bibleWords)} Bíblias numa conversa.`, at: 8 },
+      { t: 'sub', text: `A maior sessão sozinha: ${bs.v} ${bs.unit.endsWith('ões') ? `${bs.unit} de` : bs.unit} tokens${bibles >= 2 ? `, ${nf(bibles)} Bíblias numa conversa` : ''}.`.replace(/ {2,}/g, ' '), at: 8 },
     ] });
   }
 
   if (m.luma) {
     scene({ tone: 'dark', kicker: 'Eventos', bars: 3, blocks: [
-      { t: 'count', to: m.luma.events, unit: 'crachás', at: 0 },
+      { t: 'count', to: m.luma.events, unit: plural(m.luma.events, 'crachá', 'crachás'), at: 0 },
       { t: 'art', kind: 'badges', height: 430, data: { count: m.luma.events, hosted: m.luma.hosted }, at: 1 },
       { t: 'h1', text: L['luma.h1'], at: 4 },
       ...(L['luma.sub'] ? [{ t: 'sub', text: L['luma.sub'], at: 6 }] : []),
       { t: 'rows', rows: m.luma.list.slice(0, 3).map((e) => ({ a: `${e.date.slice(8, 10)}/${e.date.slice(5, 7)}`, b: e.name, c: e.hosted ? 'no palco' : '' })), at: 7 },
     ] });
   }
-  if (m.linkedin) {
+  if (m.linkedin?.newConnections > 0) {
     scene({ tone: 'light', kicker: 'LinkedIn', bars: 3, blocks: [
-      { t: 'count', to: m.linkedin.newConnections, prefix: '+', unit: 'conexões', at: 0 },
-      { t: 'h1', text: 'Sua rede cresceu tipo grupo da família em dezembro.', at: 3 },
+      { t: 'count', to: m.linkedin.newConnections, prefix: '+', unit: plural(m.linkedin.newConnections, 'conexão', 'conexões'), at: 0 },
+      { t: 'h1', text: linkedinLine(m.linkedin), at: 3 },
       { t: 'facts', items: [
-        { v: nf(m.linkedin.buses, 1), l: 'ônibus lotados de gente nova' },
-        { v: nf(m.linkedin.posts), l: 'posts publicados' },
+        ...(m.linkedin.buses >= 1 ? [{ v: nf(m.linkedin.buses, 1), l: 'ônibus lotados de gente nova' }] : []),
+        { v: nf(m.linkedin.posts), l: plural(m.linkedin.posts, 'post publicado', 'posts publicados') },
       ], at: 6 },
     ] });
   }
@@ -147,16 +163,18 @@ export function buildScript(m, theme = makeTheme()) {
     { t: 'pre', text: L['archetype.pre'], at: 1 },
     { t: 'pre', text: 'Você é', at: 4 },
     { t: 'h1', text: m.persona.name, size: 'xl', at: 5 },
-    { t: 'chips', items: m.persona.traits.slice(0, 4), at: 9 },
+    ...(m.persona.traits.length ? [{ t: 'chips', items: m.persona.traits.slice(0, 4), at: 9 }] : []),
   ] });
 
+  const shortUnit = (n) => ({ bilhões: 'bi', milhões: 'mi' })[compact(n).unit] ?? compact(n).unit;
   const cells = [
-    g && { s: 'GitHub', v: `${nf(g.prs)} PRs`, l: `${nf(g.perBusinessDay, 1)} por dia útil` },
-    t && { s: 'Tokens', v: `${compact(t.total).v} ${compact(t.total).unit === 'bilhões' ? 'bi' : 'mi'}`, l: t.readingText },
-    g && { s: 'Linhas', v: `+${compact(g.linesAdded).v} ${compact(g.linesAdded).unit}`, l: `${linesAnalogy(g.linesAdded)} impressos` },
-    g && { s: 'Repos', v: `${g.reposCreated} novos`, l: `${g.reposTiny} hibernando` },
-    a && { s: 'Prompts', v: nf(a.prompts), l: `pico às ${hh(a.peakHour)}` },
-    m.luma ? { s: 'Eventos', v: `${m.luma.events} crachás`, l: `${m.luma.hosted} no palco` } : t && { s: 'Pilha A4', v: t.stackText, l: t.heightCompare },
+    g?.prs > 0 && { s: 'GitHub', v: `${nf(g.prs)} ${plural(g.prs, 'PR', 'PRs')}`, l: prRate(g.perBusinessDay) },
+    g?.reviews > g?.prs && { s: 'Reviews', v: nf(g.reviews), l: 'mais do que PRs abertos' },
+    t && { s: 'Tokens', v: `${compact(t.total).v} ${shortUnit(t.total)}`.trim(), l: claudeSince(t) ? `Claude só desde ${claudeSince(t)}` : t.readingText },
+    g?.linesAdded > 0 && { s: 'Linhas', v: `+${compact(g.linesAdded).v} ${compact(g.linesAdded).unit}`.trim(), l: `${linesAnalogy(g.linesAdded)}, no papel` },
+    g?.reposCreated > 0 && { s: 'Repos', v: `${g.reposCreated} ${plural(g.reposCreated, 'novo', 'novos')}`, l: g.reposTiny ? `${g.reposTiny} hibernando` : 'nenhum vazio' },
+    a?.prompts > 0 && { s: 'Prompts', v: nf(a.prompts), l: `pico às ${hh(a.peakHour)}` },
+    m.luma ? { s: 'Eventos', v: `${m.luma.events} ${plural(m.luma.events, 'crachá', 'crachás')}`, l: `${m.luma.hosted} no palco` } : t && { s: 'Pilha A4', v: t.stackText, l: t.heightCompare },
   ].filter(Boolean);
   scene({ tone: 'light', kicker: 'Seu resumo', bars: 4, blocks: [
     { t: 'card', label: `Career Wrapped ${m.year}`, name: m.persona.name, who: g?.login ? `@${g.login}` : '', cells, at: 0 },

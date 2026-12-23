@@ -26,7 +26,7 @@ Daqui pra frente, `wrapped` = `node <raiz>/bin/wrapped.mjs`. Rode da pasta onde 
    - **Opcional**: página pública de palestras (`--talks=<URL>`). O link iCal do Luma a pessoa coloca em `LUMA_ICS_URL` no terminal dela.
 
    Se o pedido já traz essas escolhas, use-as sem perguntar. Se não houver ninguém para responder, use `oceano` + `geek` e diga isso no fim.
-3. `wrapped collect --year=<ano> [--talks=<URL>]`. Para testar sem dados reais, use `wrapped demo`.
+3. `wrapped collect --year=<ano> [--talks=<URL>]`. Sem `--year`, vale o ano atual; em janeiro, o anterior. Para testar sem dados reais, use `wrapped demo`.
 4. `wrapped theme --colors="<cores>" --refs=<modo>`, ou `--preset=<nome>`. O script garante o contraste.
 5. **Frases.** `wrapped copy --show` lista chaves, limites e as frases atuais.
    - No modo `free`, escreva todas a partir dos números de `.wrapped/wrapped.json`.
@@ -41,6 +41,7 @@ Daqui pra frente, `wrapped` = `node <raiz>/bin/wrapped.mjs`. Rode da pasta onde 
    - o caminho do vídeo;
    - as cenas;
    - as fontes que ficaram de fora;
+   - se `tokens.claudePartialFrom` existir em `wrapped.json`, que os tokens do Claude só contam a partir dessa data;
    - o que a revisão corrigiu.
 
 ## Regras

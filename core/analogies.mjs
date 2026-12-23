@@ -24,6 +24,9 @@ const HEIGHTS = [
 
 export const nf = (n, d = 0) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(n);
 
+/** Portuguese count agreement: 1 PR, 0 PRs, 2 PRs. */
+export const plural = (n, one, many) => (n === 1 ? one : many);
+
 export function compact(n) {
   if (n >= 1e9) return { v: nf(n / 1e9, n >= 1e10 ? 0 : 2), unit: 'bilhões' };
   if (n >= 1e6) return { v: nf(n / 1e6, n >= 1e7 ? 0 : 1), unit: 'milhões' };
@@ -45,12 +48,14 @@ export function tokenAnalogies(tokens) {
   return {
     words,
     harryPotter: hp,
-    harryPotterText: hp >= 1 ? `${nf(hp)} sagas inteiras de Harry Potter` : `${nf(hp * 7, 1)} livros de Harry Potter`,
+    harryPotterText: hp >= 1.5 ? `${nf(hp)} sagas inteiras de Harry Potter` : hp >= 1 ? 'uma saga inteira de Harry Potter'
+      : hp * 7 >= 2 ? `${nf(hp * 7, 1)} livros de Harry Potter` : hp * 7 >= 1 ? 'um livro de Harry Potter' : 'menos de um livro de Harry Potter',
     bibles: words / REF.bibleWords,
-    readingText: years >= 1 ? `${nf(years, years < 10 ? 1 : 0)} anos lendo sem parar` : `${nf(Math.max(days, 1))} dias lendo sem parar`,
+    readingText: years >= 1 ? `${nf(years, years < 10 ? 1 : 0)} ${years < 2 ? 'ano' : 'anos'} lendo sem parar`
+      : days >= 1.5 ? `${nf(days)} dias lendo sem parar` : days >= 1 ? '1 dia lendo sem parar' : 'menos de 1 dia lendo sem parar',
     stackM,
-    stackText: stackM >= 1000 ? `${nf(stackM / 1000, 1)} km` : `${nf(stackM, stackM < 10 ? 1 : 0)} m`,
-    heightCompare: top ? (times >= 2 ? `${nf(Math.floor(times))}× ${top.name}` : `mais alta que ${top.name}`) : 'quase da sua altura',
+    stackText: stackM >= 1000 ? `${nf(stackM / 1000, 1)} km` : stackM >= 1 ? `${nf(stackM, stackM < 10 ? 1 : 0)} m` : `${nf(Math.max(1, stackM * 100))} cm`,
+    heightCompare: top ? (times >= 2 ? `${nf(Math.floor(times))}× ${top.name}` : `mais alta que ${top.name}`) : stackM >= 1.4 ? 'quase da sua altura' : 'ainda cabe do lado da mesa',
     bars: [...HEIGHTS.filter((h) => h.m <= stackM).slice(-2), { name: 'sua pilha de A4', m: stackM }],
   };
 }
@@ -58,8 +63,51 @@ export function tokenAnalogies(tokens) {
 export function linesAnalogy(lines) {
   const pages = lines / REF.linesPerPage;
   const wp = pages / REF.warAndPeacePages;
-  return wp >= 1 ? `${nf(wp, wp < 10 ? 1 : 0)} Guerra e Paz` : `${nf(pages)} páginas de livro`;
+  return wp >= 1 ? `${nf(wp, wp < 10 ? 1 : 0)} Guerra e Paz` : pages >= 1.5 ? `${nf(pages)} páginas de livro` : 'uma página de livro';
 }
+
+// ---------- lines that depend on the number: shared by the video and the HTML stories ----------
+// Every joke that makes a claim about the person checks the number first.
+
+export const NIGHT_OWL_PCT = 30;
+
+export function prRate(perDay) {
+  return perDay >= 0.1 ? `${nf(perDay, 1)} por dia útil` : `1 a cada ${nf(1 / Math.max(perDay, 1 / 366))} dias úteis`;
+}
+
+/** Few reviews next to the PRs opened. */
+export const isSoloist = (g) => g.prs > 0 && g.reviews < g.prs / 20;
+
+export function reviewsLine(g) {
+  if (!g.reviews) return 'Nenhuma review. O porteiro tirou o ano sabático.';
+  const n = `E ${nf(g.reviews)} ${plural(g.reviews, 'review', 'reviews')}.`;
+  if (isSoloist(g)) return `${n} O porteiro tirou o ano sabático.`;
+  return g.reviews > g.prs ? `${n} Você leu mais PR do que abriu.` : `${n} O porteiro bateu ponto.`;
+}
+
+export const fridayNote = (n) => (n > 0 ? 'numa sexta-feira. Coragem que não se ensina' : 'numa sexta-feira. Fim de semana em paz');
+
+export function medianPrNote(lines) {
+  if (lines <= 400) return 'no seu PR típico. Review civilizada';
+  return lines <= 1500 ? 'no seu PR típico. Review com pausa pro café' : 'no seu PR típico. Review com índice e capítulos';
+}
+
+export function nightLine(pct) {
+  if (pct < 1) return 'Quase nada depois das 22h. Sono em dia.';
+  return pct < 10 ? `Só ${pct}% dos prompts depois das 22h. Sono em dia.` : `${pct}% dos prompts depois das 22h.`;
+}
+
+export function lumaLine(l) {
+  if (!l.hosted) return 'Teve gente que te viu de corpo inteiro. Não só da webcam pra cima.';
+  return l.hosted === l.events ? (l.events === 1 ? 'E você tava no palco.' : 'Em todos, você tava no palco.') : `Em ${l.hosted} deles, você tava no palco.`;
+}
+
+export const linkedinLine = (l) => (l.newConnections >= REF.busSeats ? 'Sua rede cresceu tipo grupo da família em dezembro.' : 'Rede enxuta. Dá pra lembrar o nome de todo mundo.');
+
+/** "17/06" when Claude transcripts from before that day were already deleted, else null. */
+export const claudeSince = (t) => (t?.claudePartialFrom ? t.claudePartialFrom.split('-').reverse().slice(0, 2).join('/') : null);
+export const partialTokensNote = (t) => (claudeSince(t) ? `Claude contado só desde ${claudeSince(t)}: ele apaga o histórico antigo.` : null);
+
 
 export function perBusinessDay(count, year, now = new Date()) {
   const end = now.getFullYear() === year ? now : new Date(year, 11, 31);

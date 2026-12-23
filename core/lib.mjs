@@ -14,9 +14,14 @@ export function parseArgs(argv = process.argv.slice(2)) {
   return out;
 }
 
+/** The year being wrapped when nobody says: in January people still want the year that just ended. */
+export function defaultYear(now = new Date()) {
+  return now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+}
+
 export function config() {
   const args = parseArgs();
-  const year = Number(args.year ?? process.env.WRAPPED_YEAR ?? new Date().getFullYear());
+  const year = Number(args.year ?? process.env.WRAPPED_YEAR ?? defaultYear());
   const outDir = args.out ?? process.env.WRAPPED_OUT ?? join(process.cwd(), '.wrapped');
   return {
     args,
