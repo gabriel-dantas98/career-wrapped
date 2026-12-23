@@ -11,7 +11,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: npm run eval
       - run: npm test
       - run: npm run typecheck
+      - run: npm run demo:site
+      - run: npm run test:player
+      - run: npm run test:exports
       - name: demo script builds without any connector
         run: node bin/wrapped.mjs demo && node bin/wrapped.mjs theme --preset=synthwave && node bin/wrapped.mjs prepare

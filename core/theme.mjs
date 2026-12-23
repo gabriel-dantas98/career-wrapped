@@ -6,8 +6,10 @@
 //   wrapped theme --colors="#ff2e88,#7b2ff7,#00e5ff" --refs=geek2026
 //   wrapped theme --preset=synthwave --refs=free
 //   wrapped theme --show          # prints the current theme and contrast report
+import themes from '../refs/themes.json' with { type: 'json' };
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { checkSoundtrack } from './soundtracks.mjs';
 import { config } from './lib.mjs';
 
 export const PRESETS = {
@@ -25,7 +27,7 @@ const NAMES = {
 };
 
 // `geek` uses refs/<year>.json for whatever year is being wrapped; `geek2026` is kept as an alias.
-export const REF_MODES = ['geek', 'geek2026', 'free', 'classic'];
+export const REF_MODES = [...Object.keys(themes), 'geek', 'geek2026', 'free', 'classic'];
 
 // ---------- color math ----------
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -76,31 +78,64 @@ export function ensureContrast(fg, bg, min) {
 }
 const shade = (hex, l, sat) => { const [h, s] = toHsl(hex); return fromHsl(h, sat ?? Math.min(s, 0.85), l); };
 
-/**
- * Scene colors for a tone. dark: deep tint of the base; vivid: the base itself; light: pale tint.
- * fg ≥ 7:1 against bg, accent ≥ 3:1 (large text).
- */
+// Decorations share one opacity budget so that even overlapping particles
+// and shapes cannot wash out the type. Test the worst possible pixel.
+function mix(a, b, amount) {
+  const target = toRgb(b);
+  return toHex(toRgb(a).map((v, i) => v + (target[i] - v) * amount));
+}
+
+function backdrop(bg, fg, decorOpacity) {
+  return mix(bg, luminance(fg) > luminance(bg) ? '#FFFFFF' : '#000000', decorOpacity);
+}
+
+export const contrastLimits = { fg: 7, label: 7, display: 4.5, panelText: 7, panelLabel: 7, accent: 3 };
+
+export const contrastNames = {
+  fg: 'texto', label: 'rótulo', display: 'destaque', panelText: 'texto no cartão',
+  panelLabel: 'rótulo no cartão', accent: 'cor de destaque sobre o fundo base',
+};
+
+export function sceneContrast({ bg, fg, label, display, panel, panelLabel, accent, decorOpacity }) {
+  const worst = backdrop(bg, fg, decorOpacity);
+  const onScene = color => Math.min(contrast(color, bg), contrast(color, worst));
+  return { fg: onScene(fg), label: onScene(label), display: onScene(display),
+    panelText: contrast(fg, panel), panelLabel: contrast(panelLabel, panel), accent: contrast(accent, bg) };
+}
+
 export function sceneColors(theme, i, tone = 'dark') {
   const cs = theme.colors;
   const base = cs[i % cs.length];
   const other = cs[(i + 1) % cs.length];
   const third = cs[(i + 2) % cs.length];
+  const decorOpacity = 0.12;
   let bg, fg;
   if (tone === 'light') { bg = shade(base, 0.95, 0.6); fg = shade(base, 0.12); }
   else if (tone === 'vivid') { bg = shade(base, clamp(toHsl(base)[2], 0.35, 0.55)); fg = luminance(bg) > 0.35 ? shade(base, 0.08) : '#FFFFFF'; }
   else { bg = shade(base, 0.1, 0.55); fg = shade(base, 0.96, 0.4); }
-  fg = ensureContrast(fg, bg, 7);
-  // fg already at white/black: move the background instead.
-  for (let k = 0; contrast(fg, bg) < 7 && k < 30; k++) { const [h, sat, l] = toHsl(bg); bg = fromHsl(h, sat, clamp(luminance(fg) > 0.5 ? l - 0.02 : l + 0.02)); }
-  // Accent: whichever of the other two colors stands out more on this background, so a dark
-  // companion (e.g. terminal's graphite) never becomes a muted accent on a dark scene.
+  // Leave a little margin for video compression and color rounding.
+  const text = contrastLimits.fg + 0.3;
+  fg = ensureContrast(fg, bg, text);
+  const dark = luminance(fg) > luminance(bg);
+  const [h, sat, lightness] = toHsl(bg);
+  for (let k = 1; contrast(fg, backdrop(bg, fg, decorOpacity)) < text && k <= 100; k++) {
+    bg = fromHsl(h, sat, clamp(lightness + (dark ? -k : k) / 100));
+  }
+  const worst = backdrop(bg, fg, decorOpacity);
+  // Whichever companion stands out more on this background, so a dark one (terminal's graphite)
+  // never becomes a muted accent on a dark scene.
   const [first, second] = contrast(other, bg) >= contrast(third, bg) ? [other, third] : [third, other];
-  const accent = ensureContrast(tone === 'vivid' ? shade(first, toHsl(first)[2]) : first, bg, tone === 'dark' ? 4.5 : 3);
+  const accent = ensureContrast(tone === 'vivid' ? shade(first, toHsl(first)[2]) : first, bg, tone === 'dark' ? 4.5 : contrastLimits.accent);
+  const label = ensureContrast(accent, worst, contrastLimits.label + 0.3);
+  const display = ensureContrast(accent, worst, contrastLimits.display + 0.3);
+  // Solid tinted panels keep the same contrast regardless of what's moving underneath.
+  const panel = dark ? mix(bg, '#FFFFFF', 0.08) : mix(bg, '#FFFFFF', 0.38);
+  const panelLabel = ensureContrast(accent, panel, contrastLimits.panelLabel + 0.3);
   const palette = [accent, ensureContrast(second, bg, 1.8), ensureContrast(shade(base, 0.7), bg, 1.8)];
-  return { bg, fg, accent, palette };
+  return { bg, fg, accent, label, display, panel, panelLabel, decorOpacity, palette };
 }
 
-export function makeTheme({ colors, preset, refs = 'geek2026', name } = {}) {
+export function makeTheme({ colors, preset, refs = 'geek2026', name, soundtrack = 'auto' } = {}) {
   const parsed = (colors ? String(colors).split(/[,\s]+/).filter(Boolean).map(parseColor).filter(Boolean) : []);
   const fromPreset = PRESETS[preset]?.colors;
   const cs = parsed.length ? parsed : fromPreset ?? PRESETS.oceano.colors;
@@ -112,6 +147,7 @@ export function makeTheme({ colors, preset, refs = 'geek2026', name } = {}) {
     colors: filled,
     ink: shade(filled[0], 0.06, 0.5),
     refs: REF_MODES.includes(refs) ? refs : 'geek2026',
+    soundtrack: checkSoundtrack(soundtrack),
     copy: {},
   };
 }
@@ -125,16 +161,28 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const cfg = config();
   const file = join(cfg.outDir, 'theme.json');
   const prev = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
-  let theme = cfg.args.show ? loadTheme(cfg) : makeTheme({ colors: cfg.args.colors, preset: cfg.args.preset, refs: cfg.args.refs ?? prev.refs, name: cfg.args.name });
+  if (cfg.args.refs && !REF_MODES.includes(cfg.args.refs)) throw new Error('Use --refs=' + REF_MODES.join('|'));
+  const theme = cfg.args.show || (!cfg.args.colors && !cfg.args.preset)
+    ? loadTheme(cfg)
+    : makeTheme({ colors: cfg.args.colors, preset: cfg.args.preset, refs: prev.refs });
+  if (cfg.args.refs) theme.refs = cfg.args.refs;
+  if (cfg.args.name) theme.name = cfg.args.name;
   if (!cfg.args.show) {
+    theme.soundtrack = checkSoundtrack(cfg.args.soundtrack ?? prev.soundtrack ?? 'auto');
     theme.copy = prev.copy ?? {};
+    theme.story = prev.story;
+    theme.variant = cfg.args.variant ?? prev.variant;
     if (cfg.args.colors && !theme.colors.length) { console.error('Não entendi as cores. Use hex (#FF2E88) ou nomes (rosa, roxo, ciano).'); process.exit(1); }
     mkdirSync(cfg.outDir, { recursive: true });
-    writeFileSync(file, JSON.stringify(theme, null, 2) + '\n');
+    writeFileSync(file, JSON.stringify(theme, null, 2) + '\n', { mode: 0o600 });
   }
-  console.log(`tema "${theme.name}": ${theme.colors.join(' ')} · referências: ${theme.refs}`);
+  console.log(`tema "${theme.name}": ${theme.colors.join(' ')} · referências: ${theme.refs} · trilha: ${theme.soundtrack}`);
   for (const tone of ['dark', 'vivid', 'light']) {
     const c = sceneColors(theme, 0, tone);
-    console.log(`  ${tone.padEnd(5)} bg ${c.bg} fg ${c.fg} (${contrast(c.fg, c.bg).toFixed(1)}:1) accent ${c.accent} (${contrast(c.accent, c.bg).toFixed(1)}:1)`);
+    console.log(`  ${tone} · fundo ${c.bg} · cartão ${c.panel}`);
+    for (const [key, ratio] of Object.entries(sceneContrast(c))) {
+      const color = key === 'panelText' ? c.fg : c[key];
+      console.log(`    ${contrastNames[key]} ${color} · ${ratio.toFixed(2)}:1`);
+    }
   }
 }

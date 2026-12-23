@@ -3,7 +3,7 @@
 import { useMemo, type JSX } from 'react';
 import { Easing, spring } from 'remotion';
 import * as THREE from 'three';
-import { BEAT, BadgeMark, Mat, Rig, Rocket, ToolMark, extrude, markColor, pulseAt, rng, roundedRect, starShape, type ToolId } from './three';
+import { BEAT, BadgeMark, Keycap, Mat, Rig, Rocket, extrude, pulseAt, rng, roundedRect, starShape, type ToolId } from './three';
 import { Glow, Key, Studio, Streaks, Swarm, lerp, mix, ramp, type Camera, type Vec } from './kit';
 import type { Scene, Stage } from './types';
 
@@ -71,19 +71,19 @@ function Podium({ stage, scene, f }: Props) {
           </group>
         );
       })}
-      {won > 0 ? <Confetti scene={scene} t={won} n={150} burst /> : null}
+      {won > 0 ? <Confetti scene={scene} t={won} n={150} /> : null}
     </>
   );
 }
 
-function Confetti({ scene, t, n, burst = false }: { scene: Scene; t: number; n: number; burst?: boolean }) {
+function Confetti({ scene, t, n }: { scene: Scene; t: number; n: number }) {
   const bits = useMemo(() => { const r = rng(91); return Array.from({ length: n }, () => ({ x: (r() - 0.5) * 8, y: r() * 11, z: -3.5 + r() * 5, v: 0.03 + r() * 0.035, s: 0.6 + r() * 0.8, w: r() * TAU })); }, [n]);
   const colors = [scene.accent, alt(scene), alt(scene, 2), scene.fg];
   return (
     <Swarm n={n} tint={(i) => colors[i % 4]} put={(o, i) => {
       const b = bits[i], fall = b.v * t;
-      const out = burst ? 1 - Math.exp(-t / 9) : 1;
-      o.position.set(b.x * out + Math.sin(t / 14 + b.w) * 0.25, burst ? 1.6 + (b.y - 4) * 0.8 * out - fall * 1.2 : 5.5 - ((b.y + fall) % 11), b.z);
+      const out = 1 - Math.exp(-t / 9);
+      o.position.set(b.x * out + Math.sin(t / 14 + b.w) * 0.25, 1.6 + (b.y - 4) * 0.8 * out - fall * 1.2, b.z);
       o.rotation.set(t / 9 + b.w, t / 13 + b.w, b.w);
       o.scale.set(0.11 * b.s, 0.17 * b.s, 0.012);
     }}><boxGeometry args={[1, 1, 1]} /><meshStandardMaterial roughness={0.45} metalness={0.1} /></Swarm>
@@ -175,7 +175,7 @@ function Band({ stage, scene, f }: Props) {
           <group key={id} position={[xs[i], 0, z]}>
             <mesh position={[0, -0.3, 0]} scale={[p, 1, p]}><cylinderGeometry args={[size * 0.55, size * 0.6, 0.24, 48]} /><Mat color={i ? alt(scene) : scene.accent} glow={0.1 + pulse * 0.3} /></mesh>
             <mesh position={[0, 2.6, -0.3]}><coneGeometry args={[size * 0.62, 6, 40, 1, true]} /><meshBasicMaterial color="#FFFFFF" transparent opacity={(0.13 + pulse * 0.08) * p} side={THREE.DoubleSide} depthWrite={false} /></mesh>
-            <group position={[0, y + (1 - p) * 4, 0]} rotation={[0, Math.sin(f / 22 + i * 2) * 0.45, Math.sin((f / BEAT) * Math.PI + i) * 0.07]} scale={size * (1 + pulse * 0.06) * Math.min(1, p * 1.5)}><ToolMark id={id} color={markColor(scene)} accent={scene.accent} /></group>
+            <group position={[0, y + (1 - p) * 4, 0]} rotation={[0, Math.sin(f / 22 + i * 2) * 0.45, Math.sin((f / BEAT) * Math.PI + i) * 0.07]} scale={size * 0.78 * (1 + pulse * 0.06) * Math.min(1, p * 1.5)}><Keycap id={id} accent={alt(scene, i % scene.palette.length)} /></group>
           </group>
         );
       })}
@@ -308,7 +308,7 @@ function Badges({ stage, scene, f }: Props) {
         return (
           <group key={i} position={[x, top, z]} rotation={[0, 0, Math.sin(f / 15 + i * 1.3) * 0.045 + (1 - p) * 0.2]}>
             {[-0.07, 0.07].map((dx) => <mesh key={dx} position={[dx * 1.6, -drop / 2 + 0.36, 0]} rotation={[0, 0, dx * 0.25]}><boxGeometry args={[0.055, drop, 0.012]} /><meshStandardMaterial color={host ? scene.accent : alt(scene)} roughness={0.6} /></mesh>)}
-            <group position={[0, -drop, 0]} rotation={[0, Math.sin(f / 26 + i * 2) * 0.5, 0]} scale={(host ? 1.35 : 1.15) + (host ? pulse * 0.06 : 0)}><BadgeMark color={markColor(scene)} accent={scene.accent} star={host} /></group>
+            <group position={[0, -drop, 0]} rotation={[0, Math.sin(f / 26 + i * 2) * 0.5, 0]} scale={(host ? 1.35 : 1.15) + (host ? pulse * 0.06 : 0)}><BadgeMark accent={alt(scene, (i + 1) % scene.palette.length)} star={host} /></group>
           </group>
         );
       })}
@@ -340,18 +340,5 @@ function Network({ stage, scene, f }: Props) {
   );
 }
 
-/** Closing party behind the summary card. */
-function Party({ stage, scene, f }: Props) {
-  const tools = (stage.data.tools as ToolId[]) ?? [];
-  return (
-    <>
-      <Rig pos={[0, 0, 9]} look={[0, 0, 0]} />
-      <Studio intensity={0.5} /><ambientLight intensity={0.6} /><directionalLight position={[4, 7, 8]} intensity={1.8} />
-      <Confetti scene={scene} t={f + 60} n={210} />
-      {tools.slice(0, 6).map((id, i) => { const p = pop(f - 10 - i * 4); return <group key={id} position={[(i - (Math.min(6, tools.length) - 1) / 2) * 0.72, 2.85 + Math.sin(f / 16 + i) * 0.08, 0]} rotation={[0, Math.sin(f / 24 + i) * 0.6, 0]} scale={0.52 * Math.max(0.001, p)}><ToolMark id={id} color={markColor(scene)} accent={scene.accent} /></group>; })}
-    </>
-  );
-}
-
-export const WORLDS = { branches: Branches, podium: Podium, tunnel: Tunnel, crates: Crates, band: Band, clock: Clock, echo: Echo, coins: Coins, paper: Paper, badges: Badges, network: Network, party: Party } satisfies Record<string, (p: Props) => JSX.Element>;
+export const WORLDS = { branches: Branches, podium: Podium, tunnel: Tunnel, crates: Crates, band: Band, clock: Clock, echo: Echo, coins: Coins, paper: Paper, badges: Badges, network: Network } satisfies Record<string, (p: Props) => JSX.Element>;
 export const WORLD_PINS = { clock: clockPin };

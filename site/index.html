@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>career wrapped: seu ano de dev em um vídeo 3D</title>
-  <meta name="description" content="Seu agente de código junta o seu ano no GitHub, Claude Code, Codex, Cursor, Luma e LinkedIn e monta um vídeo vertical em 3D, com trilha própria, suas cores e piadas com o que bombou no ano." />
-  <meta property="og:title" content="career wrapped" />
-  <meta property="og:description" content="Seu ano de dev em um vídeo 3D, feito pelo seu agente." />
+  <title>career wrapped: sua retrospectiva de dev</title>
+  <meta name="description" content="Crie sua retrospectiva de dev em vídeo vertical, horizontal e HTML navegável com seus dados, suas cores e sua trilha." />
+  <meta property="og:title" content="Career Wrapped · Olha o que você construiu." />
+  <meta property="og:description" content="Transforme seu ano em dois vídeos e uma história que você pode explorar no seu ritmo." />
+  <meta property="og:image:alt" content="Career Wrapped · Olha o que você construiu." />
   <meta property="og:image" content="https://gabriel-dantas98.github.io/career-wrapped/assets/social.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0c0c0e" />
@@ -18,7 +19,7 @@
     /* One neutral base, one accent. The colorful palettes belong to the videos, not to the page. */
     :root {
       --bg: #0c0c0e; --bg2: #131316; --line: #24242a; --line2: #33333b;
-      --text: #ececef; --mute: #9a9aa4; --dim: #7a7a84;
+      --text: #f4f4f6; --mute: #bdbdc8; --dim: #a8a8b4;
       --accent: #cfe866; --accent-ink: #1a1f05;
       --display: 'Unbounded', 'Arial Black', sans-serif;
       --sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
@@ -28,8 +29,8 @@
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
-    body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .045;
+    body { margin: 0; isolation: isolate; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+    body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: .045;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
     a { color: inherit; }
     code, kbd { font-family: var(--mono); font-size: .9em; }
@@ -47,7 +48,7 @@
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 
     /* Nav */
-    nav { position: sticky; top: 0; z-index: 20; background: rgba(12,12,14,.78); backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: border-color .3s; }
+    nav { position: sticky; top: 0; z-index: 20; background: rgba(12,12,14,.93); backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: border-color .3s; }
     nav.scrolled { border-bottom-color: var(--line); }
     nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
     .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; letter-spacing: -.01em; }
@@ -62,12 +63,23 @@
     h1 em { font-style: normal; color: var(--accent); }
     .lede { font-size: clamp(17px, 1.5vw, 19px); color: var(--mute); max-width: 46ch; margin: 0 0 32px; }
     .lede b { color: var(--text); font-weight: 500; }
-    .hero .actions { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-    .oneliner { margin-top: 40px; display: flex; align-items: center; gap: 12px; max-width: 520px; padding: 10px 10px 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2); }
-    .oneliner code { flex: 1; min-width: 0; color: var(--text); white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .oneliner code span { color: var(--dim); }
-    .icon-btn { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line2); background: transparent; color: var(--mute); cursor: pointer; font-size: 16px; transition: color .2s, border-color .2s; }
-    .icon-btn:hover { color: var(--text); border-color: var(--mute); }
+    .examples { display:flex; gap:20px; flex-wrap:wrap; margin-top:24px; align-items:center; }
+    .hero h1 { font-size:clamp(31px, min(9vw, 5.1vw + 11px), 68px); }
+    @media (max-width:900px) { .hero h1 { font-size:clamp(31px, 9vw, 60px); } }
+    .prompt-box { max-width: 540px; padding: 20px; background: var(--bg2); border: 1px solid var(--line2); border-radius: 16px; }
+    #prompt-text { margin: 0 0 18px; font-size: 17px; overflow-wrap: anywhere; user-select: all; }
+    .prompt-box .btn { justify-content: center; width: 100%; }
+    .mark { display: inline-block; width: 1.18em; height: 1.18em; fill: currentColor; vertical-align: middle; flex: none; }
+    .mark.blossom { width: 2.25em; height: 2.25em; margin: -.535em; }
+    .source { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+    .tabs button { display: inline-flex; align-items: center; gap: 8px; }
+    .marquee span.source { gap: 10px; }
+    .marquee .source::after { margin-left: 38px; }
+    .hero .sources { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; color: var(--mute); font-size: 18px; }
+    .sources a { display: flex; }
+    .sources a:hover { color: var(--accent); }
+    #try, #comecar { scroll-margin-top: 84px; }
+    .prompt pre { overflow-wrap: anywhere; }
 
     .stage { position: relative; justify-self: end; width: min(400px, 100%); }
     .phone { position: relative; aspect-ratio: 9/16; border-radius: 44px; padding: 9px; background: #1b1b20;
@@ -92,6 +104,35 @@
     h2 { font: 700 clamp(30px, 3.6vw, 48px)/1.05 var(--sans); letter-spacing: -.035em; margin: 16px 0 18px; text-wrap: balance; }
     .sub { color: var(--mute); max-width: 56ch; margin: 0; font-size: 17px; }
 
+    .tracks { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:24px; }
+    .tracks button { padding:18px; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px;
+      background:var(--bg2); border:1px solid var(--line2); color:var(--text); border-radius:14px;
+      font:600 17px var(--sans); text-align:left; cursor:pointer; min-width:0; }
+    .tracks button:hover, .tracks [aria-pressed=true] { border-color:var(--accent); }
+    .tracks svg.i { color:var(--accent); width:20px; height:20px; fill:currentColor; }
+    .tracks time { font:500 13px var(--mono); color:var(--mute); }
+    .tracks button::after { content:""; grid-column:1/-1; height:34px; margin-top:6px;
+      mask:var(--wave) center / 100% 100% no-repeat;
+      background:linear-gradient(to right, var(--accent) var(--played,0%), #858591 var(--played,0%)); }
+    @media (max-width:900px) {
+      .tracks { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+      .tracks button { padding:14px 12px; gap:5px; font-size:15px; }
+      .tracks time { font-size:12px; }
+    }
+    @media (max-width:380px) { .tracks time { display:none; } }
+    #audio-status:not(:empty) { margin-top:10px; }
+    .classes, .soundtracks { margin:clamp(40px,6vw,80px) 0; }
+    .classes h3, .soundtracks h3 { font-size:clamp(23px,3vw,36px); letter-spacing:-.03em; line-height:1.18; margin:0 0 10px; }
+    .classes .sub, .soundtracks .sub { max-width:70ch; }
+    .medals { display:grid; grid-template-columns:repeat(6,1fr); gap:clamp(8px,1.8vw,24px); margin:24px 0 0; }
+    .medals figure { margin:0; text-align:center; min-width:0; }
+    .medals img { display:block; width:100%; max-width:175px; height:auto; margin:auto; filter:drop-shadow(0 9px 14px #0005); }
+    .medals figcaption { font-weight:500; font-size:clamp(13px,1.2vw,16px); margin-top:12px; line-height:1.3; text-wrap:balance; }
+    @media (max-width:780px) {
+      .medals { grid-template-columns:repeat(3,1fr); row-gap:24px; }
+      .medals img { max-width:144px; }
+      .medals figcaption { margin-top:6px; }
+    }
     /* Chapter 1: scroll drives the scenes. */
     .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); margin-top: 64px; }
     .story .sticky { position: sticky; top: 96px; height: fit-content; display: grid; justify-items: center; }
@@ -100,8 +141,8 @@
     .meter i { flex: 1; height: 3px; border-radius: 2px; background: var(--line2); transition: background .3s; }
     .meter i.on { background: var(--accent); }
     .scenes { list-style: none; margin: 0; padding: 0; }
-    .scenes li { min-height: 44vh; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid var(--line); padding: 32px 0; opacity: .45; transition: opacity .4s var(--ease); }
-    .scenes li.on { opacity: 1; }
+    .scenes li { min-height: 44vh; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid var(--line); padding: 32px 0; color: var(--mute); transition: color .3s var(--ease), border-color .3s var(--ease); }
+    .scenes li.on { color: var(--text); border-color: var(--accent); }
     .scenes .n { font: 500 13px var(--mono); color: var(--dim); }
     .scenes li.on .n { color: var(--accent); }
     .scenes h3 { font: 600 clamp(24px, 2.4vw, 32px)/1.15 var(--sans); letter-spacing: -.025em; margin: 10px 0; }
@@ -120,9 +161,7 @@
     .term .bar span { margin-left: 8px; font: 12px var(--mono); color: var(--dim); }
     .term pre { margin: 0; padding: 20px 22px 26px; min-height: 500px; font: 13.5px/1.75 var(--mono); color: var(--mute); white-space: pre-wrap; word-break: break-word; }
     .term .u { color: var(--text); }
-    .term .p { color: #b9c8f5; }
     .term .ok { color: var(--accent); }
-    .term .q { color: #e9b37b; }
     .term .dim { color: var(--dim); }
     .caret { display: inline-block; width: 8px; height: 1.1em; background: var(--accent); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
@@ -137,7 +176,7 @@
     .panel .row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
     .panel .ghost { background: none; border: 0; cursor: pointer; font: inherit; padding: 0; }
     .prompt { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 18px; }
-    .prompt pre { margin: 10px 0 0; font: 13px/1.65 var(--mono); color: var(--mute); white-space: pre-wrap; }
+    .prompt pre { margin: 10px 0 0; font: 14px/1.65 var(--mono); color: var(--text); white-space: pre-wrap; }
     .note { margin-top: 18px; font-size: 14px; color: var(--dim); }
 
     /* Chapter 4: under the hood. Dense, lines instead of cards. */
@@ -186,7 +225,7 @@
       .story, .agent, .start, .hood { grid-template-columns: minmax(0, 1fr); }
       .story { margin-top: 32px; }
       .story .sticky { display: none; }
-      .scenes li { min-height: 0; opacity: 1; padding: 28px 0; display: grid; grid-template-columns: 104px 1fr; gap: 0 18px; align-content: start; }
+      .scenes li { min-height: 0; color: var(--text); padding: 28px 0; display: grid; grid-template-columns: 104px 1fr; gap: 0 18px; align-content: start; }
       .scenes li > :not(.thumb) { grid-column: 2; }
       .scenes .thumb { display: block; grid-row: 1 / span 3; width: 104px; aspect-ratio: 9/16; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
       .scenes h3 { font-size: 21px; margin: 6px 0; }
@@ -198,6 +237,7 @@
       .hood + .hood { margin-top: 56px; }
     }
     @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
       *, *::before { animation: none !important; transition: none !important; }
       .reveal { opacity: 1; transform: none; }
     }
@@ -207,8 +247,14 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM15 5h3v14h-3z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <!-- GitHub, Claude and Cursor paths from Simple Icons -->
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="i-claude" viewBox="0 0 24 24"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></symbol>
+    <symbol id="i-luma" viewBox="0 0 24 24"><path d="M12 0c1 8 4 11 12 12-8 1-11 4-12 12C11 16 8 13 0 12 8 11 11 8 12 0"/></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 1h18q2 0 2 2v18q0 2-2 2H3q-2 0-2-2V3q0-2 2-2Zm1.4 8.4v10h3.2v-10ZM6 4a1.85 1.85 0 1 0 0 3.7A1.85 1.85 0 1 0 6 4Zm4 5.4v10h3.1V14c0-2.8 3.5-3 3.5 0v5.4h3.1v-6.1c0-4.9-4.6-5.1-6.6-2.8V9.4Z"/></symbol>
   </svg>
 
   <nav id="nav">
@@ -226,20 +272,17 @@
 
   <header class="hero" style="max-width:1280px;margin:0 auto">
     <div>
-      <span class="label">Retrospectiva 2026 · open source</span>
-      <h1>Seu ano de dev, <em>em 3D</em>.</h1>
-      <p class="lede">O <b>seu agente de código</b> lê o que você fez no ano e monta um vídeo vertical com trilha própria, as suas cores e piadas com o que bombou em 2026. Antes de entregar, ele mesmo revisa cada cena.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="#comecar"><svg class="i"><use href="#i-play"/></svg>Começar no meu agente</a>
-        <a class="link" href="https://github.com/gabriel-dantas98/career-wrapped">Código no GitHub <svg class="i"><use href="#i-arrow"/></svg></a>
+      <span class="label">Retrospectiva dev · open source</span>
+      <h1>Olha o que você <em>construiu.</em></h1>
+      <p class="lede">Reveja seu ano em dois vídeos, um vertical e outro horizontal, ou explore as cenas no seu ritmo. Cole este pedido no seu agente de código.</p>
+      <div class="prompt-box">
+        <p id="prompt-text">Quero gerar a minha retrospectiva usando o Career Wrapped https://github.com/gabriel-dantas98/career-wrapped</p>
+        <button class="btn btn-primary" data-copy="prompt" aria-live="polite"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copiar prompt</button>
       </div>
-      <div class="oneliner">
-        <code><span>$ </span>npx skills add gabriel-dantas98/career-wrapped</code>
-        <button class="icon-btn" data-copy="skills" aria-label="Copiar comando"><svg class="i"><use href="#i-copy"/></svg></button>
-      </div>
+      <div class="sources" id="sources"></div>
     </div>
     <div class="stage">
-      <div class="phone"><div class="screen"><video id="hero-video" muted loop playsinline preload="metadata" poster="hero-poster.jpg" aria-label="Trecho do vídeo de demonstração, sem som"><source src="hero.mp4" type="video/mp4"></video></div></div>
+      <div class="phone"><div class="screen"><video id="hero-video" muted loop playsinline preload="metadata" poster="frames/00.jpg" aria-label="Trecho do vídeo de demonstração, sem som"><source src="hero.mp4" type="video/mp4"></video></div></div>
       <div class="caption label"><span>Dados fictícios</span><span id="hero-name"><b>Abertura</b></span></div>
     </div>
   </header>
@@ -251,9 +294,37 @@
   <section id="cenas">
     <div class="wrap">
       <div class="reveal">
-        <span class="label">01 · O vídeo</span>
-        <h2>Cada número vira um lugar.</h2>
-        <p class="sub">São 14 cenas em 84 segundos, em 1080×1920, no ritmo de uma trilha sintetizada na hora. Cada número ganha um objeto 3D. Este exemplo usa o preset <code>synthwave</code>; o seu usa as cores que você escolher.</p>
+        <span class="label">01 · Os formatos</span>
+        <h2>Seu ano, no seu ritmo.</h2>
+        <p class="sub">Em 1 min e 52 s, o demo percorre 14 cenas até revelar sua classe de RPG. Os vídeos vertical e horizontal e o HTML têm as mesmas animações e trilha. No HTML, você também pode pular para qualquer cena.</p>
+        <div class="examples">
+          <a class="btn btn-primary" href="demo.html">Assistir ao demo interativo</a>
+          <a class="link" href="demo-portrait.mp4">Vídeo vertical ↗</a>
+          <a class="link" href="demo-landscape.mp4">Vídeo horizontal ↗</a>
+        </div>
+      </div>
+      <div class="soundtracks reveal">
+        <h3 id="trilhas">Ouça as trilhas</h3>
+        <p class="sub">O demo usa lo-fi. Sua retrospectiva ganha uma trilha automaticamente. Se tiver uma favorita, peça pelo nome no prompt.</p>
+        <div class="tracks" role="group" aria-labelledby="trilhas">
+          <button type="button" data-track="lofi">Lo-fi</button>
+          <button type="button" data-track="bossa">Bossa</button>
+          <button type="button" data-track="arcade">Arcade</button>
+          <button type="button" data-track="synthpop">Synth-pop</button>
+        </div>
+        <div id="audio-status" role="status"></div>
+      </div>
+      <div class="classes reveal">
+        <h3>Qual é a sua classe?</h3>
+        <p class="sub">Seu ano dá a pista. Quem subiu ao palco pode ganhar a lira do Bardo. O agente desenha o pequeno emblema na base com um detalhe da sua história. No final, dá para baixar a medalha em PNG.</p>
+        <div class="medals">
+            <figure><img src="assets/moon.webp" width="384" height="384" loading="lazy" alt="Lua crescente"><figcaption>Mago da Madrugada</figcaption></figure>
+            <figure><img src="assets/lyre.webp" width="384" height="384" loading="lazy" alt="Lira"><figcaption>Bardo da Squad</figcaption></figure>
+            <figure><img src="assets/shield.webp" width="384" height="384" loading="lazy" alt="Escudo"><figcaption>Guardião do Código</figcaption></figure>
+            <figure><img src="assets/compass.webp" width="384" height="384" loading="lazy" alt="Bússola"><figcaption>Explorador de Missões</figcaption></figure>
+            <figure><img src="assets/prism.webp" width="384" height="384" loading="lazy" alt="Prisma"><figcaption>Alquimista do Editor</figcaption></figure>
+            <figure><img src="assets/quill.webp" width="384" height="384" loading="lazy" alt="Pena"><figcaption>Cronista da Squad</figcaption></figure>
+        </div>
       </div>
       <div class="story">
         <div class="sticky" aria-hidden="true">
@@ -270,16 +341,16 @@
       <div class="reveal">
         <span class="label">02 · O agente</span>
         <h2>Você conversa. A CLI faz o pesado.</h2>
-        <p class="sub">Números, contraste, roteiro, trilha e render são Node puro, iguais em qualquer harness. O agente fica com o que pede julgamento: perguntar, revisar e corrigir.</p>
+        <p class="sub">Você escolhe as fontes. O agente cruza os registros autorizados e procura uma história que só os seus números contam.</p>
         <ol>
-          <li><span class="n">01</span><span><b>Diagnóstico.</b> Vê quais fontes a sua máquina já tem.</span></li>
-          <li><span class="n">02</span><span><b>Perguntas.</b> Suas cores favoritas e o tom das piadas.</span></li>
-          <li><span class="n">03</span><span><b>Coleta e tema.</b> Um coletor por fonte, com contraste garantido.</span></li>
-          <li><span class="n">04</span><span><b>Autoavaliação.</b> Renderiza um quadro por cena, olha cada um contra a rubrica e corrige.</span></li>
-          <li><span class="n">05</span><span><b>Vídeo.</b> Remotion e three.js geram o MP4.</span></li>
+          <li><span class="n">01</span><span><b>Diagnóstico.</b> Combina com você quais fontes consultar e por qual canal.</span></li>
+          <li><span class="n">02</span><span><b>Estilo.</b> O agente escolhe cores, referências e trilha para o seu perfil. Você pode dar o tom se quiser.</span></li>
+          <li><span class="n">03</span><span><b>Roteiro e arte.</b> O agente planeja a história, escreve as cenas e desenha seu emblema em pixel art.</span></li>
+          <li><span class="n">04</span><span><b>Autoavaliação.</b> Confere as evidências, revisa as cenas nos dois formatos e ajusta a história.</span></li>
+          <li><span class="n">05</span><span><b>Entrega.</b> Dois vídeos e um player em HTML com trilha, navegação e compartilhamento. A reprodução funciona offline.</span></li>
         </ol>
       </div>
-      <div class="term reveal" role="img" aria-label="Exemplo de sessão: o agente roda o diagnóstico, pergunta cores e tom, revisa os quadros, corrige uma frase e gera o vídeo">
+      <div class="term reveal" role="img" aria-label="Exemplo de sessão com dados fictícios, criação do roteiro, avatar e revisão das duas orientações">
         <div class="bar"><i></i><i></i><i></i><span>~/career-wrapped · agente</span></div>
         <pre id="term"></pre>
       </div>
@@ -288,7 +359,7 @@
 
   <section id="comecar" style="padding-top:0">
     <div class="wrap">
-      <div class="start reveal">
+      <div class="start reveal" id="try">
         <div>
           <span class="label">03 · Começar</span>
           <h2>Escolha onde rodar.</h2>
@@ -313,12 +384,13 @@
             <thead><tr><th>Fonte</th><th>Vira cena de</th><th>Como conectar</th><th>Status</th></tr></thead>
             <tbody>
               <tr><td>GitHub</td><td>Contribuições por mês, PRs, merges de sexta, repos novos</td><td><code>gh auth login</code></td><td><span class="dot">ativo</span></td></tr>
-              <tr><td>Claude Code</td><td>Tokens, prompts, horário de pico, prompt mais repetido</td><td>lê <code>~/.claude</code></td><td><span class="dot">ativo</span></td></tr>
-              <tr><td>Codex</td><td>Tokens, threads, prompts</td><td>lê <code>~/.codex</code>, só leitura</td><td><span class="dot">ativo</span></td></tr>
+              <tr><td>Claude Code</td><td>Tokens por modelo, prompts e horário de pico</td><td>lê <code>~/.claude</code></td><td><span class="dot">ativo</span></td></tr>
+              <tr><td>Codex</td><td>Tokens por modelo, threads e prompts</td><td>lê <code>~/.codex</code>, só leitura</td><td><span class="dot">ativo</span></td></tr>
               <tr><td>Cursor</td><td>Linhas escritas por IA</td><td>banco local do Cursor</td><td><span class="dot">ativo</span></td></tr>
-              <tr><td>Luma</td><td>Eventos do ano e palestras</td><td><code>LUMA_ICS_URL</code> no terminal; <code>--talks=&lt;URL&gt;</code></td><td><span class="dot">ativo</span></td></tr>
+              <tr><td>Luma</td><td>Eventos do ano e palestras</td><td><code>--luma-ics=&lt;arquivo.ics&gt;</code> ou <code>--talks=&lt;URL&gt;</code></td><td><span class="dot">ativo</span></td></tr>
               <tr><td>LinkedIn</td><td>Conexões novas, posts, recomendações</td><td>export oficial (.zip, chega em até 24 h)</td><td><span class="dot">ativo</span></td></tr>
-              <tr><td>Gemini CLI, GitLab, Copilot</td><td>O mesmo contrato: um script e um JSON</td><td><code>collectors/&lt;fonte&gt;.mjs</code></td><td><span class="dot off">aceita PR</span></td></tr>
+              <tr><td>Outras fontes</td><td>Totais autorizados e período de cobertura</td><td><code>--activity-file=&lt;arquivo.json&gt;</code></td><td><span class="dot">ativo</span></td></tr>
+              <tr><td>Gemini CLI, GitLab, Copilot</td><td>Registre a fonte na CLI e integre suas métricas ao roteiro</td><td><code>collectors/&lt;fonte&gt;.mjs</code></td><td><span class="dot off">aceita PR</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -328,17 +400,16 @@
         <summary><span>Mais detalhes técnicos</span><span class="label">verificação, pipeline</span></summary>
       <div class="hood">
         <div>
-          <h2>Verificado em</h2>
-          <p class="sub">A skill <code>verifying-career-wrapped</code> roda o fluxo sozinha em cada CLI, com dados fictícios, até a autoavaliação. Conectores reais dependem da sua máquina.</p>
+          <h2>Como testar a skill</h2>
+          <p class="sub">A skill <code>verifying-career-wrapped</code> roda o fluxo sozinha em cada CLI, com dados fictícios, até a autoavaliação. Para avaliar o roteiro com um Codex autenticado, use <code>npm run eval:live</code>. O CI roda <code>npm run eval</code> com roteiros fictícios.</p>
         </div>
         <div class="scroll-x">
           <table>
-            <thead><tr><th>Harness</th><th>Acha a skill por</th><th>Resultado</th></tr></thead>
+            <thead><tr><th>Harness</th><th>Acha a skill por</th><th>Como testar</th></tr></thead>
             <tbody>
-              <tr><td>Claude Code</td><td><code>.claude/skills/</code></td><td><span class="dot">7/7 · abriu os 14 quadros e corrigiu uma frase</span></td></tr>
-              <tr><td>Cursor</td><td><code>.cursor/skills/</code>, <code>AGENTS.md</code></td><td><span class="dot">7/7</span></td></tr>
-              <tr><td>Codex</td><td><code>.agents/skills/</code>, <code>AGENTS.md</code></td><td><span class="dot warn">4/7 · o sandbox padrão bloqueia o Chrome do render</span></td></tr>
-              <tr><td>Web e nuvem</td><td><code>AGENTS.md</code></td><td><span class="dot off">não verificado · só o demo é garantido</span></td></tr>
+              <tr><td>Claude Code</td><td><code>.claude/skills/</code></td><td><code>npm run verify -- --harness=claude</code></td></tr>
+              <tr><td>Cursor</td><td><code>.cursor/skills/</code>, <code>AGENTS.md</code></td><td><code>npm run verify -- --harness=cursor</code></td></tr>
+              <tr><td>Codex</td><td><code>.agents/skills/</code>, <code>AGENTS.md</code></td><td><code>npm run verify -- --harness=codex</code></td></tr>
             </tbody>
           </table>
         </div>
@@ -347,13 +418,13 @@
       <div class="hood">
         <div>
           <h2>Pipeline</h2>
-          <p class="sub">Tudo determinístico, com semente fixa: o mesmo dado gera sempre o mesmo vídeo.</p>
+          <p class="sub">O cliente cria a história. Depois de aprovado, o mesmo roteiro alimenta os dois vídeos e o HTML.</p>
         </div>
         <pre class="flow"><b>collectors/*</b>   →  .wrapped/data/*.json  →  <b>core/build</b>  →  wrapped.json
                      <b>core/theme</b>   suas cores, contraste de 7:1
-                     <b>core/copy</b>    refs/2026.json, sempre com fonte
-<b>video/prepare</b>  →  roteiro e trilha  →  <b>Remotion + three.js</b>  →  wrapped.mp4
-<b>video/review</b>   →  1 quadro por cena  →  o agente avalia e corrige</pre>
+                     <b>core/story</b>   plano → texto, avatar e emblema
+<b>video/prepare</b>  →  roteiro e trilha  →  <b>Remotion + three.js</b>  →  dois MP4 + HTML
+<b>video/review</b>   →  1 quadro por cena e formato  →  o agente avalia e corrige</pre>
       </div>
       </details>
 
@@ -362,8 +433,8 @@
         <dl class="facts">
           <div><dt>Sem servidor próprio</dt><dd>A CLI grava tudo em <code>.wrapped/</code>, que fica fora do git.</dd></div>
           <div><dt>O agente roda no provedor</dt><dd>O que ele lê e mostra no chat segue a política da Anthropic, OpenAI ou Cursor.</dd></div>
-          <div><dt>Sem segredo no chat</dt><dd>Ele nunca pede senha, token nem o seu link do Luma.</dd></div>
-          <div><dt>Confira antes de postar</dt><dd>O vídeo mostra nomes de repositório e o prompt que você mais repetiu.</dd></div>
+          <div><dt>Sem segredo no chat</dt><dd>Guarde senhas, tokens e o link privado do Luma fora do chat.</dd></div>
+          <div><dt>Confira antes de postar</dt><dd>Confira os nomes de repositórios e modelos. Mostrar o texto do prompt é opcional.</dd></div>
         </dl>
       </div>
     </div>
@@ -371,7 +442,7 @@
 
   <section class="closing" style="padding-top:0">
     <div class="wrap reveal">
-      <h2>Dezembro é agora. Seu ano merece mais que um print.</h2>
+      <h2>Seu ano merece mais que um print.</h2>
       <div style="margin-top:32px; display:flex; gap:24px; align-items:center; flex-wrap:wrap">
         <a class="btn btn-primary" href="#comecar"><svg class="i"><use href="#i-play"/></svg>Começar no meu agente</a>
         <a class="link" href="https://github.com/gabriel-dantas98/career-wrapped/blob/main/README.en.md">Read in English <svg class="i"><use href="#i-arrow"/></svg></a>
@@ -381,49 +452,87 @@
 
   <footer>
     <div class="wrap">
-      <span>career wrapped · MIT · Ilustrações originais. Filmes e jogos aparecem só como referência em texto.</span>
+      <span>career wrapped · MIT · O símbolo da OpenAI pertence à OpenAI. As demais marcas pertencem aos seus titulares.</span>
       <a class="link" href="https://github.com/gabriel-dantas98/career-wrapped">gabriel-dantas98/career-wrapped</a>
     </div>
   </footer>
 
   <script>
-    const REPO = 'gabriel-dantas98/career-wrapped';
-    const PROMPT = `Clone https://github.com/${REPO} em ~/.career-wrapped (se ainda não existir), rode npm ci lá e siga skills/career-wrapped/SKILL.md para fazer meu Career Wrapped de 2026.`;
+    const PROMPT = document.getElementById('prompt-text').textContent;
     const enc = encodeURIComponent(PROMPT);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Scenes of the demo video, in order. Frames come from `wrapped review` with examples/demo.json.
+    // Scenes of the demo video, in order. Frames come from the demo recordings, using fictional data.
     const SCENES = [
-      ['Abertura', 'As ferramentas que você usou no ano viram totens 3D girando.'],
+      ['Abertura', 'As ferramentas do seu ano aparecem nas teclas da abertura.'],
       ['GitHub', 'PRs abertos, quantos entraram e quantos foram mergeados numa sexta-feira.'],
       ['Contribuições', 'Uma cidade isométrica com um prédio por mês. O mês de pico é o mais alto.'],
-      ['Top repos', 'Os repositórios que mais receberam os seus PRs.'],
-      ['Fábrica de código', 'Um túnel de linhas de código voando na sua direção, com o que entrou e o que saiu.'],
+      ['Revisões e projetos', 'Um minicomputador mostra a revisão junto dos seus projetos em destaque.'],
+      ['Fábrica de código', 'Um robô percorre os editores enquanto você vê quantas linhas entraram e saíram.'],
       ['Repos novos', 'O que nasceu no ano, quantos ficaram quase vazios e as suas linguagens.'],
-      ['Claude, Codex e Cursor', 'Sua banda: quem foi vocal, quem tocou a base e quem fez participação especial.'],
+      ['Claude, Codex e Cursor', 'A divisão dos tokens registrados e as linhas de IA rastreadas pelo Cursor.'],
       ['Prompts', 'Um anel de 24 horas. A barra mais alta é o seu horário de pico.'],
       ['O prompt', 'A frase que você mais mandou para um agente, e quantas vezes.'],
-      ['Tokens', 'Todos os tokens do ano, comparados com o que bombou em 2026.'],
+      ['Tokens', 'O modelo com mais tokens e uma conta em latinhas, garrafas ou galões. Os litros simulam uma consulta média ao ChatGPT por prompt.'],
       ['Torre de A4', 'Tudo impresso e empilhado, ao lado de foguetes da Artemis II.'],
-      ['Eventos', 'Um crachá por evento. Os com estrela são aqueles em que você subiu no palco.'],
-      ['Arquétipo', 'Um cristal e o seu título do ano, montado a partir dos seus números.'],
-      ['Resumo', 'O ano numa tela só, para salvar e postar.'],
+      ['Eventos', 'Os crachás dourados destacam as participações no palco.'],
+      ['Sua classe de RPG', 'Um dado de 20 faces revela sua classe e os números que explicam a escolha.'],
+      ['Resumo', 'Um cartão com a insígnia da sua classe e os destaques do ano. Escolha se quer incluir os números ao compartilhar.'],
     ];
     const pad = (n) => String(n).padStart(2, '0');
     const src = (i) => `frames/${pad(i)}.jpg`;
     const fill = (screen) => SCENES.map((s, i) => { const im = new Image(); im.src = src(i); im.alt = ''; im.decoding = 'async'; screen.appendChild(im); return im; });
     const show = (imgs, k) => imgs.forEach((im, i) => im.classList.toggle('on', i === k));
 
-    // Hero phone: a muted loop cut from the demo. Reduced motion keeps the poster; off-screen pauses it.
-    const HERO_CUTS = [0, 2, 4, 6, 9, 10, 12], CUT_S = 66 / 30;
+    // Muted opening scene. Keep the poster for reduced motion and pause off-screen.
+
     const heroVideo = document.getElementById('hero-video');
-    const heroName = document.getElementById('hero-name');
-    const label = (k) => { heroName.innerHTML = `<b>${SCENES[k][0]}</b> · ${pad(k + 1)}/14`; };
-    label(0);
-    heroVideo.addEventListener('timeupdate', () => label(HERO_CUTS[Math.min(HERO_CUTS.length - 1, Math.floor(heroVideo.currentTime / CUT_S))]));
+    document.getElementById('hero-name').textContent = 'Abertura · 01/14';
     if (!reduced) {
       new IntersectionObserver(([e]) => { e.isIntersecting ? heroVideo.play().catch(() => {}) : heroVideo.pause(); }).observe(heroVideo);
     }
+
+    // Share one audio element so two excerpts can never play over each other.
+    const sample = new Audio();
+    const audioStatus = document.getElementById('audio-status');
+    let selected;
+    function playing(button, active) {
+      button.setAttribute('aria-pressed', String(active));
+      button.querySelector('use').setAttribute('href', active ? '#i-pause' : '#i-play');
+    }
+    document.querySelectorAll('[data-track]').forEach(button => {
+      const src = 'assets/trilhas/' + button.dataset.track;
+      button.style.setProperty('--wave', 'url(' + src + '.svg)');
+      button.insertAdjacentHTML('afterbegin', '<svg class="i" aria-hidden="true"><use/></svg>');
+      button.insertAdjacentHTML('beforeend', '<time aria-hidden="true" datetime="PT16S">0:16</time>');
+      playing(button, false);
+      button.addEventListener('click', async () => {
+        audioStatus.textContent = '';
+        if (button === selected && !sample.paused) return sample.pause();
+        if (selected !== button) {
+          if (selected) {
+            playing(selected, false);
+            selected.style.removeProperty('--played');
+          }
+          selected = button;
+          sample.src = src + '.mp3';
+        }
+        try { await sample.play(); }
+        catch (err) {
+          if (selected === button && err.name !== 'AbortError') {
+            playing(button, false);
+            audioStatus.textContent = 'Não foi possível tocar a prévia. Tente novamente.';
+          }
+        }
+      });
+    });
+    sample.onplaying = () => playing(selected, true);
+    sample.onpause = () => playing(selected, false);
+    sample.ontimeupdate = () => {
+      if (sample.duration) selected.style.setProperty('--played', (sample.currentTime / sample.duration * 100) + '%');
+    };
+    sample.onended = () => selected.style.removeProperty('--played');
+    window.addEventListener('pagehide', () => sample.pause());
 
     // Scroll story: each item takes over the sticky phone when it crosses the middle of the screen.
     const list = document.getElementById('scenes'), meter = document.getElementById('meter');
@@ -443,32 +552,37 @@
     [...list.children].forEach((li) => storyIO.observe(li));
 
     // Marquee: duplicated so the loop is seamless.
-    const reads = ['GitHub', 'Claude Code', 'Codex', 'Cursor', 'Luma', 'LinkedIn'];
-    const jokes = ['GTA VI', 'Artemis II', 'The Odyssey', 'Doomsday', 'Copa 2026', 'Stranger Things'];
-    const group = (title, ws) => `<span class="lead">${title}</span>` + ws.map((w) => `<span>${w}</span>`).join('');
-    const once = group('Lê de', reads) + group('Compara com', jokes);
+    const sources = { GitHub: 'github', 'Claude Code': 'claude', Codex: 'codex', Cursor: 'cursor', Luma: 'luma', LinkedIn: 'linkedin' };
+    const reads = Object.keys(sources);
+    const mark = (name) => name === 'Codex' ? '<img src="assets/openai.svg" alt="" class="mark blossom">' : sources[name] ? `<svg class="mark" aria-hidden="true"><use href="#i-${sources[name]}"/></svg>` : '';
+    document.getElementById('sources').innerHTML = reads.map(name =>
+      `<a href="#capo" aria-label="Conector ${name}" title="${name}">${mark(name)}</a>`
+    ).join('');
+    document.querySelectorAll('#capo tbody td:first-child').forEach(cell => {
+      const name = cell.textContent;
+      if (sources[name]) cell.innerHTML = `<span class="source">${mark(name)}${name}</span>`;
+    });
+    const jokes = ['Quadrinhos', 'Música', 'Cinema e séries', 'Ciência e tecnologia', 'Cultura e história'];
+    const group = (title, ws) => `<span class="lead">${title}</span>` + ws.map((w) => `<span class="source">${mark(w)}${w}</span>`).join('');
+    const once = group('Lê de', reads) + group('Referências', jokes);
     document.getElementById('marquee').innerHTML = once + once;
 
     // Terminal: a scripted agent session, typed when it scrolls into view.
     const SESSION = [
-      ['u', '> faz meu career wrapped de 2026'],
-      ['', 'node bin/wrapped.mjs doctor'],
-      ['ok', '  ok GitHub   ok Claude Code   ok Codex   ok Cursor'],
-      ['dim', '  -- LinkedIn: o export ainda não chegou'],
-      ['q', '? Quais são as suas cores favoritas?'],
-      ['u', '  rosa, roxo e ciano'],
-      ['q', '? Piadas com o que bombou em 2026, livres ou clássicas?'],
-      ['u', '  2026'],
-      ['', 'node bin/wrapped.mjs collect && node bin/wrapped.mjs theme --preset=synthwave --refs=geek'],
-      ['ok', '  texto 16.4:1 · destaque 7.1:1'],
-      ['', 'node bin/wrapped.mjs review'],
-      ['ok', '  14 quadros, 0 alertas automáticos'],
-      ['p', '  Abri os 14 quadros. A cena 06 diz que os Vingadores "se juntaram",'],
-      ['p', '  mas Doomsday só estreia dia 18. Ajustando a frase.'],
-      ['', 'node bin/wrapped.mjs copy --set band.h1="..." && node bin/wrapped.mjs review --scene=6'],
-      ['ok', '  1 quadro, 0 alertas'],
-      ['', 'node bin/wrapped.mjs video'],
-      ['ok', '  .wrapped/wrapped.mp4 · 1080×1920 · 84 s'],
+      ['u', '> testa o demo com dados fictícios'],
+      ['', 'node bin/wrapped.mjs demo'],
+      ['', 'node bin/wrapped.mjs theme --preset=synthwave --refs=cinema --soundtrack=lofi'],
+      ['', 'node bin/wrapped.mjs story'],
+      ['ok', '  Pico de PRs às 22h. De prompts, às 23h.'],
+      ['', 'node bin/wrapped.mjs story --plan=.wrapped/plano.json'],
+      ['ok', '  A cena pós-créditos do seu ano'],
+      ['', 'node bin/wrapped.mjs story --apply=.wrapped/texto.json'],
+      ['ok', '  Mago da Madrugada · lua crescente em 3D'],
+      ['', 'node bin/wrapped.mjs review --format=both'],
+      ['', 'node bin/wrapped.mjs export --standalone'],
+      ['ok', '  wrapped.mp4 · 1080×1920'],
+      ['ok', '  wrapped-horizontal.mp4 · 1920×1080'],
+      ['ok', '  wrapped.html · player offline'],
     ];
     const term = document.getElementById('term');
     const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -496,7 +610,11 @@
     };
     const tabs = document.getElementById('tabs'), panel = document.getElementById('panel');
     function select(key) {
-      [...tabs.children].forEach((b) => b.setAttribute('aria-selected', String(b.dataset.k === key)));
+      [...tabs.children].forEach((b) => {
+        b.tabIndex = b.dataset.k === key ? 0 : -1;
+        b.setAttribute('aria-selected', String(b.dataset.k === key));
+      });
+      panel.setAttribute('aria-labelledby', 'tab-' + key);
       const H = HARNESS[key];
       const main = H.href
         ? `<a class="btn btn-primary" href="${H.href}">${H.title} <svg class="i"><use href="#i-arrow"/></svg></a><button class="link ghost" data-copy="prompt">ou copiar o prompt</button>`
@@ -505,19 +623,36 @@
         <div class="prompt"><span class="label">Prompt</span><pre>${PROMPT}</pre></div>
         ${H.href ? '<p class="note">Se o botão não abrir nada, o app não está instalado nesta máquina. Copie o prompt.</p>' : ''}`;
     }
-    Object.entries(HARNESS).forEach(([k, H]) => tabs.insertAdjacentHTML('beforeend', `<button role="tab" data-k="${k}">${H.name}</button>`));
-    tabs.addEventListener('click', (e) => e.target.dataset.k && select(e.target.dataset.k));
+    Object.entries(HARNESS).forEach(([k, H]) => tabs.insertAdjacentHTML('beforeend', `<button role="tab" aria-controls="panel" id="tab-${k}" data-k="${k}">${mark(H.name)}${H.name}</button>`));
+    tabs.addEventListener('click', (e) => {
+      const tab = e.target.closest('[role="tab"]');
+      if (tab) select(tab.dataset.k);
+    });
+    tabs.addEventListener('keydown', (e) => {
+      const items = [...tabs.children];
+      const i = items.indexOf(e.target);
+      const next = { ArrowLeft: (i + items.length - 1) % items.length, ArrowRight: (i + 1) % items.length, Home: 0, End: items.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      select(items[next].dataset.k);
+      items[next].focus();
+    });
     select('claude');
 
     // Copy buttons anywhere on the page, with a fallback when the clipboard is blocked.
-    const COPY = { prompt: PROMPT, skills: `npx skills add ${REPO}` };
     document.addEventListener('click', async (e) => {
-      const b = e.target.closest('[data-copy]');
-      if (!b) return;
-      const text = COPY[b.dataset.copy], before = b.innerHTML;
-      try { await navigator.clipboard.writeText(text); b.innerHTML = b.classList.contains('icon-btn') ? '<svg class="i"><use href="#i-check"/></svg>' : 'Copiado'; }
-      catch { window.prompt('Copie:', text); }
-      setTimeout(() => (b.innerHTML = before), 1600);
+      const b = e.target.closest('[data-copy="prompt"]');
+      if (!b || b.dataset.busy) return;
+      b.dataset.busy = 'true';
+      const before = b.innerHTML;
+      try {
+        await navigator.clipboard.writeText(PROMPT);
+        b.textContent = 'Copiado!';
+        setTimeout(() => { b.innerHTML = before; delete b.dataset.busy; }, 1600);
+      } catch {
+        delete b.dataset.busy;
+        window.prompt('Copie o prompt:', PROMPT);
+      }
     });
 
     const nav = document.getElementById('nav');

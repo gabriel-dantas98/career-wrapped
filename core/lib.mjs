@@ -1,6 +1,6 @@
 // Shared helpers for the Career Wrapped collectors. Node >= 22, no dependencies.
 import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join } from 'node:path';
 import { homedir } from 'node:os';
 
 export const HOME = homedir();
@@ -22,8 +22,14 @@ export function defaultYear(now = new Date()) {
 export function config() {
   const args = parseArgs();
   const year = Number(args.year ?? process.env.WRAPPED_YEAR ?? defaultYear());
-  const outDir = args.out ?? process.env.WRAPPED_OUT ?? join(process.cwd(), '.wrapped');
+  const profile = args.profile;
+  if (profile !== undefined && (typeof profile !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(profile)))
+    throw new Error('Perfil inválido. Use letras, números, - ou _.');
+  if (!Number.isInteger(year) || year < 1900 || year > 9999) throw new Error('Ano inválido.');
+  const base = args.out ?? process.env.WRAPPED_OUT ?? join(process.cwd(), '.wrapped');
+  const outDir = profile ? join(base, 'profiles', profile, String(year)) : base;
   return {
+    profile,
     args,
     year,
     outDir,
@@ -41,7 +47,7 @@ export function inRange(date, cfg) {
 export function writeSource(cfg, source, payload) {
   mkdirSync(cfg.dataDir, { recursive: true });
   const file = join(cfg.dataDir, `${source}.json`);
-  const body = { source, year: cfg.year, collectedAt: new Date().toISOString(), ...payload };
+  const body = { ...payload, source, profile: cfg.profile, year: cfg.year, collectedAt: new Date().toISOString() };
   writeFileSync(file, JSON.stringify(body, null, 2) + '\n');
   const status = body.status === 'ok' ? 'ok' : `${body.status}: ${body.reason ?? ''}`;
   console.log(`[${source}] ${status} -> ${file}`);
@@ -92,5 +98,3 @@ export function topPrompt(prompts) {
   const [top] = topEntries(counts, 1);
   return top && top.count >= 3 ? { text: top.key, count: top.count } : null;
 }
-
-export function ensureDir(p) { mkdirSync(dirname(p), { recursive: true }); }

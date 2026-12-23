@@ -1,11 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 120 120"><defs>
   <linearGradient id="gMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF2E88"/><stop offset=".55" stop-color="#7B2FF7"/><stop offset="1" stop-color="#2B44F0"/></linearGradient>
-  <radialGradient id="gBg" cx=".72" cy=".35" r=".9"><stop offset="0" stop-color="#2A1260"/><stop offset=".55" stop-color="#1A1036"/><stop offset="1" stop-color="#0E0A1F"/></radialGradient>
-  <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7B2FF7" stop-opacity="0"/><stop offset="1" stop-color="#00E5FF" stop-opacity=".35"/></linearGradient>
-  <linearGradient id="gCardA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B44F0"/><stop offset="1" stop-color="#1B2BB8"/></linearGradient>
-  <linearGradient id="gCardB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12082A"/><stop offset="1" stop-color="#0A0618"/></linearGradient>
-  <linearGradient id="gCardC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF2E88"/><stop offset="1" stop-color="#C21566"/></linearGradient>
-  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#000" flood-opacity=".55"/></filter>
 </defs><g transform="translate(0 0) scale(1)">
     <rect x="0" y="0" width="120" height="120" rx="30" fill="url(#gMark)"/>
     <rect x="18" y="16" width="24" height="5" rx="2.5" fill="#fff"/><rect x="47" y="16" width="24" height="5" rx="2.5" fill="#fff" opacity=".55"/><rect x="76" y="16" width="24" height="5" rx="2.5" fill="#fff" opacity=".3"/>

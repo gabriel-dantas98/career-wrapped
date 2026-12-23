@@ -1,240 +1,283 @@
 #!/usr/bin/env node
 // Turns .wrapped/wrapped.json + .wrapped/theme.json into the video script (scenes, timed blocks,
-// 3D art) and the soundtrack. All copy and colors are decided here; the Remotion side only
+// 3D) and the soundtrack. All copy and colors are decided here; the Remotion side only
 // animates what it gets. Same input, same output.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { waterComparison } from '../core/ai.mjs';
+import { selectSoundtrack } from '../core/soundtracks.mjs';
 import { config } from '../core/lib.mjs';
-import { nf, compact, linesAnalogy, plural, prRate, reviewsLine, linkedinLine, claudeSince, partialTokensNote, MONTH_NAMES } from '../core/analogies.mjs';
-import { loadTheme, sceneColors, makeTheme, ensureContrast } from '../core/theme.mjs';
-import { lines, compactCount, bandSize } from '../core/copy.mjs';
+import { nf, compact, plural, prRate, reviewsCount, reviewsLine, medianPrNote, linkedinLine, claudeSince, MONTHS, MONTH_NAMES } from '../core/analogies.mjs';
+import { loadTheme, sceneColors, makeTheme } from '../core/theme.mjs';
+import { lines, compactCount } from '../core/copy.mjs';
+import { avatarFor } from '../core/avatar.mjs';
+import { character } from '../core/classes.mjs';
+import { narrative } from '../core/narratives.mjs';
+import { writePreview } from './delivery.mjs';
 import { synth, BPM } from './music.mjs';
+import { musicScore } from './score.mjs';
 
 export const FPS = 30;
 export const BAR_FRAMES = (60 / BPM) * 4 * FPS; // 60
+// The 30-second cut: opening, class and summary, plus the best scenes that fit, in this order of preference.
 const SHORT_BARS = 15;
-const SHORT_ORDER = ['avenue', 'paper', 'podium', 'coins', 'band', 'clock', 'branches', 'crates', 'badges', 'network', 'tunnel', 'echo'];
-const TOOL_IDS = { github: 'github', claude: 'claude', codex: 'codex', cursor: 'cursor', luma: 'luma', linkedin: 'linkedin' };
+const SHORT_ORDER = ['avenue', 'coins', 'paper', 'podium', 'band', 'clock', 'branches', 'crates', 'badges', 'network', 'tunnel', 'echo'];
 const TOOL_NAMES = { github: 'GitHub', claude: 'Claude', codex: 'Codex', cursor: 'Cursor', linkedin: 'LinkedIn', luma: 'Luma' };
 
-/** The single number that opens the video. */
-function headline(m) {
-  if (m.tokens?.total >= 1e6) { const c = compactCount(m.tokens.total); return { to: c.to, decimals: c.decimals, unit: `${c.unit} de tokens` }; }
-  if (m.github?.contributions > 1) return { to: m.github.contributions, unit: 'contribuições' };
-  if (m.ai?.prompts > 1) return { to: m.ai.prompts, unit: 'prompts' };
-  if (m.luma?.events > 1) return { to: m.luma.events, unit: 'eventos' };
-  return null;
-}
+const words = (...parts) => parts.filter((p) => p !== '' && p != null && p !== false).join(' ');
+/** A list block, or nothing when this person has no items for it. */
+const list = (t, items, at) => (items.length ? [{ t, [t === 'rows' ? 'rows' : 'items']: items, at }] : []);
 
-/**
- * What the soundtrack needs to follow the picture: a mood per scene, the silences, and a cue for each
- * thing that lands on screen. Delays mirror the ones in video/src (frames at 30 fps).
- */
-export function musicScore(script) {
-  const sections = [], cues = [], breaks = [];
-  let bar = 0;
-  script.scenes.forEach((s, si) => {
-    const at = (beat, frames = 0) => (s.from + beat * 15 + frames) / script.fps;
-    sections.push({ bar, bars: s.bars, mood: s.mood });
-    bar += s.bars;
-    cues.push({ t: at(0), type: si ? 'cut' : 'boom' });
-    if (s.break) breaks.push({ from: at(s.break[0]), to: at(s.break[1]) });
-    if (s.stage.label) cues.push({ t: at(s.stage.labelAt ?? 5), type: 'pop' });
-    if (s.stage.kind === 'podium') for (let i = 0; i < s.stage.data.count; i++) cues.push({ t: at(2 - i, 6), type: 'thump' });
-    for (const b of s.blocks) {
-      if (b.t === 'count') cues.push({ t: at(b.at), type: 'count' });
-      if (b.t === 'year') [0, 5, 10, 15].forEach((d) => cues.push({ t: at(b.at, d + 4), type: 'thump' }));
-      if (b.t === 'quote') cues.push({ t: at(b.at), type: 'typing', n: b.text.length, step: b.step / script.fps });
-      if (b.t === 'card') cues.push({ t: at(b.at, 8), type: 'thump' });
-      const step = { chips: 4, rows: 7, facts: 5, lines: 6 }[b.t];
-      if (step) (b.items ?? b.rows).forEach((_, i) => cues.push({ t: at(b.at, i * step + 2), type: 'item', i }));
-    }
-  });
-  return { sections, cues, breaks };
-}
+/** Where the 30-second cut is written, so it never mixes with the full video. */
+export const videoDir = (cfg) => join(cfg.outDir, cfg.args.short ? 'video-30s' : 'video');
 
-/** `short` keeps the opening, the two best scenes this person has, the archetype and the summary: 30 s. */
-export function buildScript(m, theme = makeTheme(), { short = false } = {}) {
-  const L = lines(m, theme);
+export function buildScript(m, theme = makeTheme(), pace = 'relaxed', short = false) {
+  if (!['relaxed', 'fast'].includes(pace)) throw new Error('Use --pace=relaxed ou fast.');
+  const persona = character(m);
+  const story = narrative(m, theme.variant);
+  const L = lines(m, theme, story);
   const hh = (h) => `${String(h).padStart(2, '0')}h`;
   const scenes = [];
   const scene = ({ tone, ...s }) => scenes.push({ ...sceneColors(theme, scenes.length, tone), ...s });
   const sourcesOk = Object.entries(m.sources).filter(([, s]) => s === 'ok').map(([k]) => k);
-  const tools = sourcesOk.map((k) => TOOL_IDS[k]).filter(Boolean);
+  const tools = sourcesOk.filter(k => Object.hasOwn(TOOL_NAMES, k));
   const sub = (key, at) => (L[key] ? [{ t: 'sub', text: L[key], at }] : []);
 
-  // Opens on the biggest number of the year, already on screen in frame 0 (that frame is the thumbnail).
-  const hook = headline(m);
-  scene({ tone: 'dark', kicker: 'Career Wrapped', mood: 'open', bars: 3, stage: { kind: 'arrival', data: { tools } }, layout: 'bottom', shots: [0, 2], blocks: [
-    ...(hook ? [{ ...hook, t: 'count', hero: true, at: -2, out: 4 }] : []),
-    { t: 'year', text: String(m.year), at: hook ? 4 : 0 },
-    { t: 'h1', text: L['intro.h1'], at: hook ? 5 : 3 },
+  scene({ tone: 'vivid', kicker: 'Career Wrapped', bars: 3, mood: 'open', layout: 'bottom', shots: [0, 2],
+    ...(tools.length ? { stage: { kind: 'arrival', data: { tools } } } : {}), blocks: [
+    tools.length ? { t: 'art', kind: 'totems', height: 760, data: { tools }, at: 0 } : { t: 'orb', at: 0 },
+    // Already on screen in frame 0, which is the thumbnail.
+    { t: 'year', text: String(m.year), at: -2 },
+    { t: 'h1', text: L['intro.h1'], at: 4 },
     ...sub('intro.sub', 8),
   ] });
 
   const g = m.github;
-  // A scene only exists when its number does: nobody wants "0 PRs" in their recap.
-  if (g?.prs > 0) {
-    scene({ tone: 'dark', kicker: 'GitHub', mood: 'groove', bars: 2, enter: 'rise', layout: 'split', stage: { kind: 'branches', data: {} }, shots: [1], blocks: [
-      { t: 'count', to: g.prs, unit: plural(g.prs, 'PR', 'PRs'), at: 0 },
-      { t: 'h1', text: L['github.h1'], at: 2 },
+  if (g) {
+    if (g.prs) scene({ tone: 'dark', kicker: 'GitHub', bars: 3, mood: 'groove', layout: 'split', stage: { kind: 'branches', data: {} }, shots: [2], blocks: [
+      { t: 'pre', text: 'Você abriu', at: 0 },
+      { t: 'count', to: g.prs, unit: plural(g.prs, 'PR', 'PRs'), at: 1 },
+      { t: 'h1', text: L['github.h1'], at: 5 },
+      ...list('facts', [
+        ...(g.merged ? [{ v: nf(g.merged), l: g.capped ? 'merges na amostra de PRs' : plural(g.merged, 'entrou', 'entraram') }] : []),
+        ...(g.fridayMerges ? [{ v: nf(g.fridayMerges), l: g.capped ? 'na sexta, na amostra' : 'numa sexta-feira' }] : []),
+      ], 8),
     ] });
-  }
 
-  if (g?.contributions > 0) {
     const bd = g.busiestDay;
-    const peak = g.months[g.peakMonth];
-    scene({ tone: 'dark', kicker: 'Contribuições', mood: 'groove', bars: 3, enter: 'zoom', layout: 'split', shots: [1, 3],
-      stage: { kind: 'avenue', data: { values: g.months, hi: g.peakMonth }, label: `${MONTH_NAMES[g.peakMonth]} · ${nf(peak)}` }, blocks: [
+    if (g.peakMonth != null) scene({ tone: 'dark', kicker: 'Contribuições', bars: 3, mood: 'groove', layout: 'split', shots: [2, 4],
+      stage: { kind: 'avenue', data: { values: g.months, hi: g.peakMonth }, label: `${MONTH_NAMES[g.peakMonth]} · ${nf(g.months[g.peakMonth])}` }, blocks: [
       { t: 'count', to: g.contributions, unit: plural(g.contributions, 'contribuição', 'contribuições'), at: 0 },
+      { t: 'art', kind: 'city', height: 640, data: { values: g.months, labels: MONTHS, hi: g.peakMonth }, at: 1 },
       { t: 'h1', text: L['contrib.h1'], at: 5 },
       ...(bd ? [{ t: 'sub', text: `Recorde em ${bd.date.split('-').reverse().slice(0, 2).join('/')}: ${bd.count} ${plural(bd.count, 'contribuição', 'contribuições')} num dia só.`, at: 9 }] : []),
     ] });
-  }
 
-  if (g?.topRepos.length) {
-    scene({ tone: 'vivid', kicker: 'No repeat', mood: 'drive', bars: 2, enter: 'whip', layout: 'bottom', stage: { kind: 'podium', data: { count: g.topRepos.length } }, shots: [1], blocks: [
-      { t: 'h1', text: g.topRepos.length > 1 ? `Seu top ${g.topRepos.length} do ano` : 'Seu repo do ano', at: 0 },
-      { t: 'rows', rows: g.topRepos.map((r, i) => ({ a: String(i + 1), b: r.name, c: `${r.prs} ${plural(r.prs, 'PR', 'PRs')}` })), at: 1 },
-      { t: 'sub', text: reviewsLine(g), at: 3 },
+    if (g.topRepos.length || g.reviews) scene({ tone: 'vivid', kicker: 'Revisões e projetos', bars: 2, mood: 'drive', layout: 'bottom',
+      ...(g.topRepos.length ? { stage: { kind: 'podium', data: { count: g.topRepos.length } }, shots: [2] } : {}), blocks: [
+      { t: 'art', kind: 'review', height: 520, data: {}, at: 0 },
+      { t: 'h1', text: g.topRepos.length > 1 ? 'Repos com mais PRs' : g.topRepos.length ? 'Seu repo do ano' : 'De olho no código', at: 0 },
+      ...list('rows', g.topRepos.map((r, i) => ({ a: String(i + 1), b: r.name, c: `${nf(r.prs)} ${plural(r.prs, 'PR', 'PRs')}` })), 1),
+      { t: 'sub', text: theme.story ? reviewsCount(g.reviews) : reviewsLine(g), at: 5 },
     ] });
-  } else if (g?.reviews > 0) {
-    scene({ tone: 'vivid', kicker: 'Reviews', mood: 'drive', bars: 2, enter: 'whip', layout: 'split', stage: { kind: 'branches', data: {} }, blocks: [
-      { t: 'count', to: g.reviews, unit: plural(g.reviews, 'review', 'reviews'), at: 0 },
-      { t: 'h1', text: 'Todo PR bom passou por alguém. Às vezes, por você.', at: 2 },
-    ] });
-  }
 
-  if (g?.linesAdded > 0) {
     const la = compactCount(g.linesAdded), ld = compact(g.linesDeleted);
-    scene({ tone: 'dark', kicker: 'Fábrica de código', mood: 'drive', bars: 2, enter: 'zoom', layout: 'split', stage: { kind: 'tunnel', data: { deleted: Math.min(0.5, g.linesDeleted / g.linesAdded) } }, shots: [1], blocks: [
-      { t: 'count', to: la.to, decimals: la.decimals, prefix: '+', unit: `${la.unit} ${plural(g.linesAdded, 'linha', 'linhas')}`.trim(), at: 0 },
-      { t: 'h1', text: L['factory.h1'], at: 2 },
-      ...(g.linesDeleted ? [{ t: 'chips', items: [`−${[ld.v, ld.unit].filter(Boolean).join(' ')} ${plural(g.linesDeleted, 'apagada', 'apagadas')}, que também é programar`], at: 4 }] : []),
+    const sample = g.capped || g.hugePrs ? 'Amostra de PRs até 50 mil adições.' : '';
+    const factory = g.linesAdded ? la : compactCount(g.linesDeleted);
+    if (g.linesAdded || g.linesDeleted) scene({ tone: 'dark', kicker: 'Fábrica de código', bars: 3, mood: 'drive', layout: 'split',
+      stage: { kind: 'tunnel', data: { deleted: Math.min(0.5, g.linesDeleted / Math.max(1, g.linesAdded)) } }, shots: [2], blocks: [
+      { t: 'art', kind: 'slabs', height: 520, data: {}, at: 0 },
+      { t: 'count', to: factory.to, decimals: factory.decimals, prefix: g.linesAdded ? '+' : '−', unit: words(factory.unit, /lh/.test(factory.unit) && 'de', plural(g.linesAdded || g.linesDeleted, 'linha', 'linhas')), at: 1 },
+      ...(sample || (g.linesAdded && g.linesDeleted) ? [{ t: 'sub', text: words(g.linesAdded && g.linesDeleted ? `−${words(ld.v, ld.unit)} ${plural(g.linesDeleted, 'apagada', 'apagadas')}.` : '', sample), at: 4 }] : []),
+      { t: 'h1', text: L['factory.h1'], at: 6 },
+    ] });
+
+    if (g.reposCreated || g.languages.length) scene({ tone: 'light', kicker: g.reposCreated ? 'Repos novos' : 'Linguagens', bars: 3, mood: 'drive',
+      ...(g.reposCreated ? { layout: 'split', stage: { kind: 'crates', data: { count: g.reposCreated, tiny: g.reposTiny } }, shots: [2] } : {}), blocks: [
+      g.reposCreated ? { t: 'count', to: g.reposCreated, unit: plural(g.reposCreated, 'repo criado', 'repos criados'), at: 0 }
+        : { t: 'h1', text: 'Suas linguagens no ano.', at: 0 },
+      ...sub('repos.sub', 3),
+      ...list('facts', [
+        ...(g.medianPr ? [{ v: `${nf(g.medianPr)} ${plural(g.medianPr, 'linha', 'linhas')}`, l: medianPrNote(g.medianPr) }] : []),
+        ...g.languages.slice(0, 2).map((l, i) => ({ v: `${l.name} ${l.pct}%`, l: i === 0 ? 'na frente, segundo os commits' : 'no retrovisor' })),
+      ], 5),
     ] });
   }
 
-  if (g?.reposCreated > 0) {
-    scene({ tone: 'light', kicker: 'Repos novos', mood: 'drive', bars: 2, layout: 'split', stage: { kind: 'crates', data: { count: g.reposCreated, tiny: g.reposTiny } }, shots: [1], blocks: [
-      { t: 'count', to: g.reposCreated, unit: plural(g.reposCreated, 'repo criado', 'repos criados'), at: 0 },
-      ...sub('repos.sub', 2),
-      ...(g.languages.length ? [{ t: 'chips', items: g.languages.slice(0, 2).map((l) => `${l.name} ${l.pct}%`), at: 3 }] : []),
-    ] });
-  }
-
-  const a = m.ai, t = m.tokens;
+  const a = m.ai, t = m.tokens, since = claudeSince(t);
+  const water = waterComparison(a?.prompts);
+  const waterBlock = water ? [{ t: 'facts', items: [water], at: 6 }] : [];
   if (a) {
     const parts = t?.parts ?? [];
-    const roles = ['no vocal', 'na guitarra base'];
     const band = ['claude', 'codex', 'cursor'].filter((k) => sourcesOk.includes(k));
     const share = (k) => parts.find((p) => p.name === TOOL_NAMES[k])?.pct ?? 0;
-    const front = band.slice().sort((x, y) => share(y) - share(x));
-    scene({ tone: 'vivid', kicker: band.map((k) => TOOL_NAMES[k]).join(' · '), mood: 'chorus', bars: 3, enter: 'rise', layout: 'bottom', stage: { kind: 'band', data: { tools: front } }, shots: [1], blocks: [
-      { t: 'h1', text: L['band.h1'], at: 0 },
-      { t: 'lines', items: [
-        ...parts.slice().sort((x, y) => y.pct - x.pct).map((p, i) => `${p.name} ${roles[i] ?? 'no backing vocal'}: ${p.pct}% dos tokens${p.name === 'Claude' && claudeSince(t) ? ` (desde ${claudeSince(t)})` : ''}`),
-        ...(a.cursorLines ? [`Cursor, participação especial: ${nf(a.cursorLines)} linhas por IA`] : []),
-      ], at: 4 },
+    scene({ tone: 'vivid', kicker: band.map((k) => TOOL_NAMES[k]).join(' · '), bars: 3, mood: 'chorus', layout: 'bottom',
+      stage: { kind: 'band', data: { tools: band.slice().sort((x, y) => share(y) - share(x)) } }, shots: [2], blocks: [
+      { t: 'h1', text: L['band.h1'], size: 'lg', at: 0 },
+      { t: 'art', kind: 'totems', height: 600, data: { tools: band }, at: 3 },
+      ...list('lines', [
+        ...parts.slice().sort((x, y) => y.pct - x.pct).map(p => `${p.name} · ${p.pct}% dos tokens medidos${p.name === 'Claude' && since ? ` (desde ${since})` : ''}`),
+        ...(a.cursorLines ? [`Cursor · ${nf(a.cursorLines)} linhas por IA`] : []),
+        ...(!a.cursorLines && a.cursorCommits ? [`Cursor · ${nf(a.cursorCommits)} commits avaliados`] : []),
+        ...(!t && a.codexThreads ? [`Codex · ${nf(a.codexThreads)} conversas`] : []),
+      ], 7),
     ] });
 
-    if (a.prompts > 0) scene({ tone: 'dark', kicker: 'Prompts', mood: 'chorus', bars: 2, enter: 'whip', layout: 'split',
-      stage: { kind: 'clock', data: { hours: a.hours ?? Array(24).fill(0).map((_, i) => (i === a.peakHour ? 1 : 0)), peak: a.peakHour }, label: `pico às ${hh(a.peakHour)}`, labelAt: 3 }, shots: [1, 3], blocks: [
-      { t: 'count', to: a.prompts, unit: plural(a.prompts, 'prompt', 'prompts'), at: 0 },
-      { t: 'h1', text: L['prompts.sub'] ?? `Pico às ${hh(a.peakHour)}.`, at: 2 },
+    const timed = a.hours?.some(Boolean) && a.peakHour != null;
+    if (a.prompts) scene({ tone: 'dark', kicker: 'Prompts', bars: 3, mood: 'chorus',
+      ...(timed ? { layout: 'split', stage: { kind: 'clock', data: { hours: a.hours, peak: a.peakHour }, label: hh(a.peakHour) }, shots: [2, 4] } : {}), blocks: [
+      { t: 'count', to: a.prompts, unit: a.prompts === 1 ? 'prompt' : 'prompts', at: 0 },
+      ...(timed ? [
+        { t: 'art', kind: 'ring', height: 620, data: { hours: a.hours, peak: a.peakHour }, at: 2 },
+        { t: 'h1', text: `Pico às ${hh(a.peakHour)}.`, at: 5 },
+        ...sub('prompts.sub', 8),
+      ] : []),
+      ...(!t ? waterBlock : []),
     ] });
 
     if (a.topPrompt) {
-      scene({ tone: 'light', kicker: 'Seu prompt mais repetido', mood: 'hush', bars: 2, layout: 'bottom', stage: { kind: 'echo', data: { count: a.topPrompt.count } }, shots: [1], blocks: [
-        // Long prompts type faster, so the last letter always lands within three beats.
-        { t: 'quote', text: a.topPrompt.text, step: Math.min(3, 45 / a.topPrompt.text.length), at: 0 },
-        { t: 'h1', text: `${nf(a.topPrompt.count)} vezes.`, at: 3 },
-        ...sub('quote.sub', 4),
+      scene({ tone: 'light', kicker: 'Seu prompt mais repetido', bars: 2, mood: 'hush', layout: 'bottom', stage: { kind: 'echo', data: { count: a.topPrompt.count } }, shots: [2], blocks: [
+        { t: 'quote', text: a.topPrompt.text, at: 0 },
+        { t: 'h1', text: `${nf(a.topPrompt.count)} ${plural(a.topPrompt.count, 'vez', 'vezes')}.`, at: 3 },
+        ...(L['quote.sub'] ? [{ t: 'sub', text: L['quote.sub'], at: 5 }] : []),
       ] });
     }
   }
 
   if (t) {
     const c = compactCount(t.total);
-    scene({ tone: 'vivid', kicker: 'Tokens', mood: 'chorus', bars: 3, enter: 'zoom', layout: 'split', stage: { kind: 'coins', data: {} }, shots: [1, 3], blocks: [
-      { t: 'count', to: c.to, decimals: c.decimals, unit: c.unit.endsWith('ões') ? `${c.unit} de tokens` : `${c.unit} tokens`.trim(), at: 0 },
-      { t: 'h1', text: L['tokens.h1'], at: 2 },
-      ...sub('tokens.sub', 5),
-      ...(claudeSince(t) ? [{ t: 'sub', text: partialTokensNote(t), at: 7 }] : []),
+    const leader = t.leader;
+    const ranking = leader?.attributed < t.total ? 'Mais tokens identificados' : 'Mais usado por tokens';
+    const model = leader && {
+      v: leader.name ?? ('Empate entre ' + nf(leader.tied) + ' modelos'),
+      l: (leader.name ? ranking : 'Tokens por modelo') + ' · ' + nf(leader.tokens),
+    };
+    scene({ tone: 'vivid', kicker: 'Tokens', bars: 3, mood: 'chorus', layout: 'cover', stage: { kind: 'coins', data: {} }, shots: [2], blocks: [
+      { t: 'pre', text: words(since ? `Registro parcial · Claude desde ${since}` : 'Total registrado', c.unit && `· ${nf(t.total)}`), at: 0 },
+      { t: 'count', to: c.to, decimals: c.decimals, unit: c.unit === 'mil' ? 'mil tokens' : c.unit ? c.unit + ' de tokens' : t.total === 1 ? 'token' : 'tokens', at: 1 },
+      ...(model ? [{ t: 'facts', items: [model], at: 3 }] : []),
+      ...waterBlock,
+      { t: 'h1', text: L['tokens.h1'], at: 7 },
+      ...sub('tokens.sub', 9),
     ] });
 
-    scene({ tone: 'dark', kicker: 'Tudo impresso em A4', mood: 'chorus', bars: 2, enter: 'rise', layout: 'bottom', stage: { kind: 'paper', data: { stackM: t.stackM, unitM: 98 } }, shots: [1, 3], blocks: [
-      { t: 'h1', text: L['a4.h1'], at: 2 },
+    if (t.stackM >= 1) scene({ tone: 'dark', kicker: 'Tudo impresso em A4', bars: 3, mood: 'chorus', layout: 'bottom', stage: { kind: 'paper', data: { stackM: t.stackM, unitM: 98 } }, shots: [2, 4], blocks: [
+      { t: 'art', kind: 'tower', height: 900, data: { stackM: t.stackM, unitM: 98 }, at: 0 },
+      { t: 'h1', text: L['a4.h1'], at: 5 },
+      ...(t.biggestSession ? [{ t: 'sub', text: `Maior sessão registrada · ${nf(t.biggestSession)} tokens.`, at: 8 }] : []),
     ] });
   }
 
   if (m.luma) {
-    scene({ tone: 'dark', kicker: 'Eventos', mood: 'drive', bars: L['luma.sub'] ? 3 : 2, enter: 'whip', layout: 'split', stage: { kind: 'badges', data: { count: m.luma.events, hosted: m.luma.hosted } }, shots: [1], blocks: [
+    scene({ tone: 'dark', kicker: 'Eventos', bars: 3, mood: 'drive', layout: 'split', stage: { kind: 'badges', data: { count: m.luma.events, hosted: m.luma.hosted } }, shots: [2], blocks: [
       { t: 'count', to: m.luma.events, unit: plural(m.luma.events, 'crachá', 'crachás'), at: 0 },
-      { t: 'h1', text: L['luma.h1'], at: 2 },
-      ...sub('luma.sub', 4),
-      ...(m.luma.list.length ? [{ t: 'chips', items: m.luma.list.slice(0, 3).map((e) => (e.name.length > 34 ? `${e.name.slice(0, 33)}…` : e.name)), at: 5 }] : []),
+      { t: 'art', kind: 'badges', height: 430, data: { count: m.luma.events, hosted: m.luma.hosted }, at: 1 },
+      { t: 'h1', text: L['luma.h1'], at: 4 },
+      ...(L['luma.sub'] ? [{ t: 'sub', text: L['luma.sub'], at: 6 }] : []),
+      ...list('rows', m.luma.list.slice(0, 3).map((e) => ({ a: `${e.date.slice(8, 10)}/${e.date.slice(5, 7)}`, b: e.name, c: e.hosted ? 'no palco' : '' })), 7),
     ] });
   }
-  if (m.linkedin?.newConnections > 0) {
-    const buses = m.linkedin.buses;
-    scene({ tone: 'light', kicker: 'LinkedIn', mood: 'drive', bars: 2, layout: 'split', stage: { kind: 'network', data: { count: m.linkedin.newConnections } }, shots: [1], blocks: [
-      { t: 'count', to: m.linkedin.newConnections, prefix: '+', unit: plural(m.linkedin.newConnections, 'conexão', 'conexões'), at: 0 },
-      { t: 'h1', text: linkedinLine(m.linkedin), at: 2 },
-      ...(buses >= 1 ? [{ t: 'sub', text: `${nf(buses, 1)} ônibus de gente nova.`, at: 4 }] : []),
+  if (m.linkedin) {
+    const { newConnections: added, posts, recommendationsReceived: praise } = m.linkedin;
+    scene({ tone: 'light', kicker: 'LinkedIn', bars: 3, mood: 'drive',
+      ...(added ? { layout: 'split', stage: { kind: 'network', data: { count: added } }, shots: [2] } : {}), blocks: [
+      ...(added ? [{ t: 'count', to: added, prefix: '+', unit: plural(added, 'conexão', 'conexões'), at: 0 }] : []),
+      { t: 'h1', text: L['linkedin.h1'] ?? linkedinLine(m.linkedin), at: added ? 3 : 0 },
+      ...list('facts', [
+        ...(posts ? [{ v: nf(posts), l: plural(posts, 'post publicado', 'posts publicados') }] : []),
+        ...(praise ? [{ v: nf(praise), l: plural(praise, 'recomendação recebida', 'recomendações recebidas') }] : []),
+      ], 6),
     ] });
   }
 
-  // The climax: tools fall into the crystal, the music stops, it breaks and the title is inside.
-  scene({ tone: 'dark', kicker: `Seu arquétipo ${m.year}`, mood: 'reveal', bars: 4, enter: 'cut', stage: { kind: 'reveal', data: { tools } }, layout: 'bottom', break: [4, 6], shots: [2, 5, 6.4], blocks: [
-    { t: 'h1', text: L['archetype.pre'], at: 0, out: 4 },
-    { t: 'pre', text: 'Você é', at: 6 },
-    { t: 'h1', text: m.persona.name, size: 'xl', at: 6 },
-    ...(m.persona.traits.length ? [{ t: 'chips', items: m.persona.traits.slice(0, 4), at: 10 }] : []),
+  for (const it of m.activity ?? []) {
+    scene({ tone: 'vivid', kicker: it.service, bars: 3, mood: 'drive', blocks: [
+      { t: 'count', to: it.count, unit: it.label, at: 0 },
+      { t: 'sub', text: it.coverage === 'partial' ? 'Cobertura parcial do período.' : 'Dados do ano completo.', at: 4 },
+    ] });
+  }
+
+  if (L['turn.h1'] || (story?.extra && (sourcesOk.length <= 2 || m.insights?.length))) {
+    scene({ tone: 'vivid', kicker: L['turn.h1'] ? 'A virada' : m.insights?.length ? story.extra.label : story.title, bars: 3, mood: 'hush', blocks: [
+      { t: 'pre', text: 'Nos registros disponíveis', at: 0 },
+      { t: 'h1', text: L['turn.h1'] ?? story.extra.text, at: 2 },
+    ] });
+  }
+
+  // The climax: the tools fall into the crystal, the music stops, it breaks and the class medal is inside.
+  const avatar = avatarFor(m, theme);
+  scene({ tone: 'dark', kicker: `Sua classe de RPG · ${m.year}`, bars: 4, mood: 'reveal', layout: 'bottom', stage: { kind: 'reveal', data: { tools, avatar } }, break: [4, 6], shots: [2, 5, 6.4], blocks: [
+    { t: 'art', kind: 'crystal', height: 610, data: { tools }, at: 0 },
+    { t: 'pre', text: L['archetype.pre'], at: 1 },
+    { t: 'h1', text: persona.name, size: 'xl', at: 6 },
+    { t: 'sub', text: persona.skill, at: 8 },
+    { t: 'chips', items: persona.traits, at: 10 },
   ] });
 
-  const shortUnit = (n) => ({ bilhões: 'bi', milhões: 'mi' })[compact(n).unit] ?? compact(n).unit;
   const cells = [
-    g?.prs > 0 && { s: 'GitHub', v: `${nf(g.prs)} ${plural(g.prs, 'PR', 'PRs')}`, l: prRate(g.perBusinessDay) },
-    g?.reviews > g?.prs && { s: 'Reviews', v: nf(g.reviews), l: 'mais do que PRs abertos' },
-    t && { s: 'Tokens', v: `${compact(t.total).v} ${shortUnit(t.total)}`.trim(), l: claudeSince(t) ? `Claude só desde ${claudeSince(t)}` : t.readingText },
-    g?.linesAdded > 0 && { s: 'Linhas', v: `+${compact(g.linesAdded).v} ${compact(g.linesAdded).unit}`.trim(), l: `${linesAnalogy(g.linesAdded)}, no papel` },
-    g?.reposCreated > 0 && { s: 'Repos', v: `${g.reposCreated} ${plural(g.reposCreated, 'novo', 'novos')}`, l: g.reposTiny ? `${g.reposTiny} hibernando` : 'nenhum vazio' },
-    a?.prompts > 0 && { s: 'Prompts', v: nf(a.prompts), l: `pico às ${hh(a.peakHour)}` },
-    m.luma ? { s: 'Eventos', v: `${m.luma.events} ${plural(m.luma.events, 'crachá', 'crachás')}`, l: `${m.luma.hosted} no palco` } : t && { s: 'Pilha A4', v: t.stackText, l: t.heightCompare },
-  ].filter(Boolean);
-  scene({ tone: 'light', kicker: 'Seu resumo', mood: 'finale', bars: 3, enter: 'rise', stage: { kind: 'party', data: { tools } }, blocks: [
-    { t: 'card', label: `Career Wrapped ${m.year}`, name: m.persona.name, who: g?.login ? `@${g.login}` : '', cells, at: 0 },
-    ...sub('summary.sub', 4),
+    ...(m.activity ?? []).map(it => ({ s: it.service, v: nf(it.count), l: it.label + (it.coverage === 'partial' ? ' (parcial)' : '') })),
+    g?.prs && { s: 'GitHub', v: `${nf(g.prs)} ${plural(g.prs, 'PR', 'PRs')}`, l: prRate(g.perBusinessDay) },
+    g && !g.prs && g.reviews && { s: 'GitHub', v: nf(g.reviews), l: plural(g.reviews, 'review', 'reviews') },
+    t && { s: 'Tokens', v: [compact(t.total).v, compact(t.total).unit].filter(Boolean).join(' '), l: since ? `Claude só desde ${since}` : t.readingText },
+    g?.linesAdded && { s: 'Linhas', v: `+${words(compact(g.linesAdded).v, compact(g.linesAdded).unit)}`, l: g.capped || g.hugePrs ? 'amostra de PRs' : 'em PRs' },
+    g?.reposCreated && { s: 'Repos', v: `${nf(g.reposCreated)} ${plural(g.reposCreated, 'novo', 'novos')}`, l: g.reposTiny ? `${nf(g.reposTiny)} abaixo de 50 KB` : 'criados no ano' },
+    a?.prompts && { s: 'Prompts', v: nf(a.prompts), l: a.peakHour == null ? 'registrados' : `pico às ${hh(a.peakHour)}` },
+    a?.cursorLines && { s: 'Cursor', v: nf(a.cursorLines), l: 'linhas por IA' },
+    !a?.cursorLines && a?.cursorCommits && { s: 'Cursor', v: nf(a.cursorCommits), l: 'commits avaliados' },
+    !a?.prompts && a?.codexThreads && { s: 'Codex', v: nf(a.codexThreads), l: 'conversas' },
+    m.linkedin?.newConnections && { s: 'LinkedIn', v: nf(m.linkedin.newConnections), l: plural(m.linkedin.newConnections, 'nova conexão', 'novas conexões') },
+    m.luma ? { s: 'Eventos', v: `${nf(m.luma.events)} ${plural(m.luma.events, 'crachá', 'crachás')}`, l: m.luma.hosted ? `${nf(m.luma.hosted)} no palco` : 'no calendário' } : t && { s: 'Pilha A4', v: t.stackText, l: t.heightCompare },
+  ].filter(Boolean).slice(0, 6);
+  scene({ tone: 'light', kicker: 'Seu resumo', bars: 4, mood: 'finale', blocks: [
+    { t: 'card', label: `Career Wrapped ${m.year}`, name: persona.name, avatar, who: g?.login ? `@${g.login}` : '', cells, at: 0 },
+    ...sub('summary.sub', 6),
+    { t: 'pre', text: L['share.pre'] ?? 'Compartilhe com a squad.', at: 8 },
   ] });
-
-  // The summary card is printed in the scene's ink, so its labels need their own contrast check.
-  const last = scenes.at(-1);
-  Object.assign(last.blocks[0], { hi: ensureContrast(last.accent, last.fg, 4.5), alt: ensureContrast(last.palette[1], last.fg, 4.5) });
 
   if (short) {
-    const middle = scenes.slice(1, -2), keep = new Set([scenes[0], ...scenes.slice(-2)]);
-    let left = SHORT_BARS - [...keep].reduce((n, s) => n + s.bars, 0);
-    for (const kind of SHORT_ORDER) {
-      const s = middle.find((x) => x.stage.kind === kind && !keep.has(x));
-      if (s && s.bars <= left) { keep.add(s); left -= s.bars; }
+    const middle = scenes.slice(1, -2), ends = [scenes[0], ...scenes.slice(-2)];
+    let left = SHORT_BARS - ends.reduce((n, s) => n + s.bars, 0);
+    const picked = new Set(ends);
+    for (const s of SHORT_ORDER.map((kind) => middle.find((x) => x.stage?.kind === kind)).filter(Boolean)) {
+      if (left < 2) break;
+      // Two bars per scene: the number, the headline and the 3D, with every beat moved up in proportion.
+      const speed = 2 / s.bars;
+      s.bars = 2;
+      s.blocks = s.blocks.filter((b) => !['sub', 'facts'].includes(b.t)).map((b) => ({ ...b, at: Math.floor(b.at * speed) }));
+      if (s.stage.label) s.stage.labelAt = 3;
+      s.shots = [1];
+      picked.add(s);
+      left -= 2;
     }
-    scenes.splice(0, scenes.length, ...scenes.filter((s) => keep.has(s)));
+    scenes.splice(0, scenes.length, ...scenes.filter((s) => picked.has(s)));
   }
 
   let start = 0;
-  for (const s of scenes) { s.from = start * BAR_FRAMES; s.frames = s.bars * BAR_FRAMES; start += s.bars; }
-  return { fps: FPS, barFrames: BAR_FRAMES, year: m.year, totalBars: start, durationInFrames: start * BAR_FRAMES, music: 'music.wav', theme: { name: theme.name, ink: theme.ink }, scenes };
+  for (const s of scenes) {
+    // An extra whole bar gives readers two more seconds without moving any beat.
+    if (pace === 'relaxed' && !short) s.bars++;
+    s.from = start * BAR_FRAMES;
+    s.frames = s.bars * BAR_FRAMES;
+    start += s.bars;
+  }
+  return { fps: FPS, barFrames: BAR_FRAMES, year: m.year, totalBars: start, durationInFrames: start * BAR_FRAMES, music: 'music.wav', soundtrack: selectSoundtrack(m, theme), theme: { name: theme.name, ink: theme.ink }, scenes };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const cfg = config();
+export function prepare(cfg, preview = true) {
   const src = join(cfg.outDir, 'wrapped.json');
   if (!existsSync(src)) { console.error(`Não achei ${src}. Rode "wrapped collect" antes.`); process.exit(1); }
-  const short = Boolean(cfg.args.short);
-  const script = buildScript(JSON.parse(readFileSync(src, 'utf8')), loadTheme(cfg), { short });
-  const dir = join(cfg.outDir, short ? 'video-30s' : 'video');
+  const m = JSON.parse(readFileSync(src, 'utf8'));
+  if (cfg.profile !== m.profile || ((cfg.profile || cfg.args.year) && m.year !== cfg.year))
+    throw new Error('O perfil ou ano difere dos dados coletados.');
+  const script = buildScript(m, loadTheme(cfg), cfg.args.pace, Boolean(cfg.args.short));
+  if (preview && !cfg.args.short) writePreview(cfg.outDir, script, m.sources);
+  if (cfg.args['html-only']) return;
+  const dir = videoDir(cfg);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'props.json'), JSON.stringify(script, null, 2) + '\n');
-  writeFileSync(join(dir, 'music.wav'), synth(script.durationInFrames / FPS, musicScore(script)));
-  console.log(`roteiro: ${script.scenes.length} cenas, ${script.durationInFrames / FPS}s, tema "${script.theme.name}" → ${dir}`);
+  writeFileSync(join(dir, 'music.wav'), synth(script.durationInFrames / FPS, [], script.soundtrack, musicScore(script)));
+  console.log(`roteiro: ${script.scenes.length} cenas, ${script.durationInFrames / FPS}s, tema "${script.theme.name}", trilha "${script.soundtrack}" → ${dir}`);
+  return { script, sources: m.sources };
 }
+
+if (import.meta.url === `file://${process.argv[1]}`) prepare(config());

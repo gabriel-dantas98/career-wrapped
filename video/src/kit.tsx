@@ -7,6 +7,11 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { rng } from './three';
 import type { Scene } from './types';
 
+/** Stages are framed for this portrait canvas; landscape looks at a wider window of the same picture. */
+export const FRAME = { width: 1080, height: 1920 };
+/** Top left corner of the window, in portrait pixels, and its magnification. */
+export type Offset = { x: number; y: number; zoom: number };
+
 export type Vec = [number, number, number];
 export const FOV = 50;
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -89,10 +94,22 @@ export function Swarm({ n, put, tint, children }: { n: number; put: (o: THREE.Ob
 }
 
 export type Camera = { pos: Vec; look: Vec };
+/** Slides the window over the portrait picture, so the subject lands beside the text. */
+export function Window({ offset }: { offset: Offset }) {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera & { manual?: boolean };
+  const { width, height } = useThree((s) => s.size);
+  useLayoutEffect(() => {
+    camera.manual = true;
+    camera.setViewOffset(FRAME.width, FRAME.height, offset.x, offset.y, width / offset.zoom, height / offset.zoom);
+  });
+  return null;
+}
+
 /** Where a 3D point lands on the frame, in pixels, for HTML labels. */
-export function project(at: Vec, { pos, look }: Camera, width: number, height: number) {
+export function project(at: Vec, { pos, look }: Camera, offset: Offset) {
+  const { width, height } = FRAME;
   const cam = new THREE.PerspectiveCamera(FOV, width / height, 0.1, 200);
   cam.position.set(...pos); cam.lookAt(...look); cam.updateMatrixWorld();
   const p = new THREE.Vector3(...at).project(cam);
-  return { left: ((p.x + 1) / 2) * width, top: ((1 - p.y) / 2) * height };
+  return { left: (((p.x + 1) / 2) * width - offset.x) * offset.zoom, top: (((1 - p.y) / 2) * height - offset.y) * offset.zoom };
 }

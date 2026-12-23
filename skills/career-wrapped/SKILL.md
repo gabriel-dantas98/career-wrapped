@@ -1,45 +1,43 @@
 ---
 name: career-wrapped
-description: Use when someone wants a Spotify Wrapped-style recap of their year as a developer (GitHub PRs and contributions, Claude Code, Codex and Cursor usage, tokens, prompts, Luma events, talks, LinkedIn) as a 3D video with music or animated stories; also "career wrapped", "retrospectiva do ano", "wrapped de carreira", "meu ano em código".
+description: Use when someone wants a personalized recap of their year as a developer (GitHub PRs and contributions, Claude Code, Codex and Cursor usage, tokens, prompts, Luma events, talks, LinkedIn) as vertical and landscape videos with music or a continuous offline HTML player with an RPG class reveal and share preview, also "career wrapped", "retrospectiva do ano", "wrapped de carreira", "meu ano em código".
 ---
 
 # Career Wrapped
 
-Transforma o ano de quem programa num vídeo vertical 3D com trilha própria (1080×1920, ~70 s) e em stories HTML. A CLI roda na máquina da pessoa e grava tudo em `.wrapped/`; não tem servidor próprio. O que você lê e mostra no chat passa pelo provedor do seu harness, então mostre números, não dados brutos.
+Transforma o ano de quem programa em vídeos vertical e horizontal com trilha própria e em um player HTML offline com as mesmas animações e trilha. A CLI roda na máquina da pessoa e grava tudo em `.wrapped/`; não tem servidor próprio. O que você lê e mostra no chat passa pelo provedor do seu harness, então mostre números, não dados brutos.
 
 ## Onde está a CLI
 
 A CLI é `bin/wrapped.mjs` na raiz do repo `career-wrapped`, dois níveis acima desta pasta. Se a skill foi instalada sozinha e essa raiz não existe:
 
 ```bash
-git clone --depth 1 https://github.com/gabriel-dantas98/career-wrapped ~/.career-wrapped && (cd ~/.career-wrapped && npm install)
+git clone --depth 1 https://github.com/gabriel-dantas98/career-wrapped ~/.career-wrapped && (cd ~/.career-wrapped && npm ci)
 ```
+
+Se o repositório já existe, confira se as dependências do player e dos vídeos estão instaladas. Rode `npm ci` na raiz se necessário.
 
 Daqui pra frente, `wrapped` = `node <raiz>/bin/wrapped.mjs`. Rode da pasta onde os dados devem ficar (`.wrapped/`). `wrapped help` lista tudo.
 
 ## Fluxo
 
-1. `wrapped doctor`. Mostre o que dá pra coletar e o que falta.
-2. **Pergunte numa rodada só.** Use a ferramenta de perguntas do harness; sem ela, pergunte no chat e espere:
-   - **Cores favoritas**: até 3, em hex ou nome ("rosa, roxo, ciano"), ou um preset de `wrapped theme --list`.
-   - **Referências**: `geek` (o que foi mega geek no ano, de `refs/<ano>.json`, com fonte), `free` (você escreve as piadas) ou `classic` (analogias atemporais).
-   - **Opcional**: página pública de palestras (`--talks=<URL>`). O link iCal do Luma a pessoa coloca em `LUMA_ICS_URL` no terminal dela.
-
-   Se o pedido já traz essas escolhas, use-as sem perguntar. Se não houver ninguém para responder, use `oceano` + `geek` e diga isso no fim.
-3. `wrapped collect --year=<ano> [--talks=<URL>]`. Sem `--year`, vale o ano atual; em janeiro, o anterior. Para testar sem dados reais, use `wrapped demo`.
-4. `wrapped theme --colors="<cores>" --refs=<modo>`, ou `--preset=<nome>`. O script garante o contraste.
-5. **Frases.** `wrapped copy --show` lista chaves, limites e as frases atuais.
-   - No modo `free`, escreva todas a partir dos números de `.wrapped/wrapped.json`.
-   - Em qualquer modo, `wrapped copy --set chave="texto"` troca uma frase sem mudar o modo escolhido.
-   - Fatos externos só de `refs/<ano>.json`. Se o ano não tiver arquivo, monte um seguindo `references/refs.md`.
+1. Inventarie apenas os nomes das capacidades anunciadas pelo ambiente, inclusive MCPs e apps. Ao testar com dados fictícios, pule a descoberta de contas. Use o perfil de teste fornecido ou, se solicitado, o demo. Antes de acessar dados pessoais, leia [Permissões](references/consent.md). Proponha fontes e solicite autorização por conta, período, métrica e canal. Navegador e controle do computador exigem permissões distintas. Nunca extrapole a autorização, nem use uma alternativa para contornar uma negativa. Rode `wrapped doctor` somente com permissão para o diagnóstico local e de login.
+2. **Peça só o que falta para autorizar a coleta.** Reúna as fontes numa proposta curta, com seleção por fonte, conta, ano e canal. Aceite recusas e espere pela autorização. Se a pessoa já autorizou esse escopo, prossiga. Mantenha as confirmações de agregados externos previstas em [Permissões](references/consent.md).
+   - Não faça um questionário de estilo. Use as preferências já informadas. Escolha cores, referências e arte com base nos dados autorizados. Por padrão, entregue os dois vídeos e o HTML em ritmo tranquilo. Use `--pace=fast` se solicitado.
+   - Conte prompts sem exibir o texto. Use `--show-prompts` na coleta somente se a pessoa pedir expressamente para incluir a frase mais repetida. Confira esse escopo também antes de reutilizar coletas antigas.
+   - Para o Luma com perfil, use um arquivo iCal local (`--luma-ics=<arquivo>`), uma página pública de palestras (`--talks=<URL>`) ou ambos. A CLI só lê `LUMA_ICS_URL` sem perfil. Mantenha o link privado fora do chat e da linha de comando.
+3. Após a confirmação dos agregados de MCP, navegador ou desktop, importe-os como `activity` conforme [Permissões](references/consent.md). Para dados reais, use `wrapped collect --profile=<apelido> --year=<ano> --sources=<lista>` com os parâmetros de cada fonte de `wrapped help`. Sem `--year`, vale o ano atual; em janeiro, o anterior. Repita perfil, ano e eventual `--out` em **todos** os comandos seguintes. Confirme a titularidade dos arquivos e o login do GitHub. Não misture históricos locais em máquina compartilhada. Se faltar uma fonte, omita-a e avise. Se já houver uma coleta autorizada desse perfil, ano e conjunto de fontes, use-a sem recolher dados. Reaproveite também o tema escolhido, se houver. Use `wrapped demo` somente em pasta separada e a pedido, sem perfil. Nunca complete lacunas com números do demo.
+4. Aplique as cores e o universo escolhido com `wrapped theme --colors="<cores>" --refs=<modo>` ou `--preset=<nome>`. Para outra versão, use `--variant=<apelido-da-versão>`. O tema ajusta o contraste.
+   - **Trilha.** Sem pedido específico, mantenha a escolha automática do perfil ou a preferência já salva, sem perguntar. Se a pessoa pedir lo-fi, bossa, arcade ou synth-pop, use `wrapped theme --soundtrack=lofi|bossa|arcade|synthpop` com um único valor. Para voltar à seleção automática, use `--soundtrack=auto`. O campo `soundtrack` do briefing mostra a faixa resolvida. Não deduza gostos pessoais a partir dela. `--refs=music` controla só as referências do texto. Se mudar apenas a trilha de uma história aprovada, preserve o plano, as frases e o emblema e refaça a exportação.
+5. **Storytelling e engajamento obrigatórios.** Leia [o guia de roteiro](references/storytelling.md). Use o próprio modelo do agente para analisar o conjunto de agregados autorizados de `wrapped story`, escolher um ângulo e escrever cada frase em todos os modos. Salve o plano editorial com `wrapped story --plan=<arquivo>` antes de escrever. **Criar um avatar e um badge personalizados é obrigatório para cada perfil.** O avatar mostra apenas o objeto 3D da classe. Copie `avatarSuggestion.kind` de `wrapped story` para `avatar.kind`. Em cada cliente que roda a skill, o próprio modelo escolhe a moldura e a cor e desenha um emblema original em pixel art de 7×7 com base nas evidências do plano. Aplique a história completa, incluindo `avatar`, com `wrapped story --apply=<arquivo>`. Verifique o gancho, a descoberta, a ponte para a classe, o desfecho e o convite para compartilhar. Reserve a brincadeira de RPG para a revelação. Escreva com naturalidade, como quem conta um achado a colegas da squad. Não entregue a prévia automática da coleta. Não use `wrapped all` para pular a análise. Reutilize o texto e a arte aprovados em novas renderizações do mesmo perfil.
 6. **Autoavaliação:**
-   - `wrapped review` refaz o roteiro com o tema e as frases atuais, gera um PNG por cena em `.wrapped/review/` e o `review.json` com os alertas automáticos.
+   - `wrapped review --format=both` refaz o roteiro com o tema e as frases atuais, gera um PNG por cena em `review/` e `review-horizontal/` na pasta da execução e o `review.json` com os alertas automáticos.
    - Abra **cada** PNG e avalie contra `references/rubric.md`.
-   - Corrija, rode `wrapped review --scene=<n,...>` nas cenas mexidas e repita até passar, no máximo 3 rodadas.
+   - Corrija, rode `wrapped review --format=both --scene=<n,...>` nas cenas mexidas e repita até passar, no máximo 3 rodadas.
    - Se o harness não lê imagens, fique com o `review.json` e diga que a checagem visual não foi feita.
-7. `wrapped video` gera `.wrapped/wrapped.mp4`. Para redes sociais, `wrapped video --short` gera também um corte de 30 s em `.wrapped/wrapped-30s.mp4`. Entregue:
-   - o caminho do vídeo;
-   - as cenas;
+7. `wrapped export` gera `wrapped.mp4`, `wrapped-horizontal.mp4` e `index.html`. Mantenha os três juntos para o player alternar entre os vídeos. Se a pessoa pedir um HTML independente ou só o HTML, use `wrapped html --standalone` e entregue `wrapped.html`. Esse arquivo inclui os dois vídeos e o roteiro completo. Avise sobre o tamanho e confira os dados antes de compartilhar. Para um vídeo, use `wrapped video --format=vertical|horizontal`. Se a pessoa quiser um corte para redes sociais, `wrapped video --short` gera 30 segundos em `wrapped-30s.mp4`. Repita o ritmo escolhido em todas as etapas. Os comandos `html` e `export` reutilizam as renderizações verificadas deste perfil. Reserve `preview.html` de `wrapped html --preview` para revisão. Confira a reprodução contínua, a troca de orientação e o áudio dos vídeos. Valide a classe de RPG e a métrica da revelação contra o perfil. O botão final permite revisar o texto e incluir os números por opção da pessoa. Deixe o compartilhamento a cargo dela. Entregue:
+   - os caminhos dos arquivos solicitados, o ano e as fontes de cada cruzamento usado;
+   - a trilha usada, as cenas, o objeto da classe e o detalhe do perfil que inspirou o emblema;
    - as fontes que ficaram de fora;
    - se `tokens.claudePartialFrom` existir em `wrapped.json`, que os tokens do Claude só contam a partir dessa data;
    - o que a revisão corrigiu.
@@ -48,11 +46,12 @@ Daqui pra frente, `wrapped` = `node <raiz>/bin/wrapped.mjs`. Rode da pasta onde 
 
 - Os números vêm dos comandos. Não reescreva número à mão nem edite `props.json`.
 - Não peça senha, token nem o link iCal no chat. Contas e links ficam com a pessoa.
-- O vídeo mostra o prompt mais repetido e os nomes de repositório: avise antes de a pessoa compartilhar.
+- Avise a pessoa para conferir modelos, nomes de repositório e eventuais citações antes de compartilhar.
 - Não publique nem envie o vídeo sem a pessoa pedir.
 
 ## Referências
 
+- `references/storytelling.md` orienta a análise, o plano e a escrita das cenas.
 - `references/rubric.md`: o que olhar em cada quadro.
 - `references/refs.md`: como montar as referências geek de um ano novo.
 - `references/sources.md`: o que cada coletor lê e onde ele erra.

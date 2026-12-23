@@ -4,8 +4,9 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { ThreeCanvas } from '@remotion/three';
 import { Easing, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import * as THREE from 'three';
-import { BEAT, Mat, Rig, ToolMark, markColor, pulseAt, rng, type ToolId } from './three';
-import { FOV, Glow, Key, Streaks, Studio, lerp, mix, project, ramp, type Camera, type Vec } from './kit';
+import { BEAT, Keycap, Mat, Rig, pulseAt, rng, type ToolId } from './three';
+import { FOV, FRAME, Glow, Key, Streaks, Studio, Window, lerp, mix, project, ramp, type Camera, type Offset, type Vec } from './kit';
+import { medal, type Design } from './medal';
 import { WORLDS, WORLD_PINS } from './worlds';
 import type { Scene, Stage as StageSpec } from './types';
 
@@ -18,7 +19,7 @@ const SPOTS: Record<number, { size: number; at: [number, number][] }> = {
   3: { size: 1.4, at: [[-1.05, 2.3], [1.05, 2], [-0.1, 0.75]] },
   4: { size: 1.25, at: [[-1.05, 2.4], [1.05, 2.2], [-1, 0.85], [1.05, 0.65]] },
   5: { size: 1.08, at: [[-1.25, 2.5], [1.25, 2.4], [0, 1.5], [-1.25, 0.5], [1.25, 0.45]] },
-  6: { size: 0.95, at: [[-1.05, 2.6], [1.05, 2.5], [-1.15, 1.55], [1.1, 1.45], [-1, 0.55], [1.05, 0.5]] },
+  6: { size: 0.86, at: [[-1.2, 2.65], [1.1, 2.55], [-1, 1.5], [1.25, 1.4], [-1.2, 0.35], [1.1, 0.25]] },
 };
 
 function Arrival({ stage, scene, f }: { stage: StageSpec; scene: Scene; f: number }) {
@@ -42,8 +43,8 @@ function Arrival({ stage, scene, f }: { stage: StageSpec; scene: Scene; f: numbe
         const bob = Math.sin(f / 20 + i * 1.7) * 0.1;
         return (
           <group key={id} position={[(x * c - y * s) * lerp(2.2, 1, p), (x * s + y * c) + bob, lerp(-46, 0, p)]}
-            rotation={[Math.sin(f / 34 + i) * 0.18, Math.sin(f / 38 + i * 1.3) * 0.5 + (1 - p) * 5, 0]} scale={spots.size * (1 + pulse * 0.04)}>
-            <ToolMark id={id} color={markColor(scene)} accent={scene.accent} />
+            rotation={[Math.sin(f / 34 + i) * 0.18, Math.sin(f / 38 + i * 1.3) * 0.5 + (1 - p) * 5, 0]} scale={spots.size * 0.8 * (1 + pulse * 0.04)}>
+            <Keycap id={id} accent={scene.palette[i % scene.palette.length] ?? scene.accent} />
           </group>
         );
       })}
@@ -161,12 +162,11 @@ function Windows({ scene, heights, hi }: { scene: Scene; heights: number[]; hi: 
 const cityPin = (f: number, stage: StageSpec) => { const [x, z] = monthAt(stage.data.hi as number); return { at: [x, TALL + 0.35, z] as Vec, cam: cityCamera(f, stage) }; };
 
 /** HTML label stuck to a point of the 3D world. */
-function Pin({ stage, scene, f }: { stage: StageSpec; scene: Scene; f: number }) {
-  const { width, height } = useVideoConfig();
+function Pin({ stage, scene, f, offset }: { stage: StageSpec; scene: Scene; f: number; offset: Offset }) {
   const find = PINS[stage.kind];
   if (!find || !stage.label) return null;
   const { at, cam } = find(f, stage);
-  const { left, top } = project(at, cam, width, height);
+  const { left, top } = project(at, cam, offset);
   const p = spring({ frame: f - (stage.labelAt ?? 5) * BEAT, fps: 30, config: { damping: 11, stiffness: 130 } });
   return (
     <div style={{ position: 'absolute', left, top, transform: `translate(-50%, -100%) scale(${p})`, transformOrigin: 'bottom center', background: scene.fg, color: scene.bg, borderRadius: 22, padding: '14px 28px', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, fontSize: 46, whiteSpace: 'nowrap' }}>
@@ -177,6 +177,29 @@ function Pin({ stage, scene, f }: { stage: StageSpec; scene: Scene; f: number })
 }
 
 // ---------- archetype ----------
+
+const FINISH: Record<string, { color: string; roughness: number }> = {
+  silver: { color: '#B3C3E1', roughness: 0.22 }, gold: { color: '#F1A94A', roughness: 0.2 },
+  lightgold: { color: '#FFDE94', roughness: 0.3 }, onyx: { color: '#272B41', roughness: 0.35 },
+};
+function Medal({ design }: { design: Design }) {
+  const model = useMemo(() => {
+    const group = medal(design);
+    const made = new Map<string, THREE.Material>();
+    group.traverse((mesh) => {
+      if (!(mesh instanceof THREE.Mesh)) return;
+      const name = (mesh.material as THREE.Material).name;
+      if (!made.has(name)) {
+        const metal = FINISH[name];
+        made.set(name, metal ? new THREE.MeshStandardMaterial({ ...metal, metalness: 0.85, emissive: metal.color, emissiveIntensity: 0.08 })
+          : new THREE.MeshPhysicalMaterial({ color: design.color, metalness: 0.35, roughness: 0.15, clearcoat: 1, emissive: design.color, emissiveIntensity: name === 'gem' ? 0.5 : 0.12 }));
+      }
+      mesh.material = made.get(name)!;
+    });
+    return group;
+  }, [design]);
+  return <primitive object={model} />;
+}
 
 function Reveal({ stage, scene, f }: { stage: StageSpec; scene: Scene; f: number }) {
   const tools = (stage.data.tools as ToolId[]) ?? [];
@@ -232,11 +255,10 @@ function Reveal({ stage, scene, f }: { stage: StageSpec; scene: Scene; f: number
         })}
       </group>
 
-      {/* What was inside: a gem in a gyroscope. */}
+      {/* What was inside: the class medal, the same one that is printed on the summary card. */}
       {broken ? (
-        <group position={[0, Y, 0]} scale={after * (1 + pulse * 0.05)}>
-          <mesh rotation={[0.25, f / 28, 0]} scale={[0.85, 1.15, 0.85]}><octahedronGeometry args={[1, 0]} /><meshPhysicalMaterial color={mix(scene.accent, scene.fg, 0.3)} metalness={0.5} roughness={0.08} clearcoat={1} flatShading emissive={scene.accent} emissiveIntensity={0.18 + pulse * 0.25} /></mesh>
-          {[1.35, 1.6].map((r, i) => <mesh key={r} rotation={[f / (40 + i * 14) + i, f / (52 - i * 12), i]}><torusGeometry args={[r, 0.035, 12, 120]} /><Mat color={i ? scene.palette[1] ?? scene.accent : scene.accent} glow={0.5} metal={0.8} rough={0.15} /></mesh>)}
+        <group position={[0, Y, 0.4]} scale={0.98 * after * (1 + pulse * 0.03)} rotation={[0.14 + 0.08 * Math.sin(t / 36), -0.4 * Math.cos(t / 36) - 5 * Math.exp(-t / 9), 0]}>
+          <Medal design={stage.data.avatar as Design} />
         </group>
       ) : null}
 
@@ -248,8 +270,8 @@ function Reveal({ stage, scene, f }: { stage: StageSpec; scene: Scene; f: number
         const s = broken ? 0.55 * after : enter * lerp(0.8, 0.05, ramp(f, hush * BEAT * 0.55, hush * BEAT));
         if (s < 0.01) return null;
         return (
-          <group key={id} position={[Math.cos(a) * r * 0.85, Y + Math.sin(a) * r * (broken ? 0.3 : 0.5), Math.sin(a) * r * (broken ? 1 : 0.5)]} rotation={[0, Math.sin(f / 30 + i) * 0.5, 0]} scale={s}>
-            <ToolMark id={id} color={markColor(scene)} accent={scene.accent} />
+          <group key={id} position={[Math.cos(a) * r * 0.85, Y + Math.sin(a) * r * (broken ? 0.3 : 0.5), Math.sin(a) * r * (broken ? 1 : 0.5)]} rotation={[0, Math.sin(f / 30 + i) * 0.5, 0]} scale={s * 0.8}>
+            <Keycap id={id} accent={scene.palette[i % scene.palette.length] ?? scene.accent} />
           </group>
         );
       })}
@@ -260,28 +282,35 @@ function Reveal({ stage, scene, f }: { stage: StageSpec; scene: Scene; f: number
 const STAGES = { arrival: Arrival, avenue: City, reveal: Reveal, ...WORLDS };
 const PINS: Partial<Record<StageSpec['kind'], (f: number, stage: StageSpec) => { at: Vec; cam: Camera }>> = { avenue: cityPin, ...WORLD_PINS };
 
-export function Stage({ scene }: { scene: Scene }) {
+/** Where each layout leaves room for the subject, as a window over the portrait picture. */
+function windowOf(layout: Scene['layout'], kind: StageSpec['kind'], wide: boolean): Offset {
+  if (!wide) return { x: 0, y: layout === 'cover' ? -260 : kind === 'badges' ? 70 : 0, zoom: 1 };
+  const zoom = 0.85, middle = kind === 'paper' ? 820 : layout === 'cover' ? 1010 : layout === 'split' ? 930 : 640;
+  return { x: FRAME.width / 2 - (layout === 'cover' ? 1410 : 470) / zoom, y: middle - 600 / zoom, zoom };
+}
+
+/** The scene's 3D. The text brings its own backing (Wrapped.tsx), so it never sits on bare 3D. */
+export function Stage({ scene, stage }: { scene: Scene; stage: StageSpec }) {
   const { width, height } = useVideoConfig();
+  const wide = width > height;
   const f = useCurrentFrame();
-  const stage = scene.stage;
   const Comp = STAGES[stage.kind];
+  const offset = windowOf(scene.layout, stage.kind, wide);
   const t = scene.break ? f - scene.break[1] * BEAT : -1;
   const shake = t >= 0 ? 26 * Math.exp(-t / 6) : 0;
   const flash = t >= 0 ? Math.exp(-t / 5) : 0;
-  const split = scene.layout === 'split';
-  const [solid, clear] = split ? (scene.blocks.length > 2 ? [32, 48] : [26, 43]) : scene.layout ? [34, 54] : [35, 45];
+  const header = wide ? 150 : 185;
   return (
     <>
-      <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(90% 60% at 50% 34%, ${mix(scene.bg, scene.accent, 0.2)} 0%, ${scene.bg} 75%)` }} />
+      <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(90% 60% at ${wide ? '25% 50%' : '50% 34%'}, ${mix(scene.bg, scene.accent, 0.2)} 0%, ${scene.bg} 75%)` }} />
       <div style={{ position: 'absolute', inset: 0, transform: shake > 0.3 ? `translate(${Math.sin(t * 2.3) * shake}px, ${Math.cos(t * 3.1) * shake}px)` : undefined }}>
         <ThreeCanvas width={width} height={height} camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 0, 9] }} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} style={{ position: 'absolute', inset: 0 }}>
+          <Window offset={offset} />
           <Comp stage={stage} scene={scene} f={f} />
         </ThreeCanvas>
-        <Pin stage={stage} scene={scene} f={f} />
+        <Pin stage={stage} scene={scene} f={f} offset={offset} />
       </div>
-      {/* Scrim: text never sits on bare 3D. */}
-      <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(to bottom, ${scene.bg} 0%, ${scene.bg}${split ? 'E6 24%' : '66 6%'}, ${scene.bg}00 ${split ? 34 : 14}%)` }} />
-      <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(to top, ${scene.bg} 0%, ${scene.bg}F2 ${solid}%, ${scene.bg}00 ${clear}%)` }} />
+      <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(to bottom, ${scene.bg} ${header}px, ${scene.bg}00 ${header + 130}px)` }} />
       {flash > 0.01 ? <div style={{ position: 'absolute', inset: 0, background: scene.fg, opacity: flash }} /> : null}
     </>
   );

@@ -1,11 +1,11 @@
 ---
 name: verifying-career-wrapped
-description: Use when changing the career-wrapped skill, its CLI or its video scenes and needing proof it still works end to end in other agent harnesses (Claude Code, Codex CLI, Cursor CLI), or when comparing output quality between harnesses.
+description: Use when checking the career-wrapped demo through script creation and frame review in Claude Code, Codex CLI or Cursor CLI, or when comparing output quality between clients.
 ---
 
 # Verificar o Career Wrapped em vários harnesses
 
-Roda a skill `career-wrapped` uma vez, sem interação, dentro de cada CLI de agente. Depois confere o que cada um deixou para trás. Todas as rodadas usam dados fictícios (`wrapped demo`) numa cópia descartável do repo, então nenhum dado pessoal é lido.
+O verificador pede a cada CLI que execute a skill `career-wrapped` sem interação em uma cópia temporária do repositório. O pedido usa dados fictícios (`wrapped demo`), inclui a prévia HTML e a revisão nas duas orientações e dispensa a coleta pessoal e a exportação final.
 
 ## Rodar
 
@@ -14,32 +14,30 @@ node bin/verify-harness.mjs                       # claude, codex e cursor, um d
 node bin/verify-harness.mjs --harness=codex --timeout=30
 ```
 
-Cada rodada leva de 5 a 15 minutos, porque renderiza 14 quadros. Rode em segundo plano e precisa de uns 2 GB livres.
+Cada rodada renderiza um quadro de cada cena nas duas orientações. Reserve alguns minutos e cerca de 2 GB livres.
 
 ## O que sai
 
-`.wrapped/verify/report.md` traz uma tabela com uma coluna por harness. `.wrapped/verify/<harness>/` guarda os quadros, o `VERIFY.md` escrito pelo agente, o stdout e o `result.json`.
+`.wrapped/verify/report.md` traz uma tabela com uma coluna por cliente. Consulte `.wrapped/verify/<harness>/result.json` para ver o código de saída e se a rodada excedeu o prazo. O arquivo `stdout.txt` reúne a saída e os erros. O verificador também preserva os quadros, os relatórios de revisão, o tema e o `VERIFY.md` quando disponíveis.
 
 | Checagem | O que prova |
 |---|---|
-| demo data | o agente achou a skill e a CLI |
+| demo data | as métricas coincidem com `examples/demo.json` |
 | theme synthwave + geek2026 | seguiu as escolhas do prompt |
-| script prepared / review frames | o pipeline rodou até o fim |
+| story applied | o plano é válido e o roteiro contém todas as frases do cliente |
+| class badge | o cartão usa a insígnia criada pelo cliente |
+| review frames (both) | há um quadro de cada cena nas duas orientações |
 | zero auto alerts | os quadros passam nas checagens de contraste e de tamanho |
-| VERIFY.md written | fez a autoavaliação e relatou |
-| source untouched | não editou código para "passar" |
+| VERIFY.md written | o arquivo de autoavaliação existe |
+| source untouched | a comparação final encontrou conteúdo idêntico em `core/`, `video/`, `collectors/` e `bin/` |
 
 ## Avaliar a qualidade
 
-A tabela só mostra se rodou. Para comparar a qualidade, abra os `VERIFY.md` e os mesmos quadros (`00`, `06`, `10`) de cada harness lado a lado e avalie com `skills/career-wrapped/references/rubric.md`. Procure três coisas:
-- se o agente abriu as imagens de verdade;
-- se pegou problemas que o `review.json` não pega;
-- se a correção piorou alguma coisa.
+A presença de quadros e de um relatório não comprova a inspeção visual. Compare o `VERIFY.md` com os mesmos quadros de cada cliente nas duas orientações, incluindo a revelação da classe e o cartão final. Use a [rubrica de revisão](../career-wrapped/references/rubric.md) para conferir legibilidade, fidelidade dos dados e detalhes que escapam às verificações automáticas.
 
 ## Limites
 
-- **Conectores:** este teste não cobre os conectores. O `collect` real depende de `gh` logado, de `~/.claude` e `~/.codex`, dos dados locais do Cursor, do iCal do Luma e do export do LinkedIn. Cada pessoa tem um conjunto diferente.
-- **Permissões:** cada harness roda com uma allowlist mínima (`node`, `ls`, `cat`, leitura e escrita). Se um harness novo pedir permissão interativa, a rodada trava até estourar o `--timeout`. Nesse caso, ajuste a allowlist em `HARNESSES` no script.
-- **Login:** os CLIs precisam estar logados na máquina, e quem faz o login é a pessoa.
-- **Sandbox do Codex:** o `workspace-write` bloqueia o Chrome headless (porta Mach e `bind()` da porta de depuração). O Codex roda tudo, menos os quadros. Para o render passar, a pessoa precisa liberar o sandbox naquela rodada.
-- **Modelo do Codex:** se o modelo padrão do `~/.codex/config.toml` não estiver liberado para a conta (`model is not supported`), passe `--codex-model=<slug>` com um modelo que a conta aceite.
+- **Cobertura.** A rodada deixa de fora os coletores reais e a reprodução dos MP4 finais. Os [evals do roteiro](../../evals/README.md) são testes separados.
+- **Login e modelo.** Cada CLI selecionada precisa estar instalada e autenticada. Se o Codex indicar `model is not supported`, use `--codex-model=<slug>` com um modelo disponível na conta.
+- **Permissões.** O [verificador](../../bin/verify-harness.mjs) usa `--allowedTools` no Claude Code, grava permissões em `.cursor/cli.json` na cópia temporária do Cursor e usa `workspace-write` no Codex. Uma solicitação interativa pode esgotar o prazo de `--timeout`, em minutos. O padrão é 20 por cliente.
+- **Renderização.** Se o ambiente impedir a abertura do Chromium, confira a mensagem em `stdout.txt`. Registre a revisão como incompleta e repita o teste em um ambiente que permita renderizar os quadros.
